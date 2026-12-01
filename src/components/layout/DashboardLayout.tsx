@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -24,15 +24,6 @@ const pageTitles: Record<string, string> = {
 
 export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [desktopOpen, setDesktopOpen] = useState(true);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (localStorage.getItem("trackmate-sidebar-open") === "false") setDesktopOpen(false);
-  }, []);
-  const setDesktop = (v: boolean) => {
-    setDesktopOpen(v);
-    localStorage.setItem("trackmate-sidebar-open", String(v));
-  };
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
@@ -50,16 +41,12 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         user={user}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        desktopOpen={desktopOpen}
-        onDesktopClose={() => setDesktop(false)}
         onSignOut={handleSignOut}
       />
-      <div className={desktopOpen ? "lg:pl-64" : ""}>
+      <div className="lg:pl-64">
         <TopBar
           title={title}
           onMenuClick={() => setSidebarOpen(true)}
-          onDesktopMenuClick={() => setDesktop(true)}
-          desktopOpen={desktopOpen}
           user={user}
         />
         <main className="p-4 lg:p-6 max-w-7xl mx-auto">
