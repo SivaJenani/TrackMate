@@ -10,7 +10,7 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
 
-const navItems = [
+export const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Tasks", href: "/tasks", icon: CheckSquare },
   { label: "Goals", href: "/goals", icon: Target },
@@ -23,10 +23,12 @@ interface SidebarProps {
   user: { name: string; email: string; avatar_url: string };
   isOpen: boolean;
   onClose: () => void;
+  desktopOpen?: boolean;
+  onDesktopClose?: () => void;
   onSignOut?: () => void;
 }
 
-export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
+export function Sidebar({ user, isOpen, onClose, desktopOpen = true, onDesktopClose, onSignOut }: SidebarProps) {
   const pathname = usePathname();
 
   const sidebarContent = (
@@ -36,8 +38,14 @@ export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
         <div className="w-9 h-9 rounded-xl bg-[#00B4F0] flex items-center justify-center">
           <Activity className="w-5 h-5 text-white" />
         </div>
-        <span className="text-xl font-bold">TrackMate</span>
-        <button onClick={onClose} className="ml-auto lg:hidden text-gray-400 hover:text-white">
+        <div className="leading-tight">
+          <span className="block text-xl font-bold">TrackMate</span>
+          <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#36D2FF]">SMART TRACKING</span>
+        </div>
+        <button onClick={onClose} aria-label="Close sidebar" className="ml-auto lg:hidden text-gray-400 hover:text-white">
+          <X className="w-5 h-5" />
+        </button>
+        <button onClick={onDesktopClose} aria-label="Close sidebar" className="ml-auto hidden lg:block p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -52,9 +60,9 @@ export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
               href={item.href}
               onClick={onClose}
               className={cn(
-                "flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
+                "flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-200",
                 isActive
-                  ? "bg-[#00B4F0]/15 text-[#00B4F0]"
+                  ? "bg-[#36D2FF]/15 text-[#36D2FF]"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               )}
             >
@@ -96,9 +104,11 @@ export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30">
-        {sidebarContent}
-      </aside>
+      {desktopOpen && (
+        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30">
+          {sidebarContent}
+        </aside>
+      )}
 
       {/* Mobile Sidebar */}
       <AnimatePresence>
