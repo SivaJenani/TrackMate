@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Activity, LayoutDashboard, CheckSquare, Target, Flame,
+  Activity, LayoutDashboard, CheckSquare, Flame,
   CalendarDays, Bell, Settings, X, LogOut, 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,10 +18,23 @@ function SidebarToggleIcon({ className }: { className?: string }) {
   );
 }
 
+function GoalTargetIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="126 72 228 228" fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M267.9 96.3A98 98 0 1 0 318.2 135.6" />
+      <path d="M264.6 137.4A59 59 0 1 0 287.6 160.4" />
+      <path d="M230.5 169.8A20 20 0 1 0 255.0 195.2" />
+      <path d="M236 189 325 100.8" />
+      <path d="M293 131.3 283.7 104.7 306.7 80.8 312.8 110.3" />
+      <path d="M312.8 110.3 345 119.7 322 142.8 293 131.3" />
+    </svg>
+  );
+}
+
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Tasks", href: "/tasks", icon: CheckSquare },
-  { label: "Goals", href: "/goals", icon: Target },
+  { label: "Goals", href: "/goals", icon: GoalTargetIcon },
   { label: "Habits", href: "/habits", icon: Flame },
   { label: "Calendar", href: "/calendar", icon: CalendarDays },
   { label: "Notifications", href: "/notifications", icon: Bell },
