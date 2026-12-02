@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -24,7 +24,22 @@ const pageTitles: Record<string, string> = {
 
 export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("trackmate:sidebar-collapsed") === "1") setCollapsed(true);
+    } catch {}
+  }, []);
+
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      const next = !c;
+      try { localStorage.setItem("trackmate:sidebar-collapsed", next ? "1" : "0"); } catch {}
+      return next;
+    });
+  };
   const router = useRouter();
   const { signOut } = useAuth();
 
@@ -42,8 +57,10 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onSignOut={handleSignOut}
+        collapsed={collapsed}
+        onToggleCollapse={toggleCollapsed}
       />
-      <div className="lg:pl-64">
+      <div className={collapsed ? "lg:pl-[92px] transition-[padding] duration-300" : "lg:pl-[17rem] transition-[padding] duration-300"}>
         <TopBar
           title={title}
           onMenuClick={() => setSidebarOpen(true)}
