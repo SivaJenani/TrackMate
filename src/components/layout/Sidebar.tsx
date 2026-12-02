@@ -48,12 +48,12 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
   const itemClass = (active: boolean, extra = "") =>
     cn(
       "flex items-center gap-3 h-10 px-[10px] rounded-xl text-sm font-medium transition-colors duration-200",
-      active ? "bg-[#2A2D34] text-white" : "text-gray-400 hover:text-white hover:bg-white/5",
+      active ? "bg-[#36D2FF]/15 text-[#36D2FF]" : "text-gray-400 hover:text-white hover:bg-[#21242C]",
       extra
     );
 
   const renderContent = (rail: boolean, drawer = false) => (
-    <div className="flex flex-col h-full w-full bg-[#05070D] text-white">
+    <div className="flex flex-col h-full w-full bg-[#090D19] text-white">
       {/* Header: logo (becomes the expand button in the rail) + collapse toggle */}
       <div className="flex items-center h-[68px] px-[13px] shrink-0">
         <button
@@ -150,7 +150,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex lg:flex-col lg:fixed lg:left-3 lg:top-3 lg:bottom-3 z-30 rounded-2xl border border-white/10 overflow-hidden transition-[width] duration-300 ease-in-out",
+          "hidden lg:flex lg:flex-col lg:fixed lg:left-0 lg:top-0 lg:bottom-0 z-30 bg-[#090D19] overflow-hidden transition-[width] duration-300 ease-in-out",
           collapsed ? "lg:w-[68px]" : "lg:w-64"
         )}
       >
