@@ -5,10 +5,18 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity, LayoutDashboard, CheckSquare, Target, Flame,
-  CalendarDays, Bell, Settings, X, LogOut,
+  CalendarDays, Bell, Settings, X, LogOut, 
 } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
+
+function SidebarToggleIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className={className} aria-hidden="true">
+      <rect x="2.5" y="3" width="15" height="14" rx="4" />
+      <path d="M7 8v4" />
+    </svg>
+  );
+}
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -24,26 +32,76 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   onSignOut?: () => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
-export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
+export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#090D19] text-white">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-5 border-b border-white/10">
-        <div className="w-9 h-9 rounded-xl bg-[#00B4F0] flex items-center justify-center">
-          <Activity className="w-5 h-5 text-white" />
-        </div>
-        <span className="text-xl font-bold">TrackMate</span>
-        <button onClick={onClose} className="ml-auto lg:hidden text-gray-400 hover:text-white">
-          <X className="w-5 h-5" />
+  const label = (rail: boolean) =>
+    cn(
+      "overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-300 ease-in-out",
+      rail ? "max-w-0 opacity-0" : "max-w-[160px] opacity-100"
+    );
+
+  const itemClass = (active: boolean, extra = "") =>
+    cn(
+      "flex items-center gap-3 h-10 px-[10px] rounded-xl text-sm font-medium transition-colors duration-200",
+      active ? "bg-[#2A2D34] text-white" : "text-gray-400 hover:text-white hover:bg-white/5",
+      extra
+    );
+
+  const renderContent = (rail: boolean, drawer = false) => (
+    <div className="flex flex-col h-full w-full bg-[#05070D] text-white">
+      {/* Header: logo (becomes the expand button in the rail) + collapse toggle */}
+      <div className="flex items-center h-[68px] px-[13px] shrink-0">
+        <button
+          type="button"
+          onClick={rail ? onToggleCollapse : undefined}
+          aria-label={rail ? "Expand sidebar" : "TrackMate"}
+          title={rail ? "Expand sidebar" : undefined}
+          tabIndex={rail ? 0 : -1}
+          className={cn(
+            "group relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center transition-colors",
+            rail ? "cursor-pointer hover:bg-white/10 hover:rounded-full" : "cursor-default"
+          )}
+        >
+          <span
+            className={cn(
+              "w-9 h-9 rounded-xl bg-[#36D2FF] flex items-center justify-center transition-opacity duration-200",
+              rail && "group-hover:opacity-0"
+            )}
+          >
+            <Activity className="w-5 h-5 text-[#090D19]" />
+          </span>
+          {rail && (
+            <SidebarToggleIcon className="absolute w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+          )}
         </button>
+        <span className={cn("ml-3 text-lg font-semibold tracking-tight", label(rail))}>TrackMate</span>
+        {drawer ? (
+          <button onClick={onClose} aria-label="Close menu" className="ml-auto mr-1 text-gray-400 hover:text-white">
+            <X className="w-5 h-5" />
+          </button>
+        ) : (
+          <button
+            onClick={onToggleCollapse}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+            tabIndex={rail ? -1 : 0}
+            className={cn(
+              "ml-auto mr-1 w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 transition-[opacity,colors] duration-300",
+              rail && "opacity-0 pointer-events-none"
+            )}
+          >
+            <SidebarToggleIcon className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-[13px] py-2 space-y-1 overflow-y-auto overflow-x-hidden">
         {navItems.map((item) => {
           const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
           return (
@@ -51,44 +109,38 @@ export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
               key={item.href}
               href={item.href}
               onClick={onClose}
-              className={cn(
-                "flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-                isActive
-                  ? "bg-[#00B4F0]/15 text-[#00B4F0]"
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              )}
+              title={rail ? item.label : undefined}
+              aria-label={item.label}
+              className={itemClass(isActive)}
             >
-              <item.icon className="w-5 h-5" />
-              {item.label}
+              <item.icon className="w-5 h-5 shrink-0" />
+              <span className={label(rail)}>{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      {/* User Section */}
-      <div className="border-t border-white/10 p-4 space-y-3">
-        <div className="flex items-center gap-3">
-          <Avatar src={user.avatar_url} name={user.name} size="sm" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{user.name}</p>
-            <p className="text-xs text-gray-400 truncate">{user.email}</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            href="/settings"
-            onClick={onClose}
-            className="flex items-center gap-2 px-3 py-2 text-xs text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex-1"
-          >
-            <Settings className="w-4 h-4" /> Settings
-          </Link>
-          <button
-            onClick={onSignOut}
-            className="flex items-center gap-2 px-3 py-2 text-xs text-gray-400 hover:text-red-400 hover:bg-white/5 rounded-lg transition-colors flex-1"
-          >
-            <LogOut className="w-4 h-4" /> Sign Out
-          </button>
-        </div>
+      {/* Footer */}
+      <div className="px-[13px] pb-4 pt-3 space-y-1 overflow-hidden">
+        <Link
+          href="/settings"
+          onClick={onClose}
+          title={rail ? "Settings" : undefined}
+          aria-label="Settings"
+          className={itemClass(false)}
+        >
+          <Settings className="w-5 h-5 shrink-0" />
+          <span className={label(rail)}>Settings</span>
+        </Link>
+        <button
+          onClick={onSignOut}
+          title={rail ? "Sign Out" : undefined}
+          aria-label="Sign Out"
+          className={itemClass(false, "w-full hover:!text-red-400")}
+        >
+          <LogOut className="w-5 h-5 shrink-0" />
+          <span className={label(rail)}>Sign Out</span>
+        </button>
       </div>
     </div>
   );
@@ -96,8 +148,13 @@ export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30">
-        {sidebarContent}
+      <aside
+        className={cn(
+          "hidden lg:flex lg:flex-col lg:fixed lg:left-3 lg:top-3 lg:bottom-3 z-30 rounded-2xl border border-white/10 overflow-hidden transition-[width] duration-300 ease-in-out",
+          collapsed ? "lg:w-[68px]" : "lg:w-64"
+        )}
+      >
+        {renderContent(collapsed)}
       </aside>
 
       {/* Mobile Sidebar */}
@@ -118,7 +175,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut }: SidebarProps) {
               transition={{ type: "spring", bounce: 0.1, duration: 0.4 }}
               className="fixed inset-y-0 left-0 w-64 z-50 lg:hidden"
             >
-              {sidebarContent}
+              {renderContent(false, true)}
             </motion.aside>
           </>
         )}
