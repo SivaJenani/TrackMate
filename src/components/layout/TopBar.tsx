@@ -5,13 +5,13 @@ import { Avatar } from "@/components/ui/Avatar";
 import Link from "next/link";
 
 interface TopBarProps {
-  title: string;
+  title?: string;
   onMenuClick: () => void;
   notificationCount?: number;
   user?: { name: string; avatar_url: string };
 }
 
-export function TopBar({ title, onMenuClick, notificationCount = 0, user }: TopBarProps) {
+export function TopBar({ onMenuClick, notificationCount = 0, user }: TopBarProps) {
   return (
     <header className="h-16 bg-[#090D19]/85 backdrop-blur-md border-b border-white/[0.08] lg:border-transparent! flex items-center justify-between px-4 lg:px-6 sticky top-0 z-20">
       <div className="flex items-center gap-4">
@@ -21,7 +21,6 @@ export function TopBar({ title, onMenuClick, notificationCount = 0, user }: TopB
         >
           <Menu className="w-5 h-5" />
         </button>
-        <h1 className="text-lg font-semibold text-[#ecf0e5]">{title}</h1>
       </div>
 
       <div className="flex items-center gap-3">
