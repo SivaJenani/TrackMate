@@ -60,7 +60,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         collapsed={collapsed}
         onToggleCollapse={toggleCollapsed}
       />
-      <div className={collapsed ? "lg:pl-[92px] transition-[padding] duration-300" : "lg:pl-[17rem] transition-[padding] duration-300"}>
+      <div className={collapsed ? "lg:pl-[68px] transition-[padding] duration-300" : "lg:pl-64 transition-[padding] duration-300"}>
         <TopBar
           title={title}
           onMenuClick={() => setSidebarOpen(true)}
