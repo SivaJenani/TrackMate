@@ -130,7 +130,7 @@ export default function CalendarPage() {
   const now = new Date();
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-[1180px] space-y-5">
       <div>
         <h2 className="text-2xl font-bold text-[#ecf0e5]">Calendar</h2>
         <div className="mt-4 inline-flex gap-0.5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-1">
