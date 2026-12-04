@@ -1,37 +1,44 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
-import { Avatar } from "@/components/ui/Avatar";
+import { CheckSquare, Target, Flame, Percent, Loader2, User as UserIcon, IdCard } from "lucide-react";
+import { SplitLayout } from "@/components/ui/SplitLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/utils";
+import type { DashboardStats } from "@/types";
 import toast from "react-hot-toast";
+
+const field = "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[#ecf0e5] placeholder:text-[#5d6c71] outline-none transition-colors focus:border-[#36D2FF]/60 disabled:cursor-not-allowed disabled:text-[#8fa0a6]";
 
 export default function ProfilePage() {
   const { user } = useAuth();
   const [fullName, setFullName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState({ name: "", avatar: "" });
   const [memberSince, setMemberSince] = useState("");
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("overview");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    async function fetchProfile() {
+    (async () => {
       try {
-        const res = await fetch("/api/profile");
-        if (res.ok) {
-          const data = await res.json();
-          setFullName(data.full_name || "");
-          setAvatarUrl(data.avatar_url || "");
-          setMemberSince(data.created_at);
+        const [p, s] = await Promise.all([fetch("/api/profile"), fetch("/api/dashboard")]);
+        if (p.ok) {
+          const d = await p.json();
+          setFullName(d.full_name || "");
+          setAvatarUrl(d.avatar_url || "");
+          setSaved({ name: d.full_name || "", avatar: d.avatar_url || "" });
+          setMemberSince(d.created_at);
         }
+        if (s.ok) setStats(await s.json());
       } catch (err) { console.error(err); }
       finally { setLoading(false); }
-    }
-    fetchProfile();
+    })();
   }, []);
+
+  const dirty = fullName !== saved.name || avatarUrl !== saved.avatar;
 
   const handleSave = async () => {
     setSaving(true);
@@ -41,37 +48,91 @@ export default function ProfilePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ full_name: fullName, avatar_url: avatarUrl || null }),
       });
-      if (res.ok) toast.success("Profile updated!");
+      if (res.ok) { toast.success("Profile updated"); setSaved({ name: fullName, avatar: avatarUrl }); }
       else toast.error("Failed to update profile");
     } catch { toast.error("Failed to save"); }
     finally { setSaving(false); }
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><div className="w-10 h-10 border-4 border-[#00B4F0] border-t-transparent rounded-full animate-spin" /></div>;
+    return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#36D2FF] border-t-transparent" /></div>;
   }
 
+  const display = fullName || user?.email?.split("@")[0] || "User";
+  const initials = display.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const statItems = [
+    { label: "Tasks done", value: stats?.completed_tasks ?? 0, icon: CheckSquare },
+    { label: "Active goals", value: stats?.active_goals ?? 0, icon: Target },
+    { label: "Day streak", value: stats?.current_streak ?? 0, icon: Flame },
+    { label: "Productivity", value: `${Math.round(stats?.productivity_percentage ?? 0)}%`, icon: Percent },
+  ];
+
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <h2 className="text-2xl font-bold text-[#05080B]">Profile</h2>
-
-      <Card className="p-8">
-        <div className="flex flex-col items-center mb-8">
-          <Avatar src={avatarUrl} name={fullName} size="xl" className="mb-4" />
-          <h3 className="text-xl font-semibold text-[#05080B]">{fullName || "User"}</h3>
-          <p className="text-gray-500">{user?.email}</p>
-          {memberSince && <p className="text-xs text-gray-400 mt-1">Member since {formatDate(memberSince)}</p>}
-        </div>
-
-        <div className="space-y-4">
-          <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" />
-          <Input label="Email" value={user?.email || ""} disabled />
-          <Input label="Avatar URL" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="https://example.com/avatar.jpg" />
-          <div className="pt-4">
-            <Button variant="primary" onClick={handleSave} loading={saving} fullWidth>Save Changes</Button>
+    <SplitLayout
+      title="Profile"
+      subtitle="Your account and progress."
+      items={[
+        { id: "overview", label: "Overview", desc: "Progress at a glance", icon: UserIcon },
+        { id: "details", label: "Details", desc: "Name, email, avatar", icon: IdCard },
+      ]}
+      active={tab}
+      onChange={setTab}
+    >
+      {tab === "overview" ? (
+      <div className="rounded-2xl border border-white/[0.08] bg-[#0b1020] p-5 sm:p-6">
+        <div className="flex items-center gap-4 sm:gap-5">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatarUrl} alt={display} className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-[#36D2FF]/40 sm:h-20 sm:w-20" />
+          ) : (
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#36D2FF]/10 text-xl font-semibold text-[#36D2FF] ring-2 ring-[#36D2FF]/30 sm:h-20 sm:w-20 sm:text-2xl">{initials}</div>
+          )}
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold text-[#ecf0e5] sm:text-xl">{display}</p>
+            <p className="truncate text-sm text-[#8fa0a6]">{user?.email}</p>
+            {memberSince && <p className="mt-1 text-xs text-[#5d6c71]">Member since {formatDate(memberSince)}</p>}
           </div>
         </div>
-      </Card>
-    </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.07] sm:grid-cols-4">
+          {statItems.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="bg-[#0b1020] px-4 py-3">
+              <div className="flex items-center gap-1.5 text-xs text-[#8fa0a6]"><Icon className="h-3.5 w-3.5 text-[#36D2FF]" />{label}</div>
+              <p className="mt-1 text-xl font-semibold text-[#ecf0e5]">{value}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      ) : (
+      <div className="rounded-2xl border border-white/[0.08] bg-[#0b1020] p-5 sm:p-6">
+        <h3 className="text-base font-semibold text-[#ecf0e5]">Personal details</h3>
+        <p className="mt-0.5 text-sm text-[#8fa0a6]">How you appear in TrackMate.</p>
+        <div className="mt-5 space-y-4">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Full name</span>
+            <input className={field} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Email</span>
+            <input className={field} value={user?.email || ""} disabled />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Avatar URL</span>
+            <input className={field} value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="https://example.com/avatar.jpg" />
+          </label>
+        </div>
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={handleSave}
+            disabled={!dirty || saving}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#36D2FF] px-5 py-2.5 text-sm font-semibold text-[#06101a] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+          >
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save changes
+          </button>
+        </div>
+      </div>
+      )}
+    </SplitLayout>
   );
 }
