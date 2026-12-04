@@ -49,7 +49,7 @@ function dotStyle(t: Task) {
 function timeOf(t: Task) {
   if (!t.deadline) return "";
   const d = new Date(t.deadline);
-  if (d.getHours() === 0 && d.getMinutes() === 0) return "";
+  if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0) return "";
   return format(d, "h:mm a");
 }
 
