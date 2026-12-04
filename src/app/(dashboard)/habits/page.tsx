@@ -155,78 +155,94 @@ export default function HabitsPage() {
   );
 
   const toggleBtn = (v: "month" | "week", label: string) => (
-    <button onClick={() => setView(v)} className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${view === v ? "bg-[#36d2ff] text-[#05080B]" : "text-[#9baab0] hover:text-white"}`}>{label}</button>
+    <button onClick={() => setView(v)} className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${view === v ? "bg-[#36d2ff] text-[#05080B]" : "text-[#9baab0] hover:text-white"}`}>{label}</button>
   );
 
+  const todayDone = habits.filter((h) => isLogged(h.id, new Date())).length;
+  const bestStreak = habits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
+  const elapsed = monthDays.filter((d) => !isFuture(d)).length;
+  const monthTotal = habits.reduce((s, h) => s + monthCount(h.id), 0);
+  const monthPct = habits.length && elapsed ? Math.round((monthTotal / (habits.length * elapsed)) * 100) : 0;
+
+  const stat = (label: string, value: string) => (
+    <div className="flex items-baseline gap-2"><span className="text-lg font-semibold text-[#ecf0e5]">{value}</span><span className="text-xs text-[#74848a]">{label}</span></div>
+  );
+  const actions = (habit: Habit) => (
+    <div className="flex items-center justify-end opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+      <button aria-label="Edit habit" onClick={() => openEditModal(habit)} className="rounded p-1.5 text-[#74848a] hover:text-[#36d2ff]"><Edit2 className="h-3.5 w-3.5" /></button>
+      <button aria-label="Delete habit" onClick={() => setDeleteHabit(habit)} className="rounded p-1.5 text-[#74848a] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
+    </div>
+  );
+  const dot = (habit: Habit, d: Date, size: string) => {
+    const logged = isLogged(habit.id, d);
+    const future = isFuture(d);
+    return (
+      <button
+        disabled={future} onClick={() => toggleLog(habit.id, d)}
+        aria-label={`${habit.name}, ${format(d, "MMM d")}, ${logged ? "completed" : "not completed"}`}
+        className={`mx-auto flex ${size} items-center justify-center rounded-[22%] border transition-colors ${logged ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/[0.14] bg-white/[0.03] hover:border-[#36d2ff]/60"} ${future ? "cursor-not-allowed opacity-25" : ""}`}
+      >
+        {logged && <Check className="h-[78%] w-[78%]" color="#ffffff" strokeWidth={4} />}
+      </button>
+    );
+  };
+
   return (
-    <div className="space-y-4 rounded-2xl bg-[#0F1424] p-4 sm:p-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-[#ecf0e5]">Habit Tracker</h2>
         <div className="flex items-center gap-3">
-          <div className="flex rounded-lg border border-white/10 bg-[#070A14] p-0.5">{toggleBtn("month", "Month")}{toggleBtn("week", "Week")}</div>
-          <Button variant="primary" onClick={openCreateModal}><Plus className="w-4 h-4 mr-2" /> Add Habit</Button>
+          <div className="flex rounded-full border border-white/10 p-0.5">{toggleBtn("month", "Month")}{toggleBtn("week", "Week")}</div>
+          <Button variant="primary" onClick={openCreateModal}><Plus className="w-4 h-4 mr-1.5" /> Add Habit</Button>
         </div>
       </div>
+
+      {habits.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-white/[0.06] pb-5">
+          {stat("done today", `${todayDone}/${habits.length}`)}
+          {stat("best streak", `${bestStreak} ${bestStreak === 1 ? "day" : "days"}`)}
+          {stat("this month", `${monthPct}%`)}
+        </div>
+      )}
 
       {habits.length === 0 ? (
         <EmptyState icon={Flame} title="No habits yet" description="Start building consistent habits!" actionLabel="Add Habit" onAction={openCreateModal} />
       ) : view === "month" ? (
-        <div className="rounded-xl border border-white/[0.08] bg-[#070A14] p-3 sm:p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <button aria-label="Previous month" onClick={() => setMonthAnchor(addMonths(monthAnchor, -1))} className="rounded-lg p-1.5 text-[#9baab0] hover:bg-white/5 hover:text-white"><ChevronLeft className="h-4 w-4" /></button>
-            <p className="text-sm font-semibold text-[#ecf0e5]">{format(monthAnchor, "MMMM yyyy")}</p>
-            <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-lg p-1.5 text-[#9baab0] hover:bg-white/5 hover:text-white"><ChevronRight className="h-4 w-4" /></button>
+        <div>
+          <div className="mb-4 flex items-center justify-center gap-4">
+            <button aria-label="Previous month" onClick={() => setMonthAnchor(addMonths(monthAnchor, -1))} className="rounded-full p-1.5 text-[#9baab0] hover:bg-white/5 hover:text-white"><ChevronLeft className="h-4 w-4" /></button>
+            <p className="min-w-[130px] text-center text-sm font-semibold text-[#ecf0e5]">{format(monthAnchor, "MMMM yyyy")}</p>
+            <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[#9baab0] hover:bg-white/5 hover:text-white"><ChevronRight className="h-4 w-4" /></button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[#dce1d5]" aria-label="Habit matrix for the month">
-              <colgroup><col className="w-[104px] sm:w-[140px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[72px]" /><col className="w-[48px]" /></colgroup>
+              <colgroup><col className="w-[120px] sm:w-[170px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[76px]" /><col className="w-[56px]" /></colgroup>
               <thead>
                 <tr>
-                  <th className="sticky left-0 z-20 bg-[#070A14] pb-1 pr-2 text-left text-[10px] font-medium uppercase tracking-wide text-[#74848a]">Habit</th>
-                  {monthDays.map((d, i) => {
-                    const newWeek = i > 0 && d.getDay() === 1;
-                    return (
-                      <th key={d.toISOString()} className={`pb-1 text-center text-[9px] font-medium ${newWeek ? "border-l border-white/10" : ""} ${isToday(d) ? "text-[#36d2ff]" : "text-[#74848a]"}`} title={`Week ${getISOWeek(d)}`}>
-                        <div>{format(d, "EEEEE")}</div>
-                        <div className={`mx-auto mt-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] xl:h-5 xl:w-5 xl:text-[10px] ${isToday(d) ? "bg-[#36d2ff] font-bold text-[#05080B]" : ""}`}>{format(d, "d")}</div>
-                      </th>
-                    );
-                  })}
-                  <th className="pb-1 pl-1 text-right text-[10px] font-medium uppercase tracking-wide text-[#74848a]">Month</th>
-                  <th className="pb-1 pl-2"></th>
+                  <th className="sticky left-0 z-20 bg-[#090D19] pb-2 pr-2" />
+                  {monthDays.map((d) => (
+                    <th key={d.toISOString()} className={`pb-2 text-center text-[9px] font-medium ${isToday(d) ? "text-[#36d2ff]" : "text-[#5f6f76]"}`} title={`Week ${getISOWeek(d)}`}>
+                      <div>{format(d, "EEEEE")}</div>
+                      <div className={`mt-0.5 text-[10px] ${isToday(d) ? "font-bold" : ""}`}>{format(d, "d")}</div>
+                    </th>
+                  ))}
+                  <th /><th />
                 </tr>
               </thead>
               <tbody>
                 {habits.map((habit) => {
                   const Ic = getHabitIcon(habit);
+                  const done = monthCount(habit.id);
                   return (
                     <tr key={habit.id} className="group">
-                      <td className="sticky left-0 z-10 border-t border-white/[0.06] bg-[#070A14] py-1.5 pr-2">
-                        <div className="flex items-center gap-2"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><span className="block max-w-[110px] truncate text-xs font-medium text-[#dce1d5]">{habit.name}</span>{habit.goal_days ? <span className="block text-[10px] font-semibold text-[#36d2ff] sm:hidden">{monthCount(habit.id)}/{habit.goal_days} days</span> : null}</div></div>
+                      <td className="sticky left-0 z-10 border-t border-white/[0.05] bg-[#090D19] py-2.5 pr-2">
+                        <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span></div>
                       </td>
-                      {monthDays.map((d, i) => {
-                        const logged = isLogged(habit.id, d);
-                        const future = isFuture(d);
-                        const newWeek = i > 0 && d.getDay() === 1;
-                        return (
-                          <td key={d.toISOString()} className={`border-t border-white/[0.06] py-1 text-center ${newWeek ? "border-l border-l-white/10" : ""} ${isToday(d) ? "bg-[#36d2ff]/[0.08]" : ""}`}>
-                            <button
-                              disabled={future} onClick={() => toggleLog(habit.id, d)}
-                              aria-label={`${habit.name}, ${format(d, "MMM d")}, ${logged ? "completed" : "not completed"}`}
-                              className={`mx-auto flex aspect-square w-[88%] max-w-[22px] items-center justify-center rounded-[4px] transition-colors ${logged ? "bg-[#36d2ff] text-[#05080B] shadow-[0_0_8px_rgba(54,210,255,.3)]" : "bg-white/[0.06]"} ${future ? "cursor-not-allowed opacity-30" : !logged ? "hover:bg-white/[0.14]" : ""}`}
-                            >
-                              {logged && <Check className="h-[70%] w-[70%]" strokeWidth={3} />}
-                            </button>
-                          </td>
-                        );
-                      })}
-                      <td className="border-t border-white/[0.06] py-1.5 pl-1 text-right">{(() => { const done = monthCount(habit.id); const goal = habit.goal_days; return goal ? (<p className="text-xs font-bold text-[#36d2ff]" title={`${done} of ${goal} days goal`}>{done}/{goal} days</p>) : <p className="text-xs font-bold text-[#36d2ff]">{done}/{monthDays.length}</p>; })()}</td>
-                      <td className="border-t border-white/[0.06] py-1.5 pl-2">
-                        <div className="flex items-center justify-end gap-0">
-                          <button aria-label="Edit habit" onClick={() => openEditModal(habit)} className="rounded p-1 text-[#74848a] hover:text-[#36d2ff]"><Edit2 className="h-3.5 w-3.5" /></button>
-                          <button aria-label="Delete habit" onClick={() => setDeleteHabit(habit)} className="rounded p-1 text-[#74848a] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
-                        </div>
-                      </td>
+                      {monthDays.map((d) => (
+                        <td key={d.toISOString()} className={`border-t border-white/[0.05] py-2 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[20px]")}</td>
+                      ))}
+                      <td className="border-t border-white/[0.05] py-2 pl-2 text-right"><span className="text-xs font-semibold text-[#36d2ff]">{habit.goal_days ? `${done}/${habit.goal_days}` : `${done}/${monthDays.length}`}</span><span className="ml-1 text-[10px] text-[#5f6f76]">days</span></td>
+                      <td className="border-t border-white/[0.05] py-2 pl-1">{actions(habit)}</td>
                     </tr>
                   );
                 })}
@@ -235,61 +251,36 @@ export default function HabitsPage() {
           </div>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#070A14] p-4">
-          <table className="w-full text-[#dce1d5]">
+        <div className="overflow-x-auto">
+          <table className="w-full table-fixed border-separate border-spacing-0 text-[#dce1d5]" aria-label="Habits this week">
+            <colgroup><col className="w-[118px] sm:w-[240px]" />{weekDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[44px] sm:w-[84px]" /></colgroup>
             <thead>
               <tr>
-                <th className="min-w-[180px] pb-4 pr-4 text-left text-xs font-medium text-[#74848a]">Habit</th>
-                {weekDays.map((day) => (
-                  <th key={day.toISOString()} className="w-14 pb-4 text-center text-xs font-medium text-[#74848a]">
-                    <div>{format(day, "EEE")}</div>
-                    <div className={`mt-0.5 text-xs ${isToday(day) ? "font-bold text-[#36d2ff]" : ""}`}>{format(day, "d")}</div>
+                <th className="pb-3" />
+                {weekDays.map((d) => (
+                  <th key={d.toISOString()} className={`pb-3 text-center text-[10px] font-medium uppercase ${isToday(d) ? "text-[#36d2ff]" : "text-[#5f6f76]"}`}>
+                    <div>{format(d, "EEE")}</div><div className={`mx-auto mt-1 flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday(d) ? "bg-[#36d2ff] font-bold text-[#05080B]" : ""}`}>{format(d, "d")}</div>
                   </th>
                 ))}
-                <th className="w-16 pb-4 text-center text-xs font-medium text-[#74848a]">Streak</th>
-                <th className="w-20 pb-4"></th>
+                <th className="pb-3 text-center text-[10px] font-medium uppercase text-[#5f6f76]">Streak</th>
               </tr>
             </thead>
             <tbody>
               {habits.map((habit) => {
                 const Ic = getHabitIcon(habit);
                 return (
-                  <tr key={habit.id} className="border-t border-white/[0.06]">
-                    <td className="py-3 pr-4">
-                      <div className="flex items-center gap-3">
-                        <Ic className="h-5 w-5 shrink-0 text-[#36d2ff]" strokeWidth={1.75} />
-                        <div>
-                          <p className="text-sm font-medium text-[#dce1d5]">{habit.name}</p>
-                          <p className="text-xs text-[#74848a]">{habit.frequency}{habit.goal_days ? ` · ${weekMonthCount(habit.id)}/${habit.goal_days} days this month` : ""}</p>
-                        </div>
-                      </div>
+                  <tr key={habit.id} className="group">
+                    <td className="border-t border-white/[0.05] py-3 pr-2">
+                      <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p>{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
                     </td>
-                    {weekDays.map((day) => {
-                      const logged = isLogged(habit.id, day);
-                      const future = isFuture(day);
-                      return (
-                        <td key={day.toISOString()} className="py-3 text-center">
-                          <button
-                            disabled={future} onClick={() => toggleLog(habit.id, day)}
-                            className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all ${logged ? "border-transparent bg-[#36d2ff] text-[#05080B]" : "border-white/15 hover:border-white/30"} ${future ? "cursor-not-allowed opacity-30" : ""}`}
-                          >
-                            {logged && <Check className="h-4 w-4" strokeWidth={3} />}
-                          </button>
-                        </td>
-                      );
-                    })}
-                    <td className="py-3 text-center"><span className="text-sm font-semibold text-[#36d2ff]">{habit.streak}</span></td>
-                    <td className="py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button aria-label="Edit habit" onClick={() => openEditModal(habit)} className="rounded-lg p-1.5 text-[#74848a] hover:text-[#36d2ff]"><Edit2 className="h-3.5 w-3.5" /></button>
-                        <button aria-label="Delete habit" onClick={() => setDeleteHabit(habit)} className="rounded-lg p-1.5 text-[#74848a] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
-                      </div>
-                    </td>
+                    {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-6 w-6 sm:h-7 sm:w-7")}</td>)}
+                    <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3" />{habit.streak}</span></td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+          <p className="mt-3 text-xs text-[#5f6f76]">Edit or delete a habit from the Month view.</p>
         </div>
       )}
 
