@@ -1,124 +1,146 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Bell, CheckSquare, Target, Flame, Info, Trash2, CheckCheck } from "lucide-react";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Tabs } from "@/components/ui/Tabs";
-import { StatCardSkeleton } from "@/components/ui/Skeleton";
+import Link from "next/link";
+import { Bell, CheckSquare, Target, Flame, Info, CheckCheck, Trash2, ArrowRight, ChevronLeft } from "lucide-react";
 import { formatRelativeDate } from "@/lib/utils";
+import { format } from "date-fns";
 import type { Notification } from "@/types";
 import toast from "react-hot-toast";
 
-const typeIcons = {
-  task: CheckSquare,
-  goal: Target,
-  habit: Flame,
-  system: Info,
+const typeMeta = {
+  task: { icon: CheckSquare, label: "Task", tint: "bg-[#36D2FF]/10 text-[#36D2FF]", href: "/tasks", cta: "Open tasks" },
+  goal: { icon: Target, label: "Goal", tint: "bg-emerald-400/10 text-emerald-300", href: "/goals", cta: "Open goals" },
+  habit: { icon: Flame, label: "Habit", tint: "bg-[#7aa7ff]/10 text-[#8fb4ff]", href: "/habits", cta: "Open habits" },
+  system: { icon: Info, label: "Update", tint: "bg-white/[0.06] text-[#c3ccce]", href: "/dashboard", cta: "Go to dashboard" },
 };
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [items, setItems] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [selected, setSelected] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchNotifications();
-  }, [filter]);
-
-  async function fetchNotifications() {
-    setLoading(true);
+  async function load() {
     try {
-      const params = filter === "unread" ? "?unread=true" : "";
-      const res = await fetch(`/api/notifications${params}`);
-      if (res.ok) setNotifications(await res.json());
+      const res = await fetch("/api/notifications");
+      if (res.ok) setItems(await res.json());
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
   }
-
-  const markAllRead = async () => {
-    try {
-      await fetch("/api/notifications/read-all", { method: "PUT" });
-      toast.success("All marked as read");
-      fetchNotifications();
-    } catch { toast.error("Failed"); }
-  };
+  useEffect(() => { load(); }, []);
 
   const markRead = async (id: string) => {
-    try {
-      await fetch(`/api/notifications/${id}`, { method: "PUT" });
-      fetchNotifications();
-    } catch { toast.error("Failed"); }
+    setItems((l) => l.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+    try { await fetch(`/api/notifications/${id}`, { method: "PUT" }); } catch { load(); }
+  };
+  const markAllRead = async () => {
+    setItems((l) => l.map((n) => ({ ...n, is_read: true })));
+    try { await fetch("/api/notifications/read-all", { method: "PUT" }); toast.success("All marked as read"); }
+    catch { toast.error("Failed"); load(); }
+  };
+  const remove = async (id: string) => {
+    setItems((l) => l.filter((n) => n.id !== id));
+    setSelected(null);
+    try { await fetch(`/api/notifications/${id}`, { method: "DELETE" }); } catch { toast.error("Failed"); load(); }
+  };
+  const open = (n: Notification) => {
+    setSelected((s) => (s === n.id ? null : n.id));
+    if (!n.is_read) markRead(n.id);
   };
 
-  const deleteNotification = async (id: string) => {
-    try {
-      await fetch(`/api/notifications/${id}`, { method: "DELETE" });
-      fetchNotifications();
-    } catch { toast.error("Failed"); }
-  };
+  const unread = items.filter((n) => !n.is_read).length;
+  const shown = filter === "unread" ? items.filter((n) => !n.is_read || n.id === selected) : items;
+  const current = items.find((n) => n.id === selected) ?? shown[0] ?? null;
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
-
-  if (loading) {
+  const Detail = ({ n }: { n: Notification }) => {
+    const m = typeMeta[n.type] || typeMeta.system;
+    const Icon = m.icon;
     return (
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold">Notifications</h2>
-        {Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)}
+      <div>
+        <div className="flex items-center gap-3">
+          <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${m.tint}`}><Icon className="h-6 w-6" /></div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5d6c71]">{m.label}</p>
+            <p className="text-xs text-[#8fa0a6]">{format(new Date(n.created_at), "EEE, d MMM · h:mm a")}</p>
+          </div>
+        </div>
+        <h3 className="mt-4 text-xl font-semibold text-[#ecf0e5]">{n.title}</h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#c3ccce]">{n.message}</p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link href={m.href} className="flex items-center gap-1.5 rounded-lg bg-[#36D2FF] px-4 py-2 text-sm font-semibold text-[#06101a] hover:opacity-90">{m.cta} <ArrowRight className="h-4 w-4" /></Link>
+          <button onClick={() => remove(n.id)} className="flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-[#c3ccce] hover:border-red-400/40 hover:text-red-300"><Trash2 className="h-4 w-4" /> Dismiss</button>
+        </div>
       </div>
     );
-  }
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto w-full max-w-5xl">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-[#05080B]">Notifications</h2>
-          {unreadCount > 0 && <p className="text-gray-500 mt-1">{unreadCount} unread</p>}
+          <h2 className="text-2xl font-bold text-[#ecf0e5]">Inbox</h2>
+          <p className="mt-1 text-sm text-[#8fa0a6]">{unread > 0 ? `${unread} unread of ${items.length}` : `${items.length} notifications, all read`}</p>
         </div>
-        {unreadCount > 0 && (
-          <Button variant="outline" onClick={markAllRead}><CheckCheck className="w-4 h-4 mr-2" /> Mark All Read</Button>
-        )}
+        <button onClick={markAllRead} disabled={unread === 0} className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-[#ecf0e5] hover:border-[#36D2FF]/50 hover:text-[#36D2FF] disabled:pointer-events-none disabled:opacity-40">
+          <CheckCheck className="h-4 w-4" /> Mark all read
+        </button>
       </div>
 
-      <Tabs tabs={[{ id: "all", label: "All" }, { id: "unread", label: "Unread" }]} defaultTab={filter} onChange={setFilter} />
-
-      {notifications.length === 0 ? (
-        <EmptyState icon={Bell} title="You're all caught up! 🎉" description="No notifications at the moment." />
-      ) : (
-        <div className="space-y-2">
-          {notifications.map((n, i) => {
-            const Icon = typeIcons[n.type] || Info;
-            return (
-              <motion.div key={n.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
-                <Card
-                  className={`p-4 ${!n.is_read ? "bg-[#00B4F0]/5 border-[#00B4F0]/20" : ""}`}
-                  hover
-                  onClick={() => !n.is_read && markRead(n.id)}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      !n.is_read ? "bg-[#00B4F0]/10 text-[#00B4F0]" : "bg-gray-100 text-gray-400"
-                    }`}>
-                      <Icon className="w-4 h-4" />
+      <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b1020] md:grid md:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+        <div className="md:border-r md:border-white/[0.07]">
+          <div className="flex gap-1 border-b border-white/[0.07] p-2">
+            {(["all", "unread"] as const).map((f) => (
+              <button key={f} onClick={() => setFilter(f)} className={`flex-1 rounded-lg py-1.5 text-sm font-medium capitalize ${filter === f ? "bg-[#36D2FF]/12 text-[#36D2FF]" : "text-[#8fa0a6] hover:text-[#ecf0e5]"}`}>
+                {f}{f === "unread" && unread > 0 ? ` · ${unread}` : ""}
+              </button>
+            ))}
+          </div>
+          {loading ? (
+            <div className="space-y-px p-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg bg-white/[0.03]" />)}</div>
+          ) : shown.length === 0 ? (
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#36D2FF]/10 text-[#36D2FF]"><Bell className="h-5 w-5" /></div>
+              <p className="font-semibold text-[#ecf0e5]">Inbox zero</p>
+              <p className="mt-1 text-sm text-[#8fa0a6]">Nothing new right now.</p>
+            </div>
+          ) : (
+            shown.map((n) => {
+              const m = typeMeta[n.type] || typeMeta.system;
+              const Icon = m.icon;
+              const active = current?.id === n.id;
+              const expanded = selected === n.id;
+              return (
+                <div key={n.id} className="border-b border-white/[0.06] last:border-b-0">
+                  <button onClick={() => open(n)} className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.03] ${active ? "md:bg-[#36D2FF]/[0.07]" : ""}`}>
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${m.tint}`}><Icon className="h-4 w-4" /></div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className={`truncate text-sm ${!n.is_read ? "font-semibold text-[#ecf0e5]" : "text-[#c3ccce]"}`}>{n.title}</p>
+                        <span className="shrink-0 text-[11px] text-[#5d6c71]">{formatRelativeDate(n.created_at).replace(" ago", "").replace("minutes", "min").replace("minute", "min").replace("hours", "h").replace("hour", "h")}</span>
+                      </div>
+                      <p className="truncate text-[13px] text-[#8fa0a6]">{n.message}</p>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium ${!n.is_read ? "text-[#05080B]" : "text-gray-600"}`}>{n.title}</p>
-                      <p className="text-sm text-gray-500 mt-0.5">{n.message}</p>
-                      <p className="text-xs text-gray-400 mt-1">{formatRelativeDate(n.created_at)}</p>
+                    {!n.is_read && <span className="h-2 w-2 shrink-0 rounded-full bg-[#36D2FF]" />}
+                  </button>
+                  {expanded && (
+                    <div className="border-t border-white/[0.06] bg-white/[0.02] px-4 py-4 md:hidden">
+                      <p className="text-sm leading-relaxed text-[#c3ccce]">{n.message}</p>
+                      <div className="mt-3 flex gap-2">
+                        <Link href={m.href} className="flex items-center gap-1.5 rounded-lg bg-[#36D2FF] px-3.5 py-2 text-sm font-semibold text-[#06101a]">{m.cta} <ArrowRight className="h-4 w-4" /></Link>
+                        <button onClick={() => remove(n.id)} aria-label="Dismiss" className="rounded-lg border border-white/10 px-3 text-[#c3ccce] hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
+                      </div>
                     </div>
-                    <button onClick={(e) => { e.stopPropagation(); deleteNotification(n.id); }} className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-gray-100">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </Card>
-              </motion.div>
-            );
-          })}
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
-      )}
+        <div className="hidden p-6 md:block">
+          {current ? <Detail n={current} /> : <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-sm text-[#5d6c71]"><ChevronLeft className="mb-2 h-5 w-5" />Pick a notification</div>}
+        </div>
+      </div>
     </div>
   );
 }
