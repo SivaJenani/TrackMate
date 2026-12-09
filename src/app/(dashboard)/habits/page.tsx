@@ -11,6 +11,10 @@ import { Select } from "@/components/ui/Select";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { StatCardSkeleton } from "@/components/ui/Skeleton";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { StatusChip } from "@/components/ui/StatusChip";
+import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
+import { normalizeLink } from "@/lib/utils";
 import type { Habit, HabitLog } from "@/types";
 import { format, startOfWeek, addDays, isToday, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isAfter, isBefore, startOfDay, getISOWeek } from "date-fns";
 import toast from "react-hot-toast";
@@ -39,6 +43,7 @@ export default function HabitsPage() {
   const [color, setColor] = useState("#00B4F0");
   const [icon, setIcon] = useState<string | null>(null);
   const [goalDays, setGoalDays] = useState("");
+  const [link, setLink] = useState("");
   const [view, setView] = useState<"month" | "week">("month");
   const [monthAnchor, setMonthAnchor] = useState(() => startOfMonth(new Date()));
 
@@ -88,14 +93,19 @@ export default function HabitsPage() {
     } catch { toast.error("Failed to update"); }
   };
 
+  const patchHabit = async (h: Habit, patch: Record<string, unknown>) => {
+    setHabits((prev) => prev.map((x) => (x.id === h.id ? ({ ...x, ...patch } as Habit) : x)));
+    try { await fetch(`/api/habits/${h.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }); } catch { toast.error("Failed to update status"); }
+  };
+
   const openCreateModal = () => {
-    setEditingHabit(null); setName(""); setDescription(""); setFrequency("daily"); setColor("#00B4F0"); setIcon(null); setGoalDays("");
+    setEditingHabit(null); setName(""); setDescription(""); setFrequency("daily"); setColor("#00B4F0"); setIcon(null); setGoalDays(""); setLink("");
     setModalOpen(true);
   };
 
   const openEditModal = (habit: Habit) => {
     setEditingHabit(habit); setName(habit.name); setDescription(habit.description || "");
-    setFrequency(habit.frequency); setColor(habit.color); setIcon(habit.icon ?? null); setGoalDays(habit.goal_days ? String(habit.goal_days) : "");
+    setFrequency(habit.frequency); setColor(habit.color); setIcon(habit.icon ?? null); setGoalDays(habit.goal_days ? String(habit.goal_days) : ""); setLink(habit.link || "");
     setModalOpen(true);
   };
 
@@ -103,9 +113,10 @@ export default function HabitsPage() {
     if (!name.trim()) return toast.error("Name is required");
     const goalNum = goalDays.trim() === "" ? null : Number(goalDays);
     if (goalNum !== null && (!Number.isInteger(goalNum) || goalNum < 1 || goalNum > 31)) return toast.error("Goal must be a whole number from 1 to 31");
+    if (link.trim() && !normalizeLink(link)) return toast.error("Enter a valid link, like https://example.com");
     setSaving(true);
     try {
-      const body = { name, description: description || null, frequency, color, icon, goal_days: goalNum };
+      const body = { name, description: description || null, frequency, color, icon, goal_days: goalNum, link: normalizeLink(link) };
       const res = editingHabit
         ? await fetch(`/api/habits/${editingHabit.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         : await fetch("/api/habits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -236,7 +247,7 @@ export default function HabitsPage() {
                   return (
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 border-t border-white/[0.05] bg-[#090D19] py-2.5 pr-2">
-                        <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span></div>
+                        <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span><span className="hidden shrink-0 items-center gap-1 sm:inline-flex"><StatusChip compact item={habit} onClick={() => patchHabit(habit, nextPatch(effectiveState(habit)))} /><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
                       </td>
                       {monthDays.map((d) => (
                         <td key={d.toISOString()} className={`border-t border-white/[0.05] py-2 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[20px]")}</td>
@@ -271,7 +282,7 @@ export default function HabitsPage() {
                 return (
                   <tr key={habit.id} className="group">
                     <td className="border-t border-white/[0.05] py-3 pr-2">
-                      <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p>{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
+                      <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p><div className="mt-0.5 flex flex-wrap gap-1.5"><StatusChip item={habit} onClick={() => patchHabit(habit, nextPatch(effectiveState(habit)))} />{habit.link ? <LinkButton href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /> : null}</div>{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
                     </td>
                     {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-6 w-6 sm:h-7 sm:w-7")}</td>)}
                     <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3" />{habit.streak}</span></td>
@@ -288,6 +299,7 @@ export default function HabitsPage() {
         <div className="space-y-4">
           <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Read 30 minutes" required />
           <Textarea label="Description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional description" />
+          <Input label="Link (optional)" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://... (website or app link)" inputMode="url" />
           <Select label="Frequency" options={freqOptions} value={frequency} onChange={(e) => setFrequency(e.target.value)} />
           <Input label="Goal (days this month)" type="number" inputMode="numeric" min={1} max={31} value={goalDays} onChange={(e) => setGoalDays(e.target.value)} placeholder="e.g., 20" helperText="Optional. How many days this month you want to complete this habit." />
           <div>

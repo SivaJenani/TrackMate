@@ -170,3 +170,21 @@ export function getDaysUntil(date: string): number {
   now.setHours(0, 0, 0, 0);
   return Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 }
+
+/**
+ * Clean a user-typed link. Returns an https/http URL string or null when empty/invalid.
+ * "example.com/x" becomes "https://example.com/x". Other schemes (javascript:, data:) are rejected.
+ */
+export function normalizeLink(input: string | null | undefined): string | null {
+  const v = (input || "").trim();
+  if (!v) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
+  try {
+    const u = new URL(withScheme);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    if (!u.hostname.includes(".")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}

@@ -41,6 +41,11 @@ CREATE TABLE IF NOT EXISTS public.tasks (
   priority task_priority DEFAULT 'medium',
   category TEXT,
   deadline TIMESTAMPTZ,
+  planned_for DATE,
+  link TEXT,
+  work_state TEXT,
+  activity_at TIMESTAMPTZ,
+  state_manual BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -77,6 +82,10 @@ CREATE TABLE IF NOT EXISTS public.habits (
   description TEXT,
   frequency habit_frequency DEFAULT 'daily',
   color VARCHAR(7) DEFAULT '#00B4F0',
+  link TEXT,
+  work_state TEXT,
+  activity_at TIMESTAMPTZ,
+  state_manual BOOLEAN DEFAULT FALSE,
   streak INTEGER DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()

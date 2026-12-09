@@ -23,6 +23,11 @@ export interface Task {
   priority: TaskPriority;
   category: string | null;
   deadline: string | null;
+  planned_for?: string | null;
+  link?: string | null;
+  work_state?: string | null;
+  activity_at?: string | null;
+  state_manual?: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -59,6 +64,10 @@ export interface Habit {
   color: string;
   icon?: string | null;
   goal_days?: number | null;
+  link?: string | null;
+  work_state?: string | null;
+  activity_at?: string | null;
+  state_manual?: boolean | null;
   streak: number;
   created_at: string;
   updated_at: string;

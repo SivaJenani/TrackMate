@@ -47,7 +47,7 @@ export async function getTaskById(taskId: string) {
 
 export async function createTask(data: {
   title: string; description?: string; status?: string;
-  priority?: string; category?: string; deadline?: string;
+  priority?: string; category?: string; deadline?: string; planned_for?: string | null; link?: string | null;
 }) {
   if (isAuthFrozen()) {
     const store = getDemoStore();
@@ -61,6 +61,8 @@ export async function createTask(data: {
       priority: (data.priority || "medium") as TaskPriority,
       category: data.category || null,
       deadline: data.deadline || null,
+      planned_for: data.planned_for || null,
+      link: data.link || null,
       created_at: now,
       updated_at: now,
     };

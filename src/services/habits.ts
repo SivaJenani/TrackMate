@@ -16,7 +16,7 @@ export async function getHabits() {
 }
 
 export async function createHabit(data: {
-  name: string; description?: string; frequency?: string; color?: string; icon?: string | null; goal_days?: number | null;
+  name: string; description?: string; frequency?: string; color?: string; icon?: string | null; goal_days?: number | null; link?: string | null;
 }) {
   if (isAuthFrozen()) {
     const store = getDemoStore();
@@ -30,6 +30,7 @@ export async function createHabit(data: {
       color: data.color || "#00B4F0",
       icon: data.icon ?? null,
       goal_days: data.goal_days ?? null,
+      link: data.link || null,
       streak: 0,
       created_at: now,
       updated_at: now,
