@@ -111,6 +111,30 @@ export function getStreakCount(dates: string[]): number {
   return streak;
 }
 
+
+/**
+ * Local-timezone-safe streak count: consecutive days ending today or yesterday,
+ * from date-only strings ("yyyy-MM-dd"). Uses local date components throughout.
+ */
+export function getLocalStreakCount(days: string[]): number {
+  if (!days.length) return 0;
+  const unique = Array.from(new Set(days.map((d) => d.slice(0, 10)))).sort().reverse();
+  const localIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const now = new Date();
+  const todayStr = localIso(now);
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  const yesterdayStr = localIso(y);
+  if (unique[0] !== todayStr && unique[0] !== yesterdayStr) return 0;
+  let streak = 1;
+  for (let i = 1; i < unique.length; i++) {
+    const cur = new Date(`${unique[i - 1]}T12:00:00`);
+    const prev = new Date(`${unique[i]}T12:00:00`);
+    if (Math.round((cur.getTime() - prev.getTime()) / 86400000) === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
 /**
  * Return a Tailwind text-color class for a task priority.
  */

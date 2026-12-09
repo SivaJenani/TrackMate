@@ -375,6 +375,7 @@ export default function TasksPage() {
               const done = task.status === "completed";
               const overdue = !!task.deadline && !done && getDaysUntil(task.deadline) < 0;
               const meta: React.ReactNode[] = [];
+              if (task.planned_for === todayStr) meta.push(<span key="t" className="inline-flex items-center gap-1 font-medium text-[#36d2ff]"><span className="h-1.5 w-1.5 rounded-full bg-[#36d2ff]" />Today</span>);
               if (task.status === "completed") meta.push(<span key="s">{statusLabel[task.status]}</span>);
               if (task.category) meta.push(<span key="c">{task.category}</span>);
               if (task.deadline) meta.push(<span key="d" className={`inline-flex items-center gap-1 font-medium ${overdue ? "text-red-400" : "text-[#dce1d5]"}`}><SketchIcon name={overdue ? "clock" : "calendar"} className="h-3.5 w-3.5" />{overdue ? "Overdue " : "Due "}{formatDate(task.deadline)}</span>);

@@ -14,7 +14,7 @@ import { StatCardSkeleton } from "@/components/ui/Skeleton";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
-import { normalizeLink } from "@/lib/utils";
+import { normalizeLink, getLocalStreakCount } from "@/lib/utils";
 import type { Habit, HabitLog } from "@/types";
 import { format, startOfWeek, addDays, isToday, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isAfter, isBefore, startOfDay, getISOWeek } from "date-fns";
 import toast from "react-hot-toast";
@@ -31,6 +31,7 @@ const colorOptions = ["#36d2ff", "#38BDF8", "#60A5FA", "#818CF8", "#A78BFA", "#C
 export default function HabitsPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<HabitLog[]>([]);
+  const [streakLogs, setStreakLogs] = useState<HabitLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -57,12 +58,16 @@ export default function HabitsPage() {
       const rangeEnd = view === "month" ? endOfMonth(monthAnchor) : (isAfter(endOfMonth(new Date()), addDays(weekStart, 6)) ? endOfMonth(new Date()) : addDays(weekStart, 6));
       const startDate = format(rangeStart, "yyyy-MM-dd");
       const endDate = format(rangeEnd, "yyyy-MM-dd");
-      const [habitsRes, logsRes] = await Promise.all([
+      const streakStart = format(addDays(new Date(), -84), "yyyy-MM-dd");
+      const todayStr = format(new Date(), "yyyy-MM-dd");
+      const [habitsRes, logsRes, streakRes] = await Promise.all([
         fetch("/api/habits"),
         fetch(`/api/habits/logs?startDate=${startDate}&endDate=${endDate}`),
+        fetch(`/api/habits/logs?startDate=${streakStart}&endDate=${todayStr}`),
       ]);
       if (habitsRes.ok) setHabits(await habitsRes.json());
       if (logsRes.ok) setLogs(await logsRes.json());
+      if (streakRes.ok) setStreakLogs(await streakRes.json());
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,6 +87,9 @@ export default function HabitsPage() {
     const optimistic: HabitLog = { id: `optimistic-${habitId}-${dateStr}`, habit_id: habitId, user_id: "", completed_date: dateStr, created_at: new Date().toISOString() };
     // Optimistic: show the tick instantly, sync after, roll back on failure.
     setLogs((prev) => logged
+      ? prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr))
+      : [...prev, optimistic]);
+    setStreakLogs((prev) => logged
       ? prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr))
       : [...prev, optimistic]);
     try {
@@ -175,7 +183,8 @@ export default function HabitsPage() {
     <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[#36d2ff] text-[#36d2ff]" : "border-transparent text-[#9baab0] hover:text-white"}`}>{label}</button>
   );
 
-  const bestStreak = habits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
+  const streakOf = (habitId: string) => getLocalStreakCount(streakLogs.filter((l) => l.habit_id === habitId).map((l) => l.completed_date));
+  const bestStreak = habits.reduce((m, h) => Math.max(m, streakOf(h.id)), 0);
   const elapsed = monthDays.filter((d) => !isFuture(d)).length;
   const monthTotal = habits.reduce((s, h) => s + monthCount(h.id), 0);
   const monthPct = habits.length && elapsed ? Math.round((monthTotal / (habits.length * elapsed)) * 100) : 0;
@@ -303,7 +312,7 @@ export default function HabitsPage() {
                       <div className="flex items-center gap-2.5"><span className="hidden w-4 shrink-0 text-[10px] font-medium text-[#5f6f76] sm:inline">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p>{habit.link ? <div className="mt-0.5 flex flex-wrap gap-1.5"><LinkButton className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></div> : null}{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
                     </td>
                     {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center transition-colors hover:bg-white/[0.03] ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-6 w-6 sm:h-8 sm:w-8")}</td>)}
-                    <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3 text-[#F97316]" />{habit.streak}</span></td>
+                    <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3 text-[#F97316]" />{streakOf(habit.id)}</span></td>
                   </tr>
                 );
               })}

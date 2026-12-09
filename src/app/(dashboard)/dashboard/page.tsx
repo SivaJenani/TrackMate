@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, ArrowUpRight, CheckSquare, Flame, Target, Trophy, Zap } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getHabitIcon } from "@/lib/habit-icons";
+import { getLocalStreakCount } from "@/lib/utils";
 import type { DashboardStats, Goal, Habit, HabitLog, Task } from "@/types";
 
 const CYAN = "#36d2ff";
@@ -152,12 +153,19 @@ export default function DashboardPage() {
     }
     return map;
   }, [logs]);
-  const currentStreak = Math.max(0, ...uniqueHabits.map((habit) => habit.streak || 0));
+  const streakByHabit = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const habit of uniqueHabits) map.set(habit.id, getLocalStreakCount([...(logsByHabit.get(habit.id) ?? [])]));
+    return map;
+  }, [uniqueHabits, logsByHabit]);
+  const streakOf = (habitId: string) => streakByHabit.get(habitId) ?? 0;
+  const currentStreak = Math.max(0, ...uniqueHabits.map((habit) => streakOf(habit.id)));
   const longestStreak = maxStreakDays(logs);
   const weekChart = selectedWeekDates.map((date, i) => {
     const key = iso(date);
+    const future = key > today;
     const completed = uniqueHabits.filter((habit) => logsByHabit.get(habit.id)?.has(key)).length;
-    return { day: DAY_NAMES[i].toUpperCase(), date: date.getDate(), value: uniqueHabits.length ? Math.round((completed / uniqueHabits.length) * 100) : 0, completed };
+    return { day: DAY_NAMES[i].toUpperCase(), date: date.getDate(), value: future ? null : uniqueHabits.length ? Math.round((completed / uniqueHabits.length) * 100) : 0, completed, future };
   });
   const completionPercentForRange = (start: Date, days: number) => {
     if (!uniqueHabits.length) return 0;
@@ -322,9 +330,9 @@ export default function DashboardPage() {
                 <CartesianGrid vertical={false} stroke="rgba(255,255,255,.07)" />
                 <XAxis dataKey="day" tick={{ fill: MUTED, fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fill: MUTED, fontSize: 10 }} tickLine={false} axisLine={false} width={46} />
-                <Tooltip cursor={{ fill: "rgba(255,255,255,.04)" }} formatter={(v, _n, item) => [`${v}% (${item.payload.completed} / ${uniqueHabits.length} habits)`, "Completion"]} contentStyle={{ background: "#0F1424", border: "1px solid rgba(54,210,255,.24)", borderRadius: 10, color: "#f0f2e9", fontSize: 12 }} />
+                <Tooltip cursor={{ fill: "rgba(255,255,255,.04)" }} formatter={(v, _n, item) => item.payload.future ? ["Upcoming", ""] : [`${v}% (${item.payload.completed} / ${uniqueHabits.length} habits)`, "Completion"]} contentStyle={{ background: "#0F1424", border: "1px solid rgba(54,210,255,.24)", borderRadius: 10, color: "#f0f2e9", fontSize: 12 }} />
                 <Bar dataKey="value" fill={CYAN} radius={[5, 5, 0, 0]} maxBarSize={30} isAnimationActive={false}>
-                  <LabelList dataKey="value" position="top" formatter={(v) => `${v}%`} fill="#9ceaff" fontSize={9} />
+                  <LabelList dataKey="value" position="top" formatter={(v) => (v === null || v === undefined ? "" : `${v}%`)} fill="#9ceaff" fontSize={9} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -382,7 +390,7 @@ export default function DashboardPage() {
           const ratio = Math.round(complete / 7 * 100);
           const Icon = getHabitIcon(habit);
           return <article key={habit.id} className="rounded-xl border border-white/[0.08] bg-[#070A14] p-4">
-            <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-[#36d2ff]" /><h3 className="truncate text-xs font-semibold uppercase tracking-wide text-[#dce1d5]">{habit.name}</h3></div><span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[#36d2ff]"><Flame className="h-3.5 w-3.5" />{habit.streak}</span></div>
+            <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-[#36d2ff]" /><h3 className="truncate text-xs font-semibold uppercase tracking-wide text-[#dce1d5]">{habit.name}</h3></div><span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[#36d2ff]"><Flame className="h-3.5 w-3.5" />{streakOf(habit.id)}</span></div>
             <div className="mt-4 flex items-center justify-center"><Ring value={ratio} /></div>
             <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[.14em] text-[#9baab0]">{complete} / 7 days</p>
             <div className="mt-3 grid grid-cols-7 gap-1.5">{dates.map((day, i) => {
@@ -429,7 +437,7 @@ export default function DashboardPage() {
     <section className="grid gap-4">
       <div className={`${panel("dash-border p-4 sm:p-5")}`}>
         <div className="mb-4 flex items-center justify-between"><div><p className="dash-kicker">Streaks</p><p className="mt-1 text-xs text-[#86969c]">Current runs by habit</p></div><Flame className="h-5 w-5 text-[#36d2ff]" /></div>
-        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => b.streak - a.streak).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 truncate text-sm text-[#d9ded2]"><Flame className="h-4 w-4 shrink-0 text-[#36d2ff]" />{habit.name}</span><span className="shrink-0 text-xs font-bold text-[#36d2ff]">{habit.streak} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[#86969c]">No streaks yet. Log a habit to start one.</li>}</ul>
+        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 truncate text-sm text-[#d9ded2]"><Flame className="h-4 w-4 shrink-0 text-[#36d2ff]" />{habit.name}</span><span className="shrink-0 text-xs font-bold text-[#36d2ff]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[#86969c]">No streaks yet. Log a habit to start one.</li>}</ul>
       </div>
     </section>
 
