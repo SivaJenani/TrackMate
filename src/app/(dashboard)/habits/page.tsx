@@ -26,7 +26,7 @@ const freqOptions = [
   { value: "monthly", label: "Monthly" },
 ];
 
-const colorOptions = ["#36d2ff", "#60A5FA", "#34D399", "#A3E635", "#FBBF24", "#FB923C", "#FB7185", "#A78BFA"];
+const colorOptions = ["#36d2ff", "#60A5FA", "#818CF8", "#A78BFA", "#E879F9", "#F472B6", "#FB7185", "#EF4444", "#FB923C", "#FBBF24", "#FDE047", "#A3E635", "#34D399", "#2DD4BF", "#6EE7B7", "#94A3B8"];
 
 export default function HabitsPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -302,7 +302,7 @@ export default function HabitsPage() {
                     <td className="border-t border-white/[0.05] py-3 pr-2">
                       <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[#5f6f76]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p><div className="mt-0.5 flex flex-wrap gap-1.5"><StatusChip item={habit} onClick={() => patchHabit(habit, nextPatch(effectiveState(habit)))} />{habit.link ? <LinkButton href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /> : null}</div>{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
                     </td>
-                    {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-6 w-6 sm:h-7 sm:w-7")}</td>)}
+                    {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center transition-colors hover:bg-white/[0.03] ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-7 w-7 sm:h-10 sm:w-10")}</td>)}
                     <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3 text-[#F97316]" />{habit.streak}</span></td>
                   </tr>
                 );
