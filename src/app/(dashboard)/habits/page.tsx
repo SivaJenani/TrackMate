@@ -322,13 +322,16 @@ export default function HabitsPage() {
           <Input label="Goal (days this month)" type="number" inputMode="numeric" min={1} max={31} value={goalDays} onChange={(e) => setGoalDays(e.target.value)} placeholder="e.g., 20" helperText="Optional. How many days this month you want to complete this habit." />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">Color</label>
-            <div className="flex gap-2">
-              {colorOptions.map((c) => (
+            <div className="flex flex-wrap gap-2">
+              {(colorOptions.includes(color) ? colorOptions : [color, ...colorOptions]).map((c) => (
                 <button
                   key={c} onClick={() => setColor(c)}
-                  className={`w-8 h-8 rounded-full border-2 transition-all ${color === c ? "border-gray-900 scale-110" : "border-transparent"}`}
+                  aria-label={`Color ${c}`} aria-pressed={color === c}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all ${color === c ? "scale-110 border-white shadow-[0_0_0_2px_rgba(255,255,255,0.25)]" : "border-transparent hover:scale-105"}`}
                   style={{ backgroundColor: c }}
-                />
+                >
+                  {color === c && <Check className="h-4 w-4" color="#090D19" strokeWidth={3.5} />}
+                </button>
               ))}
             </div>
           </div>
