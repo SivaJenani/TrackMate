@@ -355,7 +355,6 @@ export default function LandingPage() {
 
       <section className="border-t border-white/[0.05] bg-[#0C111F]">
         <div className="relative mx-auto max-w-4xl px-5 py-20 text-center sm:px-8 sm:py-28">
-          <img src="/landing/focus.webp" alt="" className="lm-float pointer-events-none absolute bottom-0 right-4 hidden h-[88%] object-contain object-right-bottom opacity-40 mix-blend-lighten lg:block" />
           <Reveal className="relative">
           <DotGrid cols={6} rows={2} className="lm-breathe mx-auto h-8 w-24" />
           <h2 className="mt-8 text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl">Make <em className="text-[#36d2ff]">today</em> count</h2>
