@@ -64,3 +64,23 @@ body {
 .app-dark .animate-shimmer { background: linear-gradient(90deg, #0F1424 25%, #182038 50%, #0F1424 75%); background-size: 200% 100%; }
 
 .app-dark .auth-card input { background-color: #070A14; }
+
+/* Landing page motion (all gated on no-preference: reduced-motion users get a fully static page) */
+@media (prefers-reduced-motion: no-preference) {
+  .lm-reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .lm-reveal.lm-shown { opacity: 1; transform: none; }
+
+  .lm-hero-in { opacity: 0; animation: lmRise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards; }
+  @keyframes lmRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+  .lm-orbit-spin { animation: lmSpin 80s linear infinite; }
+  .lm-orbit-spin-rev { animation: lmSpinRev 110s linear infinite; }
+  @keyframes lmSpin { to { transform: rotate(360deg); } }
+  @keyframes lmSpinRev { to { transform: rotate(-360deg); } }
+
+  .lm-breathe { animation: lmBreathe 4.5s ease-in-out infinite; }
+  @keyframes lmBreathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+  .lm-float { animation: lmFloat 7s ease-in-out infinite; }
+  @keyframes lmFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+}

@@ -1,219 +1,381 @@
-"use client";
-
 import Link from "next/link";
 import LogoMark from "@/components/layout/Logo";
-import { motion } from "framer-motion";
-import {
-  CheckSquare, Target, Flame, BarChart3,
-  CalendarDays, Bell, ArrowRight, Zap, Shield, Users,
-} from "lucide-react";
+import { Check, Flame, ExternalLink } from "lucide-react";
+import Reveal from "@/components/landing/Reveal";
 
-const features = [
-  { icon: CheckSquare, title: "Task Management", description: "Organize your daily tasks with priorities, deadlines, and categories." },
-  { icon: Target, title: "Goal Setting", description: "Define personal and professional goals with measurable milestones." },
-  { icon: Flame, title: "Habit Tracking", description: "Build consistent habits and track your daily streaks." },
-  { icon: CalendarDays, title: "Calendar View", description: "See all your tasks and deadlines in a beautiful calendar layout." },
-  { icon: Bell, title: "Smart Reminders", description: "Never miss a deadline with intelligent notification reminders." },
-];
+const btnP = "inline-flex items-center justify-center border border-[#36d2ff] px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#36d2ff] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#36d2ff] hover:text-[#05080B] hover:shadow-[0_10px_32px_rgba(54,210,255,0.28)]";
+const btnG = "inline-flex items-center justify-center border border-white/25 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#36d2ff]/70 hover:text-[#36d2ff] hover:shadow-[0_10px_28px_rgba(54,210,255,0.12)]";
+
+function DotRing({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 120 120" className={className}>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#36d2ff" strokeOpacity="0.5" strokeWidth="3" strokeDasharray="0.1 10" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DotGrid({ className = "", cols = 5, rows = 4 }: { className?: string; cols?: number; rows?: number }) {
+  const dots = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) dots.push([c * 16 + 4, r * 16 + 4]);
+  return (
+    <svg aria-hidden viewBox={`0 0 ${cols * 16} ${rows * 16}`} className={className}>
+      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.2" fill="#36d2ff" opacity={i % 3 === 0 ? 0.9 : 0.35} />)}
+    </svg>
+  );
+}
+
+function OrbitArt({ variant = "orbit", className = "" }: { variant?: "orbit" | "burst"; className?: string }) {
+  const rings = [
+    { rx: 88, ry: 34, rot: -18, o: 0.55 },
+    { rx: 88, ry: 34, rot: 24, o: 0.38 },
+    { rx: 72, ry: 56, rot: -44, o: 0.3 },
+    { rx: 60, ry: 60, rot: 62, o: 0.25 },
+  ];
+  const dots: Array<[number, number, number, number]> = [
+    [188, 96, 2.6, 0.9], [12, 104, 2.2, 0.5], [142, 34, 2.4, 0.7], [60, 168, 2, 0.45],
+    [100, 12, 2.2, 0.6], [32, 52, 1.8, 0.4], [168, 150, 2, 0.5], [100, 100, 3, 0.9],
+  ];
+  const rays = Array.from({ length: 24 }, (_, i) => {
+    const a = (i * 15 * Math.PI) / 180;
+    const len = 78 + (i % 3) * 8;
+    return { x2: 100 + len * Math.cos(a), y2: 100 + len * Math.sin(a) };
+  });
+  return (
+    <svg aria-hidden viewBox="0 0 200 200" className={className}>
+      {variant === "burst" && rays.map((r, i) => (
+        <line key={i} x1="100" y1="100" x2={r.x2} y2={r.y2} stroke="#36d2ff" strokeOpacity="0.14" strokeWidth="1" />
+      ))}
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#36d2ff" strokeOpacity="0.3" strokeWidth="1" strokeDasharray="2 8" />
+      {rings.map((r, i) => (
+        <ellipse key={i} cx="100" cy="100" rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} 100 100)`} fill="none" stroke="#36d2ff" strokeOpacity={r.o} strokeWidth="1.2" />
+      ))}
+      {dots.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} fill="#36d2ff" opacity={o} />)}
+    </svg>
+  );
+}
+
+function Tick({ on, habit, color }: { on?: boolean; habit?: boolean; color?: string }) {
+  const style = habit
+    ? on ? "" : "border-white/20"
+    : on ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/25";
+  const c = color || "#36d2ff";
+  return (
+    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${style}`}
+      style={habit && on ? { borderColor: `${c}CC`, backgroundColor: `${c}12`, color: c } : undefined}>
+      {on && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
+    </span>
+  );
+}
+
+function PlanMock() {
+  return (
+    <div className="w-full rounded-2xl border border-white/10 bg-[#0F1424] p-5 text-left sm:p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-base font-semibold text-[#f0f2e9]">Today&apos;s Plan</p>
+          <p className="text-xs text-[#86969c]">Your day at a glance</p>
+        </div>
+        <span className="text-sm font-semibold text-[#36d2ff]">3/6 done</span>
+      </div>
+      <ul className="mt-4 divide-y divide-white/[0.06]">
+        {[
+          { t: "Finish project report", on: true, tag: "High", c: "#36d2ff" },
+          { t: "Solve 2 coding problems", on: false, tag: "Medium", c: "#7f9cff", link: true, prog: true },
+          { t: "Revise notes", on: false, tag: "Low", c: "#64748b" },
+        ].map((r) => (
+          <li key={r.t} className="flex items-center gap-3 py-2.5">
+            <Tick on={r.on} />
+            <div className="min-w-0 flex-1">
+              <p className={`text-sm ${r.on ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{r.t}</p>
+              {(r.prog || r.link) && (
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {r.prog && <span className="inline-flex items-center gap-1.5 rounded-full border border-[#36d2ff]/50 bg-[#36d2ff]/10 px-2 py-0.5 text-[11px] font-medium text-[#36d2ff]"><span className="h-1.5 w-1.5 rounded-full bg-[#36d2ff]" />In progress</span>}
+                  {r.link && <span className="inline-flex items-center gap-1 rounded-full border border-[#36d2ff]/40 px-2 py-0.5 text-[11px] font-medium text-[#36d2ff]"><ExternalLink className="h-3 w-3" />Open</span>}
+                </div>
+              )}
+            </div>
+            <span className="text-[11px] font-semibold" style={{ color: r.c }}>{r.tag}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 border-t border-white/[0.08] pt-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#86969c]">Habits · 2/3</p>
+        <ul className="mt-1 divide-y divide-white/[0.06]">
+          {[{ t: "Morning meditation", on: true, c: "#34D399" }, { t: "Read 20 pages", on: true, c: "#FBBF24" }, { t: "Evening walk", on: false, c: "#60A5FA" }].map((h) => (
+            <li key={h.t} className="flex items-center gap-3 py-2.5">
+              <Tick on={h.on} habit color={h.c} />
+              <Flame className="h-4 w-4 shrink-0 text-[#36d2ff]" />
+              <span className={`text-sm ${h.on ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{h.t}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function PlanMini() {
+  const rows = [
+    { t: "Finish project report", on: true },
+    { t: "Solve 2 coding problems", on: false },
+    { t: "Read 20 pages", on: true, habit: true },
+    { t: "Evening walk", on: false, habit: true },
+  ];
+  return (
+    <div className="w-full rounded-xl border border-white/10 bg-[#0F1424] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#36d2ff]/35 hover:shadow-[0_14px_40px_rgba(54,210,255,0.08)]">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-[#f0f2e9]">Today&apos;s Plan</p>
+        <span className="text-xs font-semibold text-[#36d2ff]">2/4 done</span>
+      </div>
+      <ul className="mt-3 divide-y divide-white/[0.06]">
+        {rows.map((r) => (
+          <li key={r.t} className="flex items-center gap-3 py-2">
+            <Tick on={r.on} />
+            {r.habit && <Flame className="h-3.5 w-3.5 shrink-0 text-[#36d2ff]" />}
+            <span className={`text-[13px] ${r.on ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{r.t}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TaskMini() {
+  const rows = [
+    { t: "Prepare design review", tag: "Due today", c: "#36d2ff", prog: true, link: true },
+    { t: "Book dentist appointment", tag: "Fri", c: "#7f9cff", prog: false, link: false },
+    { t: "Read chapter 4", tag: "No deadline", c: "#64748b", prog: false, link: true },
+  ];
+  return (
+    <div className="w-full rounded-xl border border-white/10 bg-[#0F1424] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#36d2ff]/35 hover:shadow-[0_14px_40px_rgba(54,210,255,0.08)]">
+      <ul className="divide-y divide-white/[0.06]">
+        {rows.map((r) => (
+          <li key={r.t} className="flex items-center gap-3 py-2.5">
+            <Tick on={false} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] text-[#f0f2e9]">{r.t}</p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {r.prog && <span className="inline-flex items-center gap-1.5 rounded-full border border-[#36d2ff]/50 bg-[#36d2ff]/10 px-2 py-0.5 text-[10px] font-medium text-[#36d2ff]"><span className="h-1.5 w-1.5 rounded-full bg-[#36d2ff]" />In progress</span>}
+                {r.link && <span className="inline-flex items-center gap-1 rounded-full border border-[#36d2ff]/40 px-2 py-0.5 text-[10px] font-medium text-[#36d2ff]"><ExternalLink className="h-2.5 w-2.5" />Open</span>}
+              </div>
+            </div>
+            <span className="text-[10px] font-semibold" style={{ color: r.c }}>{r.tag}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Week({ days, color = "#36d2ff" }: { days: number[]; color?: string }) {
+  return (
+    <div className="mt-3 flex gap-2">
+      {days.map((d, i) => (
+        <span key={i} className={`flex h-7 w-7 items-center justify-center rounded-md border ${d ? "" : "border-white/[0.14]"}`}
+          style={d ? { borderColor: `${color}CC`, backgroundColor: `${color}12`, color } : undefined}>
+          {d ? <Check className="h-3.5 w-3.5" strokeWidth={3.5} /> : null}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function HabitMini() {
+  return (
+    <div className="w-full rounded-xl border border-white/10 bg-[#0F1424] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#36d2ff]/35 hover:shadow-[0_14px_40px_rgba(54,210,255,0.08)]">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-[#f0f2e9]">Morning meditation</p>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3.5 w-3.5" />7</span>
+      </div>
+      <Week days={[1, 1, 1, 0, 1, 1, 0]} color="#34D399" />
+      <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3">
+        <p className="text-sm font-semibold text-[#f0f2e9]">Read 20 pages</p>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3.5 w-3.5" />12</span>
+      </div>
+      <Week days={[1, 1, 1, 1, 1, 0, 0]} color="#FBBF24" />
+    </div>
+  );
+}
+
+function GoalMini() {
+  const miles = [{ t: "Finish syllabus", d: true }, { t: "Two mock tests", d: true }, { t: "Revise weak topics", d: false }, { t: "Final revision week", d: false }];
+  return (
+    <div className="w-full rounded-xl border border-white/10 bg-[#0F1424] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#36d2ff]/35 hover:shadow-[0_14px_40px_rgba(54,210,255,0.08)]">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-[#f0f2e9]">Ace the exams</p>
+        <span className="text-xs text-[#86969c]">2 of 4 done</span>
+      </div>
+      <ul className="mt-3 space-y-2.5">
+        {miles.map((m, i) => (
+          <li key={m.t} className="flex items-center gap-3">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#36d2ff]/10 text-[10px] font-semibold text-[#36d2ff]">{i + 1}</span>
+            <span className={`flex-1 text-[13px] ${m.d ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{m.t}</span>
+            <Tick on={m.d} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex gap-1.5">
+        {[1, 1, 0, 0].map((x, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${x ? "bg-[#36d2ff]" : "bg-white/10"}`} />)}
+      </div>
+    </div>
+  );
+}
+
+function Band({ id, alt, flip, kicker, title, text, art, children }: {
+  id: string; alt?: boolean; flip?: boolean; kicker: string; title: string; text: string; art?: React.ReactNode; children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className={`scroll-mt-20 ${alt ? "border-y border-white/[0.05] bg-[#0C111F]" : ""}`}>
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-20">
+        <Reveal className={flip ? "lg:order-2" : ""}>
+          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#36d2ff]">
+            <span className="h-px w-8 bg-[#36d2ff]" />{kicker}
+          </p>
+          <h2 className="mt-5 text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-[2.6rem]">{title}</h2>
+          <p className="mt-5 max-w-md leading-relaxed text-[#a9b6ba]">{text}</p>
+          <div className="mt-8"><Link href="/auth/signup" className={btnP}>Get started free</Link></div>
+        </Reveal>
+        <Reveal delay={140} className={`relative mx-auto w-full max-w-md ${flip ? "lg:order-1" : ""}`}>
+          {art ?? <DotRing className={`lm-orbit-spin absolute -top-10 h-28 w-28 ${flip ? "-right-6" : "-left-6"} hidden sm:block`} />}
+          <DotGrid className={`lm-breathe absolute -bottom-8 h-16 w-20 ${flip ? "-left-4" : "-right-4"} hidden sm:block`} />
+          <div className="relative">{children}</div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
 const steps = [
-  { num: "01", title: "Sign Up", description: "Create your free account in seconds." },
-  { num: "02", title: "Set Goals", description: "Define your tasks, goals, and habits." },
-  { num: "03", title: "Track Progress", description: "Monitor your productivity and achievements." },
+  { n: "01", title: "Add your tasks, habits and goals", text: "Start small. One task and one habit is enough." },
+  { n: "02", title: "Pick what goes into today", text: "Your plan is yours. Nothing is added behind your back." },
+  { n: "03", title: "Tick things off", text: "Watch streaks build and goal progress move." },
 ];
+
+const also = ["Calendar", "Deadlines", "Inbox and email reminders", "Links on tasks and habits", "Status: Start, In progress, Paused"];
 
 export default function LandingPage() {
   return (
-    <div className="app-dark min-h-screen bg-[#090D19]">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-[#090D19]/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div className="min-h-screen overflow-x-hidden bg-[#090D19] text-[#ecf0e5]" style={{ colorScheme: "dark" }}>
+      <nav className="border-b border-white/[0.06]">
+        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <LogoMark className="w-8 h-8" />
-            <span className="text-xl font-bold text-[#05080B]">TrackMate</span>
+            <LogoMark className="h-7 w-7" />
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-white sm:text-sm sm:tracking-[0.25em]">TrackMate<span className="text-[#36d2ff]">.</span></span>
           </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-gray-600 hover:text-[#05080B] transition-colors">Features</a>
-            <a href="#how-it-works" className="text-sm text-gray-600 hover:text-[#05080B] transition-colors">How It Works</a>
+          <div className="hidden items-center gap-9 lg:flex">
+            {["today", "tasks", "habits", "goals"].map((id) => (
+              <a key={id} href={`#${id}`} className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#a9b6ba] transition-colors hover:text-white">
+                {id === "today" ? "Today's Plan" : id[0].toUpperCase() + id.slice(1)}
+              </a>
+            ))}
           </div>
-          <div className="flex items-center gap-3">
-            <Link href="/auth/login" className="text-sm font-medium text-gray-600 hover:text-[#05080B] transition-colors px-4 py-2">
-              Sign In
-            </Link>
-            <Link
-              href="/auth/signup"
-              className="text-sm font-medium text-white bg-[#00B4F0] hover:bg-[#009DD0] px-5 py-2.5 rounded-xl transition-colors"
-            >
-              Get Started
-            </Link>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <Link href="/auth/login" className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c3ccce] transition-colors hover:text-white">Sign in</Link>
+            <Link href="/auth/signup" className="whitespace-nowrap border border-[#36d2ff] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#36d2ff] transition-colors hover:bg-[#36d2ff] hover:text-[#05080B] sm:px-4">Get started</Link>
           </div>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-32">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-4xl mx-auto"
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00B4F0]/10 text-[#00B4F0] text-sm font-medium mb-8">
-            <Zap className="w-4 h-4" /> Your Productivity Companion
+      <header className="relative">
+        <DotGrid cols={4} rows={6} className="lm-breathe absolute right-[6%] top-16 hidden h-24 w-16 lg:block" />
+        <span aria-hidden className="absolute left-[8%] top-24 hidden h-2 w-2 rounded-full bg-[#36d2ff] lg:block" />
+        <span aria-hidden className="absolute bottom-24 right-[12%] hidden h-1.5 w-1.5 rounded-full bg-[#36d2ff]/60 lg:block" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-24 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-32">
+          <div className="text-center lg:text-left">
+            <p className="lm-hero-in flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#36d2ff] lg:justify-start">
+              <span className="h-px w-8 bg-[#36d2ff]" />Tasks &middot; Habits &middot; Goals
+            </p>
+            <h1 className="lm-hero-in mt-7 text-[2.7rem] font-bold leading-[1.12] tracking-tight text-white sm:text-6xl lg:text-[4.2rem]" style={{ animationDelay: "90ms" }}>
+              Plan your day.<br />
+              <em className="text-[#36d2ff]">Build the habit.</em><br />
+              Hit the goal.
+            </h1>
+            <p className="lm-hero-in mx-auto mt-7 max-w-lg leading-relaxed text-[#a9b6ba] lg:mx-0" style={{ animationDelay: "180ms" }}>
+              TrackMate keeps your tasks, daily habits and long-term goals together, with a simple Today&apos;s Plan so you always know what to do next.
+            </p>
+            <div className="lm-hero-in mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start" style={{ animationDelay: "270ms" }}>
+              <Link href="/auth/signup" className={`${btnP} w-full sm:w-auto`}>Get started free</Link>
+              <Link href="/auth/login" className={`${btnG} w-full sm:w-auto`}>Sign in</Link>
+            </div>
+            <p className="lm-hero-in mt-6 text-[11px] uppercase tracking-[0.22em] text-[#74848a]" style={{ animationDelay: "350ms" }}>Free to use &middot; No card needed</p>
           </div>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-[#05080B] leading-tight mb-6">
-            Track Your Progress,{" "}
-            <span className="text-[#00B4F0]">Achieve Your Goals</span>
-          </h1>
-          <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-            TrackMate helps you organize tasks, set goals, build habits, and monitor your productivity — all in one beautiful dashboard.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/auth/signup"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#00B4F0] text-white font-semibold rounded-xl hover:bg-[#009DD0] transition-all shadow-lg shadow-[#00B4F0]/25"
-            >
-              Get Started Free <ArrowRight className="w-5 h-5" />
-            </Link>
-            <a
-              href="#features"
-              className="inline-flex items-center gap-2 px-8 py-3.5 border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:border-[#00B4F0] hover:text-[#00B4F0] transition-all"
-            >
-              Learn More
-            </a>
+          <div className="relative mx-auto w-full max-w-md">
+            <OrbitArt className="lm-orbit-spin pointer-events-none absolute -right-16 -top-20 hidden w-56 opacity-80 sm:block" />
+            <DotGrid className="lm-breathe absolute -bottom-10 -right-6 hidden h-16 w-20 sm:block" />
+            <div className="lm-hero-in relative" style={{ animationDelay: "200ms" }}><PlanMock /></div>
           </div>
-        </motion.div>
+        </div>
+      </header>
 
-        {/* Dashboard Preview */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-20 relative"
-        >
-          <div className="bg-white rounded-3xl shadow-2xl shadow-black/30 border border-gray-100 overflow-hidden p-6 sm:p-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              {[
-                { label: "Tasks Done", value: "128", color: "bg-green-500/10 text-green-400" },
-                { label: "Active Goals", value: "5", color: "bg-[#00B4F0]/10 text-[#00B4F0]" },
-                { label: "Day Streak", value: "21", color: "bg-orange-500/10 text-orange-400" },
-                { label: "Productivity", value: "87%", color: "bg-purple-500/10 text-purple-400" },
-              ].map((stat) => (
-                <div key={stat.label} className={`${stat.color} rounded-2xl p-4 text-center`}>
-                  <p className="text-2xl font-bold">{stat.value}</p>
-                  <p className="text-sm opacity-75">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-            <div className="h-32 bg-gradient-to-r from-[#00B4F0]/10 to-[#00B4F0]/5 rounded-2xl flex items-center justify-center">
-              <BarChart3 className="w-16 h-16 text-[#00B4F0]/20" />
-            </div>
-          </div>
-        </motion.div>
+      <Band id="today" kicker="Today's Plan" title="One list for the day ahead"
+        text="Start each morning by choosing what you will do today. Tasks and habits live in the same list, and you tick them off as the day goes.">
+        <PlanMini />
+      </Band>
+
+      <Band id="tasks" alt flip kicker="Tasks" title="Deadlines, priorities, links"
+        text="Every task carries a priority and a deadline, and you can attach a link to open the work itself with one tap."
+        art={<OrbitArt className="lm-orbit-spin-rev pointer-events-none absolute -top-20 -right-16 hidden w-48 opacity-70 sm:block" />}>
+        <TaskMini />
+      </Band>
+
+      <Band id="habits" kicker="Habits" title="Small ticks, every day"
+        text="A month grid with streaks. Tap a day to log it, undo just as fast, and watch the streak grow."
+        art={<img src="/landing/sisyphus.webp" alt="" className="lm-float pointer-events-none absolute -top-28 right-0 hidden w-44 opacity-80 mix-blend-lighten sm:block" />}>
+        <HabitMini />
+      </Band>
+
+      <Band id="goals" alt flip kicker="Goals" title="See the progress add up"
+        text="Break a goal into milestones. Each one you finish moves the bar, so the long term stays visible."
+        art={<OrbitArt variant="burst" className="lm-orbit-spin pointer-events-none absolute -top-16 -left-24 hidden w-52 opacity-80 sm:block" />}>
+        <GoalMini />
+      </Band>
+
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
+        <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#36d2ff]">
+          <span className="h-px w-8 bg-[#36d2ff]" />How it works<span className="h-px w-8 bg-[#36d2ff]" />
+        </p>
+        <h2 className="mt-5 text-center text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-[2.6rem]">Up and running in a minute</h2>
+        <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+          {steps.map((s, i) => (
+            <Reveal key={s.n} delay={i * 120} className="text-center md:text-left">
+              <p className="text-4xl font-bold italic text-[#36d2ff]">{s.n}</p>
+              <h3 className="mt-4 text-lg font-semibold text-white">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#a9b6ba]">{s.text}</p>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={200} className="mt-16 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-t border-white/[0.06] pt-10">
+          {also.map((a) => (
+            <span key={a} className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#86969c]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#36d2ff]" />{a}
+            </span>
+          ))}
+        </Reveal>
       </section>
 
-      {/* Features */}
-      <section id="features" className="bg-white py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#05080B] mb-4">Everything You Need to Stay Productive</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">Powerful features designed to help you focus on what matters most.</p>
-          </motion.div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-gray-50 rounded-2xl p-6 hover:shadow-lg hover:bg-white transition-all duration-300 border border-transparent hover:border-gray-100"
-              >
-                <div className="w-12 h-12 rounded-xl bg-[#00B4F0]/10 flex items-center justify-center mb-4">
-                  <feature.icon className="w-6 h-6 text-[#00B4F0]" />
-                </div>
-                <h3 className="text-lg font-semibold text-[#05080B] mb-2">{feature.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
-              </motion.div>
-            ))}
+      <section className="border-t border-white/[0.05] bg-[#0C111F]">
+        <div className="relative mx-auto max-w-4xl px-5 py-20 text-center sm:px-8 sm:py-28">
+          <img src="/landing/focus.webp" alt="" className="lm-float pointer-events-none absolute bottom-0 right-4 hidden h-[88%] object-contain object-right-bottom opacity-40 mix-blend-lighten lg:block" />
+          <Reveal className="relative">
+          <DotGrid cols={6} rows={2} className="lm-breathe mx-auto h-8 w-24" />
+          <h2 className="mt-8 text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl">Make <em className="text-[#36d2ff]">today</em> count</h2>
+          <p className="mx-auto mt-5 max-w-md leading-relaxed text-[#a9b6ba]">Create your free account and plan your first day in a minute.</p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <Link href="/auth/signup" className={`${btnP} w-full sm:w-auto`}>Get started free</Link>
+            <Link href="/auth/login" className={`${btnG} w-full sm:w-auto`}>Sign in</Link>
           </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#05080B] mb-4">How It Works</h2>
-            <p className="text-gray-600">Get started in three simple steps.</p>
-          </motion.div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {steps.map((step, i) => (
-              <motion.div
-                key={step.num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15 }}
-                className="text-center"
-              >
-                <div className="w-16 h-16 rounded-2xl bg-[#00B4F0] text-white text-2xl font-bold flex items-center justify-center mx-auto mb-6">
-                  {step.num}
-                </div>
-                <h3 className="text-xl font-semibold text-[#05080B] mb-2">{step.title}</h3>
-                <p className="text-gray-600">{step.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-24">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="bg-[#0F1424] rounded-3xl p-12 sm:p-16"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">Ready to Boost Your Productivity?</h2>
-            <p className="text-gray-400 mb-8 max-w-lg mx-auto">Join thousands of users who are tracking their progress and achieving their goals with TrackMate.</p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/auth/signup"
-                className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#00B4F0] text-white font-semibold rounded-xl hover:bg-[#009DD0] transition-all"
-              >
-                Start Free Today <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-            <div className="flex items-center justify-center gap-6 mt-8 text-sm text-gray-400">
-              <span className="flex items-center gap-2"><Shield className="w-4 h-4" /> Secure</span>
-              <span className="flex items-center gap-2"><Zap className="w-4 h-4" /> Fast</span>
-              <span className="flex items-center gap-2"><Users className="w-4 h-4" /> Free to Start</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="border-t border-white/[0.06] py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 sm:flex-row sm:px-8">
           <div className="flex items-center gap-2">
-            <LogoMark className="w-5 h-5" />
-            <span className="font-semibold text-[#05080B]">TrackMate</span>
+            <LogoMark className="h-5 w-5" />
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-white">TrackMate<span className="text-[#36d2ff]">.</span></span>
           </div>
-          <p className="text-sm text-gray-500">&copy; {new Date().getFullYear()} TrackMate. All rights reserved.</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#74848a]">Plan your day &middot; Build the habit &middot; Hit the goal</p>
+          <p className="text-[11px] text-[#74848a]">&copy; {new Date().getFullYear()} TrackMate</p>
         </div>
       </footer>
     </div>

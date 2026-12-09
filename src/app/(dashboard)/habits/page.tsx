@@ -26,7 +26,7 @@ const freqOptions = [
   { value: "monthly", label: "Monthly" },
 ];
 
-const colorOptions = ["#00B4F0", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#06B6D4", "#F97316"];
+const colorOptions = ["#36d2ff", "#60A5FA", "#34D399", "#A3E635", "#FBBF24", "#FB923C", "#FB7185", "#A78BFA"];
 
 export default function HabitsPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -40,7 +40,7 @@ export default function HabitsPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [frequency, setFrequency] = useState("daily");
-  const [color, setColor] = useState("#00B4F0");
+  const [color, setColor] = useState("#36d2ff");
   const [icon, setIcon] = useState<string | null>(null);
   const [goalDays, setGoalDays] = useState("");
   const [link, setLink] = useState("");
@@ -79,18 +79,24 @@ export default function HabitsPage() {
     if (isAfter(startOfDay(date), startOfDay(new Date()))) return;
     const dateStr = format(date, "yyyy-MM-dd");
     const logged = isLogged(habitId, date);
+    const optimistic: HabitLog = { id: `optimistic-${habitId}-${dateStr}`, habit_id: habitId, user_id: "", completed_date: dateStr, created_at: new Date().toISOString() };
+    // Optimistic: show the tick instantly, sync after, roll back on failure.
+    setLogs((prev) => logged
+      ? prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr))
+      : [...prev, optimistic]);
     try {
-      if (logged) {
-        await fetch(`/api/habits/${habitId}/log`, {
-          method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: dateStr }),
-        });
-      } else {
-        await fetch(`/api/habits/${habitId}/log`, {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: dateStr }),
-        });
-      }
-      fetchData();
-    } catch { toast.error("Failed to update"); }
+      const res = await fetch(`/api/habits/${habitId}/log`, {
+        method: logged ? "DELETE" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: dateStr }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Quietly refresh habits only (server-computed streaks); logs already match.
+      fetch("/api/habits").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h) setHabits(h); }).catch(() => {});
+    } catch {
+      setLogs((prev) => logged
+        ? [...prev, optimistic]
+        : prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr)));
+      toast.error("Failed to update");
+    }
   };
 
   const patchHabit = async (h: Habit, patch: Record<string, unknown>) => {
@@ -99,7 +105,7 @@ export default function HabitsPage() {
   };
 
   const openCreateModal = () => {
-    setEditingHabit(null); setName(""); setDescription(""); setFrequency("daily"); setColor("#00B4F0"); setIcon(null); setGoalDays(""); setLink("");
+    setEditingHabit(null); setName(""); setDescription(""); setFrequency("daily"); setColor("#36d2ff"); setIcon(null); setGoalDays(""); setLink("");
     setModalOpen(true);
   };
 
@@ -165,18 +171,24 @@ export default function HabitsPage() {
     </div>
   );
 
-  const toggleBtn = (v: "month" | "week", label: string) => (
-    <button onClick={() => setView(v)} className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${view === v ? "bg-[#36d2ff] text-[#05080B]" : "text-[#9baab0] hover:text-white"}`}>{label}</button>
+  const tabBtn = (v: "month" | "week", label: string) => (
+    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[#36d2ff] text-[#36d2ff]" : "border-transparent text-[#9baab0] hover:text-white"}`}>{label}</button>
   );
 
-  const todayDone = habits.filter((h) => isLogged(h.id, new Date())).length;
   const bestStreak = habits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
   const elapsed = monthDays.filter((d) => !isFuture(d)).length;
   const monthTotal = habits.reduce((s, h) => s + monthCount(h.id), 0);
   const monthPct = habits.length && elapsed ? Math.round((monthTotal / (habits.length * elapsed)) * 100) : 0;
-
-  const stat = (label: string, value: string) => (
-    <div className="flex items-baseline gap-2"><span className="text-lg font-semibold text-[#ecf0e5]">{value}</span><span className="text-xs text-[#74848a]">{label}</span></div>
+  const goalPct = (h: Habit) => {
+    const done = monthCount(h.id);
+    const base = h.goal_days && h.goal_days > 0 ? h.goal_days : (isFuture(endOfMonth(monthAnchor)) ? elapsed : monthDays.length);
+    return base ? Math.min(100, Math.round((done / base) * 100)) : 0;
+  };
+  const statBlock = (label: string, value: React.ReactNode, color = "text-[#ecf0e5]") => (
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">{label}</p>
+      <p className={`mt-1 flex items-center gap-1.5 text-xl font-bold ${color}`}>{value}</p>
+    </div>
   );
   const actions = (habit: Habit) => (
     <div className="flex items-center justify-end opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
@@ -187,13 +199,15 @@ export default function HabitsPage() {
   const dot = (habit: Habit, d: Date, size: string) => {
     const logged = isLogged(habit.id, d);
     const future = isFuture(d);
+    const c = habit.color || "#36d2ff";
     return (
       <button
         disabled={future} onClick={() => toggleLog(habit.id, d)}
         aria-label={`${habit.name}, ${format(d, "MMM d")}, ${logged ? "completed" : "not completed"}`}
-        className={`mx-auto flex ${size} items-center justify-center rounded-[22%] border transition-colors ${logged ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/[0.14] bg-white/[0.03] hover:border-[#36d2ff]/60"} ${future ? "cursor-not-allowed opacity-25" : ""}`}
+        className={`mx-auto flex ${size} items-center justify-center rounded-[22%] border transition-colors ${logged ? "" : "border-white/[0.12] bg-white/[0.02] hover:border-[#36d2ff]/50"} ${future ? "cursor-not-allowed opacity-25" : ""}`}
+        style={logged ? { borderColor: `${c}CC`, backgroundColor: `${c}12` } : undefined}
       >
-        {logged && <Check className="h-[78%] w-[78%]" color="#ffffff" strokeWidth={4} />}
+        {logged && <Check className="h-[72%] w-[72%]" color={c} strokeWidth={3.5} />}
       </button>
     );
   };
@@ -202,17 +216,19 @@ export default function HabitsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-[#ecf0e5]">Habit Tracker</h2>
-        <div className="flex items-center gap-3">
-          <div className="flex rounded-full border border-white/10 p-0.5">{toggleBtn("month", "Month")}{toggleBtn("week", "Week")}</div>
-          <Button variant="primary" onClick={openCreateModal}><Plus className="w-4 h-4 mr-1.5" /> Add Habit</Button>
-        </div>
+        <Button variant="primary" onClick={openCreateModal}><Plus className="w-4 h-4 mr-1.5" /> Add Habit</Button>
+      </div>
+
+      <div className="flex gap-6 border-b border-white/[0.08]">
+        {tabBtn("month", "Monthly")}{tabBtn("week", "Weekly")}
       </div>
 
       {habits.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-white/[0.06] pb-5">
-          {stat("done today", `${todayDone}/${habits.length}`)}
-          {stat("best streak", `${bestStreak} ${bestStreak === 1 ? "day" : "days"}`)}
-          {stat("this month", `${monthPct}%`)}
+        <div className="flex flex-wrap gap-x-10 gap-y-4">
+          {statBlock(`${format(monthAnchor, "MMMM")} completion`, `${monthPct}%`, "text-[#36d2ff]")}
+          {statBlock("Day streak", <><Flame className="h-4 w-4 text-[#F97316]" />{bestStreak}</>)}
+          {statBlock("Checks this month", monthTotal)}
+          {statBlock("Active habits", habits.length, "text-[#34D399]")}
         </div>
       )}
 
@@ -227,30 +243,32 @@ export default function HabitsPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[#dce1d5]" aria-label="Habit matrix for the month">
-              <colgroup><col className="w-[120px] sm:w-[170px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[76px]" /><col className="w-[56px]" /></colgroup>
+              <colgroup><col className="w-[132px] sm:w-[180px]" /><col className="w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[76px]" /><col className="w-[56px]" /></colgroup>
               <thead>
                 <tr>
                   <th className="sticky left-0 z-20 bg-[#090D19] pb-2 pr-2" />
+                  <th className="pb-2 pr-1 text-right text-[9px] font-medium uppercase tracking-wider text-[#5f6f76]">Goal</th>
                   {monthDays.map((d) => (
                     <th key={d.toISOString()} className={`pb-2 text-center text-[9px] font-medium ${isToday(d) ? "text-[#36d2ff]" : "text-[#5f6f76]"}`} title={`Week ${getISOWeek(d)}`}>
                       <div>{format(d, "EEEEE")}</div>
-                      <div className={`mt-0.5 text-[10px] ${isToday(d) ? "font-bold" : ""}`}>{format(d, "d")}</div>
+                      <div className={`mt-0.5 text-[10px] ${isToday(d) ? "font-bold" : ""}`}>{format(d, "dd")}</div>
                     </th>
                   ))}
                   <th /><th />
                 </tr>
               </thead>
               <tbody>
-                {habits.map((habit) => {
+                {habits.map((habit, idx) => {
                   const Ic = getHabitIcon(habit);
                   const done = monthCount(habit.id);
                   return (
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 border-t border-white/[0.05] bg-[#090D19] py-2.5 pr-2">
-                        <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span><span className="hidden shrink-0 items-center gap-1 sm:inline-flex"><StatusChip compact item={habit} onClick={() => patchHabit(habit, nextPatch(effectiveState(habit)))} /><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
+                        <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[#5f6f76]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span><span className="hidden shrink-0 items-center gap-1 sm:inline-flex"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
                       </td>
+                      <td className="border-t border-white/[0.05] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[#36d2ff]/90">{goalPct(habit)}%</span></td>
                       {monthDays.map((d) => (
-                        <td key={d.toISOString()} className={`border-t border-white/[0.05] py-2 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[20px]")}</td>
+                        <td key={d.toISOString()} className={`border-t border-white/[0.05] py-2 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[22px]")}</td>
                       ))}
                       <td className="border-t border-white/[0.05] py-2 pl-2 text-right"><span className="text-xs font-semibold text-[#36d2ff]">{habit.goal_days ? `${done}/${habit.goal_days}` : `${done}/${monthDays.length}`}</span><span className="ml-1 text-[10px] text-[#5f6f76]">days</span></td>
                       <td className="border-t border-white/[0.05] py-2 pl-1">{actions(habit)}</td>
@@ -277,15 +295,15 @@ export default function HabitsPage() {
               </tr>
             </thead>
             <tbody>
-              {habits.map((habit) => {
+              {habits.map((habit, idx) => {
                 const Ic = getHabitIcon(habit);
                 return (
                   <tr key={habit.id} className="group">
                     <td className="border-t border-white/[0.05] py-3 pr-2">
-                      <div className="flex items-center gap-2.5"><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p><div className="mt-0.5 flex flex-wrap gap-1.5"><StatusChip item={habit} onClick={() => patchHabit(habit, nextPatch(effectiveState(habit)))} />{habit.link ? <LinkButton href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /> : null}</div>{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
+                      <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[#5f6f76]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p><div className="mt-0.5 flex flex-wrap gap-1.5"><StatusChip item={habit} onClick={() => patchHabit(habit, nextPatch(effectiveState(habit)))} />{habit.link ? <LinkButton href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /> : null}</div>{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
                     </td>
                     {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-6 w-6 sm:h-7 sm:w-7")}</td>)}
-                    <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3" />{habit.streak}</span></td>
+                    <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3 text-[#F97316]" />{habit.streak}</span></td>
                   </tr>
                 );
               })}
