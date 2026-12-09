@@ -10,7 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { formatDate, getDaysUntil, normalizeLink } from "@/lib/utils";
+import { formatDate, getDaysUntil, normalizeLink, getLocalStreakCount } from "@/lib/utils";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
@@ -109,7 +109,8 @@ export default function TasksPage() {
   const fetchHabits = useCallback(async () => {
     try {
       const day = format(new Date(), "yyyy-MM-dd");
-      const [h, l] = await Promise.all([fetch("/api/habits"), fetch(`/api/habits/logs?startDate=${day}&endDate=${day}`)]);
+      const streakStart = format(addDays(new Date(), -84), "yyyy-MM-dd");
+      const [h, l] = await Promise.all([fetch("/api/habits"), fetch(`/api/habits/logs?startDate=${streakStart}&endDate=${day}`)]);
       if (h.ok) setHabits(await h.json());
       if (l.ok) setHabitLogs(await l.json());
     } catch (err) { console.error(err); }
@@ -117,6 +118,8 @@ export default function TasksPage() {
   useEffect(() => { fetchHabits(); }, [fetchHabits]);
   const planHabits = habits;
   const habitDone = (id: string) => habitLogs.some((l) => l.habit_id === id && l.completed_date === todayStr);
+  const habitStreak = (id: string) => getLocalStreakCount(habitLogs.filter((l) => l.habit_id === id).map((l) => l.completed_date));
+  const habitLastDone = (id: string): string | null => { const days = habitLogs.filter((l) => l.habit_id === id).map((l) => l.completed_date).sort(); return days.length ? days[days.length - 1] : null; };
   const toggleHabit = async (h: Habit) => {
     const logged = habitDone(h.id);
     // optimistic update, then sync
@@ -296,9 +299,9 @@ export default function TasksPage() {
                     <Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" />
                     <div className="min-w-0 flex-1">
                       <span className={`block break-words text-sm ${done ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{h.name}</span>
-                      {(!done || h.link) && (
+                      {(!done || h.link || habitStreak(h.id) >= 2) && (
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          {!done && <StatusChip item={h} onClick={() => patchHabit(h, nextPatch(effectiveState(h)))} />}
+                          {(!done || habitStreak(h.id) >= 2) && <StatusChip item={h} streak={habitStreak(h.id)} lastDone={habitLastDone(h.id)} onClick={() => patchHabit(h, nextPatch(effectiveState(h)))} />}
                           <LinkButton className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={h.link} onOpen={() => patchHabit(h, activityPatch())} />
                         </div>
                       )}

@@ -31,3 +31,11 @@ export function nextPatch(current: WorkState) {
   if (current === "in_progress") return manualPatch("paused");
   return manualPatch("idle");
 }
+
+// Whole days between a date-only string ("yyyy-MM-dd") and today, local time (noon-to-noon).
+export function daysSinceDone(lastDone: string): number {
+  const a = new Date(`${lastDone.slice(0, 10)}T12:00:00`);
+  const b = new Date();
+  b.setHours(12, 0, 0, 0);
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
