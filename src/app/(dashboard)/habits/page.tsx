@@ -322,7 +322,7 @@ export default function HabitsPage() {
           <Input label="Goal (days this month)" type="number" inputMode="numeric" min={1} max={31} value={goalDays} onChange={(e) => setGoalDays(e.target.value)} placeholder="e.g., 20" helperText="Optional. How many days this month you want to complete this habit." />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">Color</label>
-            <div className="grid grid-cols-8 gap-2">
+            <div className="grid grid-cols-8 gap-x-2.5 gap-y-3.5">
               {(colorOptions.includes(color) ? colorOptions : [color, ...colorOptions]).map((c) => (
                 <button
                   key={c} onClick={() => setColor(c)}
