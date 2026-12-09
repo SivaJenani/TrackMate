@@ -119,7 +119,7 @@ export default function HabitsPage() {
     if (!name.trim()) return toast.error("Name is required");
     const goalNum = goalDays.trim() === "" ? null : Number(goalDays);
     if (goalNum !== null && (!Number.isInteger(goalNum) || goalNum < 1 || goalNum > 31)) return toast.error("Goal must be a whole number from 1 to 31");
-    if (link.trim() && !normalizeLink(link)) return toast.error("Enter a valid link, like https://example.com");
+    if (link.trim() && !normalizeLink(link)) return toast.error("Enter a valid link (website like https://example.com, or an app link)");
     setSaving(true);
     try {
       const body = { name, description: description || null, frequency, color, icon, goal_days: goalNum, link: normalizeLink(link) };
@@ -264,7 +264,7 @@ export default function HabitsPage() {
                   return (
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 border-t border-white/[0.05] bg-[#090D19] py-2.5 pr-2">
-                        <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[#5f6f76]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span><span className="hidden shrink-0 items-center gap-1 sm:inline-flex"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
+                        <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[#5f6f76]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
                       </td>
                       <td className="border-t border-white/[0.05] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[#36d2ff]/90">{goalPct(habit)}%</span></td>
                       {monthDays.map((d) => (

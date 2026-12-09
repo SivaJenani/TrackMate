@@ -181,9 +181,13 @@ export function normalizeLink(input: string | null | undefined): string | null {
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
   try {
     const u = new URL(withScheme);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
-    if (!u.hostname.includes(".")) return null;
-    return u.toString();
+    if (u.protocol === "https:" || u.protocol === "http:") {
+      if (!u.hostname.includes(".")) return null;
+      return u.toString();
+    }
+    // App deep links (spotify:, vscode://, obsidian://, ...). Block dangerous schemes.
+    if (["javascript:", "data:", "file:", "vbscript:", "about:", "blob:"].includes(u.protocol)) return null;
+    return v;
   } catch {
     return null;
   }

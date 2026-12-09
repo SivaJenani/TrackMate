@@ -195,7 +195,7 @@ export default function TasksPage() {
   const handleSave = async () => {
     if (!title.trim()) return toast.error("Title is required");
     const cleanLink = normalizeLink(link);
-    if (link.trim() && !cleanLink) return toast.error("Enter a valid link, like https://example.com");
+    if (link.trim() && !cleanLink) return toast.error("Enter a valid link (website like https://example.com, or an app link)");
     setSaving(true);
     try {
       const body = { title, description: description || null, status, priority, category: category || null, deadline: deadline || null, link: cleanLink, planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null) };
