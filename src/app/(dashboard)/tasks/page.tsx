@@ -265,14 +265,14 @@ export default function TasksPage() {
             {todayTasks.map((task) => {
               const done = task.status === "completed";
               return (
-                <li key={task.id} className="flex items-center gap-3 py-2.5">
+                <li key={task.id} className="group flex items-center gap-3 py-2.5">
                   <button onClick={() => toggleStatus(task)} aria-label={done ? "Mark as not completed" : "Mark as completed"} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${done ? "border-[#36d2ff] bg-[#36d2ff] text-[#05080B]" : "border-white/25 hover:border-[#36d2ff]"}`}>{done && <SketchIcon name="done" className="h-3.5 w-3.5" />}</button>
                   <div className="min-w-0 flex-1">
                     <span className={`block break-words text-sm ${done ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{task.title}</span>
                     {(!done || task.link) && (
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         {!done && <StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} />}
-                        <LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} />
+                        <LinkButton className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={task.link} onOpen={() => patchTask(task, activityPatch())} />
                       </div>
                     )}
                   </div>
@@ -291,7 +291,7 @@ export default function TasksPage() {
                 const done = habitDone(h.id);
                 const Ic = getHabitIcon(h);
                 return (
-                  <li key={h.id} className="flex items-center gap-3 py-2.5">
+                  <li key={h.id} className="group flex items-center gap-3 py-2.5">
                     <button onClick={() => toggleHabit(h)} aria-label={done ? "Mark habit as not done" : "Mark habit as done"} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${done ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/25 hover:border-[#36d2ff]"}`}>{done && <SketchIcon name="done" className="h-3.5 w-3.5" />}</button>
                     <Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" />
                     <div className="min-w-0 flex-1">
@@ -299,7 +299,7 @@ export default function TasksPage() {
                       {(!done || h.link) && (
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           {!done && <StatusChip item={h} onClick={() => patchHabit(h, nextPatch(effectiveState(h)))} />}
-                          <LinkButton href={h.link} onOpen={() => patchHabit(h, activityPatch())} />
+                          <LinkButton className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={h.link} onOpen={() => patchHabit(h, activityPatch())} />
                         </div>
                       )}
                     </div>
@@ -320,7 +320,7 @@ export default function TasksPage() {
             <p className="text-xs font-semibold uppercase tracking-wide text-red-400">Couldn&apos;t complete earlier · {carriedOver.length}</p>
             <ul className="mt-1 divide-y divide-white/[0.06]">
               {carriedOver.map((task) => (
-                <li key={task.id} className="flex items-center gap-3 py-2.5">
+                <li key={task.id} className="group flex items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-sm text-[#f0f2e9]">{task.title}</p>
                     <p className="text-xs text-red-400">Not completed on {format(new Date(`${task.planned_for}T00:00:00`), "EEE, MMM d")}</p>
@@ -379,7 +379,7 @@ export default function TasksPage() {
               if (task.category) meta.push(<span key="c">{task.category}</span>);
               if (task.deadline) meta.push(<span key="d" className={`inline-flex items-center gap-1 font-medium ${overdue ? "text-red-400" : "text-[#dce1d5]"}`}><SketchIcon name={overdue ? "clock" : "calendar"} className="h-3.5 w-3.5" />{overdue ? "Overdue " : "Due "}{formatDate(task.deadline)}</span>);
               if (!done) meta.push(<StatusChip key="st" item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} />);
-              if (task.link) meta.push(<LinkButton key="l" href={task.link} onOpen={() => patchTask(task, activityPatch())} />);
+              if (task.link) meta.push(<LinkButton key="l" className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={task.link} onOpen={() => patchTask(task, activityPatch())} />);
               return (
                 <motion.li key={task.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="group flex items-center gap-3 border-l-2 px-4 py-4 transition-colors hover:bg-white/[0.02] sm:px-5" style={{ borderLeftColor: done ? "transparent" : priorityColor[task.priority] ?? "transparent" }}>
                   <button
