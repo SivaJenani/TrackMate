@@ -17,6 +17,7 @@ import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
 import { format, addDays } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getHabitIcon } from "@/lib/habit-icons";
+import { taskAccent } from "@/lib/priority-color";
 import { getTodayHabits, setHabitToday, onTodayPlanChange, clearTodayPlan } from "@/lib/today-plan";
 import type { Task, TaskStatus, TaskPriority, Habit, HabitLog } from "@/types";
 import toast from "react-hot-toast";
@@ -486,7 +487,8 @@ export default function TasksPage() {
                 const done = task.status === "completed";
                 const d = deadlineInfo(task);
                 return (
-                  <li key={task.id} className="flex items-center gap-3 px-3.5 py-3">
+                  <li key={task.id} className="relative flex items-center gap-3 px-3.5 py-3">
+                    <span aria-hidden="true" className="absolute bottom-2.5 left-0 top-2.5 w-[2px] rounded-full" style={{ backgroundColor: taskAccent(task, !!task.deadline && getDaysUntil(task.deadline) < 0) }} />
                     <button
                       onClick={() => toggleStatus(task)}
                       aria-label={done ? "Mark as not completed" : "Mark as completed"}

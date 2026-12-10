@@ -15,6 +15,7 @@ import {
   addMonths, subMonths, eachDayOfInterval, isSameMonth, isToday, isSameDay, isBefore, startOfDay,
 } from "date-fns";
 import type { Task, TaskPriority } from "@/types";
+import { taskAccent, taskChipTint } from "@/lib/priority-color";
 
 type Filter = "all" | "pending" | "completed" | "overdue";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -32,18 +33,15 @@ function isOverdue(t: Task) {
 
 function chipStyle(t: Task) {
   if (t.status === "completed") return "bg-white/[0.04] border-white/10 text-[#8fa0a6] line-through decoration-white/30";
-  if (isOverdue(t)) return "bg-[#ef4444]/10 border-[#ef4444]/30 text-[#fca5a5]";
-  if (t.priority === "high") return "bg-[#36D2FF]/10 border-[#36D2FF]/35 text-[#D2EFFF]";
-  if (t.priority === "medium") return "bg-[#6b8cff]/10 border-[#6b8cff]/35 text-[#c7d4ff]";
-  return "bg-white/[0.05] border-white/10 text-[#c3ccce]";
+  return "";
+}
+
+function accentOf(t: Task) {
+  return taskAccent(t, isOverdue(t));
 }
 
 function dotStyle(t: Task) {
-  if (t.status === "completed") return "bg-[#5d6c71]";
-  if (isOverdue(t)) return "bg-[#ef4444]";
-  if (t.priority === "high") return "bg-[#36D2FF]";
-  if (t.priority === "medium") return "bg-[#6b8cff]";
-  return "bg-[#8fa0a6]";
+  return { backgroundColor: accentOf(t) };
 }
 
 function timeOf(t: Task) {
@@ -237,12 +235,21 @@ export default function CalendarPage() {
 
                 {/* Desktop chips */}
                 <div className={`hidden space-y-1 sm:block ${inMonth ? "" : "opacity-50"}`}>
-                  {dayTasks.slice(0, MAX_CHIPS).map((t) => (
-                    <div key={t.id} className={`flex items-center justify-between gap-1 rounded-md border px-1.5 py-0.5 text-[11px] ${chipStyle(t)}`}>
-                      <span className="truncate font-semibold">{t.title}</span>
-                      {timeOf(t) && <span className="shrink-0 text-[10px] opacity-60">{timeOf(t)}</span>}
-                    </div>
-                  ))}
+                  {dayTasks.slice(0, MAX_CHIPS).map((t) => {
+                    const accent = accentOf(t);
+                    const done = t.status === "completed";
+                    return (
+                      <div
+                        key={t.id}
+                        className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] ${done ? "line-through opacity-60" : ""}`}
+                        style={done ? { backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.10)" } : taskChipTint(accent)}
+                      >
+                        <span className="h-2.5 w-[2px] shrink-0 rounded-full" style={{ backgroundColor: accent }} />
+                        <span className={`truncate font-semibold ${done ? "text-[#8fa0a6]" : "text-[#e6ebef]"}`}>{t.title}</span>
+                        {timeOf(t) && <span className="ml-auto shrink-0 text-[10px] opacity-60">{timeOf(t)}</span>}
+                      </div>
+                    );
+                  })}
                   {dayTasks.length > MAX_CHIPS && (
                     <p className="px-1 text-[11px] font-medium text-[#8fa0a6]">{dayTasks.length - MAX_CHIPS} more...</p>
                   )}
@@ -251,7 +258,7 @@ export default function CalendarPage() {
                 {/* Mobile dots */}
                 <div className={`flex flex-wrap justify-center gap-0.5 sm:hidden ${inMonth ? "" : "opacity-50"}`}>
                   {dayTasks.slice(0, 4).map((t) => (
-                    <span key={t.id} className={`h-1.5 w-1.5 rounded-full ${dotStyle(t)}`} />
+                    <span key={t.id} className="h-1.5 w-1.5 rounded-full" style={dotStyle(t)} />
                   ))}
                 </div>
               </div>
