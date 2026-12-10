@@ -21,6 +21,7 @@ interface ModalProps {
   footer?: ReactNode;
   size?: keyof typeof sizeStyles;
   closeOnOverlay?: boolean;
+  showClose?: boolean;
 }
 
 export function Modal({
@@ -32,6 +33,7 @@ export function Modal({
   footer,
   size = "md",
   closeOnOverlay = true,
+  showClose = true,
 }: ModalProps) {
   useEffect(() => {
     if (isOpen) {
@@ -92,12 +94,14 @@ export function Modal({
             )}
 
             {/* Close button */}
+            {showClose && (
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-lg p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
             >
               <X className="h-5 w-5" />
             </button>
+            )}
 
             {/* Body */}
             <div className="px-6 py-4">{children}</div>

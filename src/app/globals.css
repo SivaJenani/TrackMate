@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* One danger colour for the whole app, so every destructive control matches. */
+:root {
+  --danger: #FF0000;
+  --danger-hover: #CC0000;
+}
+
 html {
   scroll-behavior: smooth;
 }
