@@ -149,9 +149,9 @@ export default function SettingsPage() {
         isOpen={showDelete}
         onClose={() => setShowDelete(false)}
         onConfirm={() => { setShowDelete(false); toast.error("Account deletion is handled through Supabase dashboard."); }}
-        title="Delete Account"
-        message="Are you sure? This action is permanent and cannot be undone."
-        confirmText="Delete My Account"
+        title="Delete account"
+        note="This can't be undone."
+        confirmText="Delete my account"
         variant="danger"
       />
     </SplitLayout>

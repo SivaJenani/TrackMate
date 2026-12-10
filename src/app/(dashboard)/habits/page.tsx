@@ -327,7 +327,7 @@ export default function HabitsPage() {
       </Modal>
 
       <ConfirmDialog isOpen={!!deleteHabit} onClose={() => setDeleteHabit(null)} onConfirm={handleDelete}
-        title="Delete Habit" message={`Delete "${deleteHabit?.name}"? This will remove all tracking data.`} confirmText="Delete" variant="danger" />
+        title="Delete habit" itemName={deleteHabit?.name} note="This can't be undone. Its tracking history goes with it." confirmText="Delete" variant="danger" />
     </div>
   );
 }

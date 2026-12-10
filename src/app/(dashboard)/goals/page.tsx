@@ -461,10 +461,10 @@ export default function GoalsPage() {
       </Modal>
 
       <ConfirmDialog isOpen={!!deleteGoal} onClose={() => setDeleteGoal(null)} onConfirm={handleDeleteGoal}
-        title="Delete Goal" message={`Are you sure you want to delete "${deleteGoal?.title}"?`} confirmText="Delete" variant="danger" />
+        title="Delete goal" itemName={deleteGoal?.title} note="This can't be undone. Its milestones go with it." confirmText="Delete" variant="danger" />
 
       <ConfirmDialog isOpen={!!deleteMs} onClose={() => setDeleteMs(null)} onConfirm={removeMilestone}
-        title="Delete Milestone" message={`Are you sure you want to delete "${deleteMs?.milestone.title}"?`} confirmText="Delete" variant="danger" />
+        title="Delete milestone" itemName={deleteMs?.milestone.title} note="This can't be undone." confirmText="Delete" variant="danger" />
     </div>
   );
 }
