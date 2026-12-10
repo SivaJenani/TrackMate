@@ -28,6 +28,7 @@ export async function createHabit(data: {
       description: data.description || null,
       frequency: (data.frequency || "daily") as HabitFrequency,
       color: data.color || "#36d2ff",
+      planned_for: null,
       icon: data.icon ?? null,
       goal_days: data.goal_days ?? null,
       link: data.link || null,

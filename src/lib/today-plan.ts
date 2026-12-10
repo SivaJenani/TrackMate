@@ -45,6 +45,13 @@ export function setHabitToday(habitId: string, dateStr: string, on: boolean) {
   write(kept);
 }
 
+export function clearTodayPlan(dateStr: string) {
+  const plan = read();
+  if (!plan[dateStr]) return;
+  delete plan[dateStr];
+  write(plan);
+}
+
 export function onTodayPlanChange(cb: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   window.addEventListener(TODAY_PLAN_EVENT, cb);

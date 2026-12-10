@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -17,7 +17,7 @@ import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
 import { format, addDays } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getHabitIcon } from "@/lib/habit-icons";
-import { getTodayHabits, setHabitToday, onTodayPlanChange } from "@/lib/today-plan";
+import { getTodayHabits, setHabitToday, onTodayPlanChange, clearTodayPlan } from "@/lib/today-plan";
 import type { Task, TaskStatus, TaskPriority, Habit, HabitLog } from "@/types";
 import toast from "react-hot-toast";
 
@@ -101,7 +101,7 @@ export default function TasksPage() {
   const [quickAdding, setQuickAdding] = useState(false);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitDoneIds, setHabitDoneIds] = useState<string[]>([]);
-  const [plannedHabitIds, setPlannedHabitIds] = useState<string[]>([]);
+  const [localPlannedIds, setLocalPlannedIds] = useState<string[]>([]);
   const [habitPickerOpen, setHabitPickerOpen] = useState(false);
   const todayTasks = tasks.filter((t) => t.planned_for === todayStr).sort((a, b) => {
     const ad = a.status === "completed" ? 1 : 0;
@@ -112,6 +112,11 @@ export default function TasksPage() {
     if (av !== bv) return av - bv;
     return a.title.localeCompare(b.title);
   });
+  // habits.planned_for wins when the column exists; the per-day browser store is the fallback
+  const dbHasPlan = habits.some((h) => Object.prototype.hasOwnProperty.call(h, "planned_for"));
+  const plannedHabitIds = dbHasPlan
+    ? habits.filter((h) => h.planned_for === todayStr).map((h) => h.id)
+    : localPlannedIds;
   const todayHabits = habits
     .filter((h) => plannedHabitIds.includes(h.id))
     .sort((a, b) => Number(habitDoneIds.includes(a.id)) - Number(habitDoneIds.includes(b.id)));
@@ -171,11 +176,33 @@ export default function TasksPage() {
   }, [todayStr]);
 
   useEffect(() => {
-    setPlannedHabitIds(getTodayHabits(todayStr));
-    return onTodayPlanChange(() => setPlannedHabitIds(getTodayHabits(todayStr)));
+    setLocalPlannedIds(getTodayHabits(todayStr));
+    return onTodayPlanChange(() => setLocalPlannedIds(getTodayHabits(todayStr)));
   }, [todayStr]);
 
   useEffect(() => { fetchHabits(); }, [fetchHabits]);
+
+  // One-time move: picks that only exist in this browser go into the database once the column is there.
+  const migrated = useRef(false);
+  useEffect(() => {
+    if (!dbHasPlan || migrated.current || habits.length === 0) return;
+    const inDb = habits.filter((h) => h.planned_for === todayStr).length;
+    if (inDb > 0) { migrated.current = true; return; }
+    const inBrowser = getTodayHabits(todayStr).filter((id) => habits.some((h) => h.id === id));
+    if (inBrowser.length === 0) { migrated.current = true; return; }
+    migrated.current = true;
+    void (async () => {
+      const saved = await Promise.all(
+        inBrowser.map((id) =>
+          fetch(`/api/habits/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planned_for: todayStr }) })
+            .then((r) => r.ok)
+            .catch(() => false)
+        )
+      );
+      if (saved.every(Boolean)) clearTodayPlan(todayStr);
+      fetchHabits();
+    })();
+  }, [dbHasPlan, habits, todayStr, fetchHabits]);
 
   const toggleHabitDone = async (habit: Habit) => {
     const done = habitDoneIds.includes(habit.id);
@@ -190,9 +217,26 @@ export default function TasksPage() {
     fetchHabits();
   };
 
+  const pickHabit = async (habit: Habit, on: boolean) => {
+    // the browser store is always written, so a missing column still behaves
+    setHabitToday(habit.id, todayStr, on);
+    if (!dbHasPlan) return;
+    try {
+      const res = await fetch(`/api/habits/${habit.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planned_for: on ? todayStr : null }),
+      });
+      if (!res.ok) throw new Error("planned_for not stored");
+    } catch {
+      // column missing or write failed: the pick above still holds for this device
+    }
+    fetchHabits();
+  };
+
   const dropHabit = (habit: Habit) => {
-    setHabitToday(habit.id, todayStr, false);
-    undoToast(`"${habit.name}" removed from today`, () => setHabitToday(habit.id, todayStr, true));
+    void pickHabit(habit, false);
+    undoToast(`"${habit.name}" removed from today`, () => { void pickHabit(habit, true); });
   };
 
   const addToday = async () => {
@@ -382,7 +426,7 @@ export default function TasksPage() {
                       <li key={habit.id}>
                         <button
                           type="button"
-                          onClick={() => (on ? dropHabit(habit) : setHabitToday(habit.id, todayStr, true))}
+                          onClick={() => (on ? dropHabit(habit) : void pickHabit(habit, true))}
                           aria-label={on ? `Remove ${habit.name} from today` : `Add ${habit.name} to today`}
                           className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
                         >
