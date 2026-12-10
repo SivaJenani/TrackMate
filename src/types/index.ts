@@ -21,6 +21,7 @@ export interface Task {
   description: string | null;
   status: TaskStatus;
   priority: TaskPriority;
+  color?: string | null;
   category: string | null;
   deadline: string | null;
   planned_for?: string | null;

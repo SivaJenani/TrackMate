@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
+import ColorSwatches from "@/components/ui/ColorSwatches";
 import {
   format, startOfMonth, endOfMonth, startOfWeek, endOfWeek,
   addMonths, subMonths, eachDayOfInterval, isSameMonth, isToday, isSameDay, isBefore, startOfDay,
@@ -63,6 +64,7 @@ export default function CalendarPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("medium");
+  const [color, setColor] = useState<string | null>(null);
   const [deadline, setDeadline] = useState("");
 
   const fetchTasks = useCallback(async () => {
@@ -75,7 +77,7 @@ export default function CalendarPage() {
   useEffect(() => { fetchTasks(); }, [fetchTasks]);
 
   const openAdd = () => {
-    setTitle(""); setDescription(""); setPriority("medium");
+    setTitle(""); setDescription(""); setPriority("medium"); setColor(null);
     setDeadline(format(mobileDay, "yyyy-MM-dd"));
     setAddOpen(true);
   };
@@ -87,7 +89,7 @@ export default function CalendarPage() {
       const res = await fetch("/api/tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description: description || null, status: "todo", priority, category: null, deadline: deadline || null }),
+        body: JSON.stringify({ title, description: description || null, status: "todo", priority, color: color || null, category: null, deadline: deadline || null }),
       });
       if (res.ok) {
         toast.success("Task created");
@@ -303,6 +305,7 @@ export default function CalendarPage() {
             <Select label="Priority" options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]} value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} />
             <DatePicker label="Date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
           </div>
+          <ColorSwatches value={color} onChange={setColor} />
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="ghost" onClick={() => setAddOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={handleAdd} loading={saving}>Create</Button>

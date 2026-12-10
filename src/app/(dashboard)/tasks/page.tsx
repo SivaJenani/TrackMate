@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatDate, getDaysUntil, normalizeLink } from "@/lib/utils";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusChip } from "@/components/ui/StatusChip";
+import ColorSwatches from "@/components/ui/ColorSwatches";
 import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
 import { format, addDays } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -88,6 +89,7 @@ export default function TasksPage() {
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<TaskStatus>("todo");
   const [priority, setPriority] = useState<TaskPriority>("medium");
+  const [color, setColor] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [deadline, setDeadline] = useState("");
   const [plannedToday, setPlannedToday] = useState(false);
@@ -291,14 +293,14 @@ export default function TasksPage() {
 
   const openCreateModal = () => {
     setEditingTask(null);
-    setTitle(""); setDescription(""); setStatus("todo"); setPriority("medium"); setCategory(""); setDeadline(""); setPlannedToday(false); setLink("");
+    setTitle(""); setDescription(""); setStatus("todo"); setPriority("medium"); setCategory(""); setDeadline(""); setPlannedToday(false); setLink(""); setColor(null);
     setModalOpen(true);
   };
 
   const openEditModal = (task: Task) => {
     setEditingTask(task);
     setTitle(task.title); setDescription(task.description || ""); setStatus(task.status); setPriority(task.priority);
-    setCategory(task.category || ""); setDeadline(task.deadline ? task.deadline.split("T")[0] : ""); setPlannedToday(task.planned_for === todayStr); setLink(task.link || "");
+    setCategory(task.category || ""); setDeadline(task.deadline ? task.deadline.split("T")[0] : ""); setPlannedToday(task.planned_for === todayStr); setLink(task.link || ""); setColor(task.color || null);
     setModalOpen(true);
   };
 
@@ -308,7 +310,7 @@ export default function TasksPage() {
     if (link.trim() && !cleanLink) return toast.error("Enter a valid link (website like https://example.com, or an app link)");
     setSaving(true);
     try {
-      const body = { title, description: description || null, status, priority, category: category || null, deadline: deadline || null, link: cleanLink, planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null) };
+      const body = { title, description: description || null, status, priority, color: color || null, category: category || null, deadline: deadline || null, link: cleanLink, planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null) };
       const res = editingTask
         ? await fetch(`/api/tasks/${editingTask.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         : await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -630,6 +632,7 @@ export default function TasksPage() {
             <Input label="Category" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g., Work" />
             <DatePicker label="Deadline" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
           </div>
+          <ColorSwatches value={color} onChange={setColor} />
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-[#86969c]">Quick:</span>
             {[{ l: "Today", v: todayStr }, { l: "Tomorrow", v: format(addDays(new Date(), 1), "yyyy-MM-dd") }, { l: "Next week", v: format(addDays(new Date(), 7), "yyyy-MM-dd") }, { l: "No deadline", v: "" }].map((c) => {

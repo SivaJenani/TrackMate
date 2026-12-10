@@ -47,7 +47,7 @@ export async function getTaskById(taskId: string) {
 
 export async function createTask(data: {
   title: string; description?: string; status?: string;
-  priority?: string; category?: string; deadline?: string; planned_for?: string | null; link?: string | null;
+  priority?: string; color?: string | null; category?: string; deadline?: string; planned_for?: string | null; link?: string | null;
 }) {
   if (isAuthFrozen()) {
     const store = getDemoStore();
@@ -59,6 +59,7 @@ export async function createTask(data: {
       description: data.description || null,
       status: (data.status || "todo") as TaskStatus,
       priority: (data.priority || "medium") as TaskPriority,
+      color: data.color || null,
       category: data.category || null,
       deadline: data.deadline || null,
       planned_for: data.planned_for || null,
@@ -74,7 +75,26 @@ export async function createTask(data: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
 
-  return supabase.from("tasks").insert({ ...data, user_id: user.id }).select().single();
+  const payload: Record<string, unknown> = { ...data, user_id: user.id };
+  const first = await supabase.from("tasks").insert(payload).select().single();
+  if (first.error && isMissingColorColumn(first.error)) {
+    return supabase.from("tasks").insert(withoutColor(payload)).select().single();
+  }
+  return first;
+}
+
+// The picked colour lives in a `color` column. Until that column exists the
+// app still saves the task, just without the colour.
+function isMissingColorColumn(error: unknown) {
+  if (!error || typeof error !== "object") return false;
+  const e = error as { code?: string; message?: string };
+  const msg = (e.message || "").toLowerCase();
+  return e.code === "PGRST204" || (msg.includes("color") && (msg.includes("column") || msg.includes("schema")));
+}
+
+function withoutColor(data: Record<string, unknown>) {
+  const { color: _color, ...rest } = data;
+  return rest;
 }
 
 export async function updateTask(taskId: string, data: Record<string, unknown>) {
@@ -90,7 +110,11 @@ export async function updateTask(taskId: string, data: Record<string, unknown>) 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
 
-  return supabase.from("tasks").update(data).eq("id", taskId).eq("user_id", user.id).select().single();
+  const first = await supabase.from("tasks").update(data).eq("id", taskId).eq("user_id", user.id).select().single();
+  if (first.error && isMissingColorColumn(first.error)) {
+    return supabase.from("tasks").update(withoutColor(data)).eq("id", taskId).eq("user_id", user.id).select().single();
+  }
+  return first;
 }
 
 export async function deleteTask(taskId: string) {
