@@ -361,7 +361,7 @@ export default function TasksPage() {
   ) : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 lg:min-h-[calc(100vh-7rem)]">
       <header className="shrink-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
@@ -518,7 +518,7 @@ export default function TasksPage() {
           </div>
         </section>
 
-        <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0c1020]">
+        <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0c1020] lg:max-h-[calc(100vh-9rem)] lg:self-start">
           <div className="shrink-0 px-3.5 pb-3 pt-3.5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Today at a glance</p>
             <dl className="mt-2 space-y-1.5">
@@ -536,7 +536,9 @@ export default function TasksPage() {
             </dl>
           </div>
 
-          {laterTasks.length > 0 && (
+          {laterTasks.length === 0 ? (
+            <p className="border-t border-white/[0.05] px-3.5 pb-3.5 pt-3 text-[11px] leading-4 text-[#5f6f76]">Nothing later - anything you add shows up here.</p>
+          ) : (
             <>
               <div className="flex items-baseline justify-between gap-2 border-t border-white/[0.05] px-3.5 pb-1 pt-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Later · {laterTasks.length}</p>
