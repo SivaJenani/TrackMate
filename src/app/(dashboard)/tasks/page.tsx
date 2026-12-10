@@ -12,7 +12,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatDate, getDaysUntil, normalizeLink, getLocalStreakCount } from "@/lib/utils";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { StatusChip } from "@/components/ui/StatusChip";
+import { StatusChip, habitChipState } from "@/components/ui/StatusChip";
 import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
 import { format, addDays } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -293,15 +293,16 @@ export default function TasksPage() {
               {planHabits.map((h) => {
                 const done = habitDone(h.id);
                 const Ic = getHabitIcon(h);
+                const chip = habitChipState(habitStreak(h.id), habitLastDone(h.id));
                 return (
                   <li key={h.id} className="group flex items-center gap-3 py-2.5">
                     <button onClick={() => toggleHabit(h)} aria-label={done ? "Mark habit as not done" : "Mark habit as done"} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${done ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/25 hover:border-[#36d2ff]"}`}>{done && <SketchIcon name="done" className="h-3.5 w-3.5" />}</button>
                     <Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" />
                     <div className="min-w-0 flex-1">
                       <span className={`block break-words text-sm ${done ? "text-[#74848a] line-through" : "text-[#f0f2e9]"}`}>{h.name}</span>
-                      {(!done || h.link || habitStreak(h.id) >= 2) && (
+                      {(chip || h.link) && (
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          {(!done || habitStreak(h.id) >= 2) && <StatusChip item={h} streak={habitStreak(h.id)} lastDone={habitLastDone(h.id)} onClick={() => patchHabit(h, nextPatch(effectiveState(h)))} />}
+                          {chip && <StatusChip item={h} streak={habitStreak(h.id)} lastDone={habitLastDone(h.id)} />}
                           <LinkButton className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={h.link} onOpen={() => patchHabit(h, activityPatch())} />
                         </div>
                       )}

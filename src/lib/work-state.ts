@@ -33,9 +33,9 @@ export function nextPatch(current: WorkState) {
 }
 
 // Whole days between a date-only string ("yyyy-MM-dd") and today, local time (noon-to-noon).
-export function daysSinceDone(lastDone: string): number {
+export function daysSinceDone(lastDone: string, now = new Date()): number {
   const a = new Date(`${lastDone.slice(0, 10)}T12:00:00`);
-  const b = new Date();
+  const b = new Date(now);
   b.setHours(12, 0, 0, 0);
   return Math.round((b.getTime() - a.getTime()) / 86400000);
 }

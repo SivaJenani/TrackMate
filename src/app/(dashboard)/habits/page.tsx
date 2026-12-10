@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { StatCardSkeleton } from "@/components/ui/Skeleton";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusChip } from "@/components/ui/StatusChip";
+import { WeekDayCards } from "@/components/habits/WeekDayCards";
 import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
 import { normalizeLink, getLocalStreakCount } from "@/lib/utils";
 import type { Habit, HabitLog } from "@/types";
@@ -150,7 +151,6 @@ export default function HabitsPage() {
 
   const monthDays = eachDayOfInterval({ start: startOfMonth(monthAnchor), end: endOfMonth(monthAnchor) });
   const isFuture = (d: Date) => isAfter(startOfDay(d), startOfDay(new Date()));
-  const weekMonthCount = (habitId: string) => logs.filter((l) => l.habit_id === habitId && l.completed_date.startsWith(format(new Date(), "yyyy-MM"))).length;
   const monthCount = (habitId: string) => monthDays.filter((d) => isLogged(habitId, d)).length;
 
   if (loading && habits.length === 0) {
@@ -289,36 +289,10 @@ export default function HabitsPage() {
           </div>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full table-fixed border-separate border-spacing-0 text-[#dce1d5]" aria-label="Habits this week">
-            <colgroup><col className="w-[96px] sm:w-[240px]" />{weekDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[36px] sm:w-[84px]" /></colgroup>
-            <thead>
-              <tr>
-                <th className="pb-3" />
-                {weekDays.map((d) => (
-                  <th key={d.toISOString()} className={`pb-3 text-center text-[10px] font-medium uppercase ${isToday(d) ? "text-[#36d2ff]" : "text-[#5f6f76]"}`}>
-                    <div>{format(d, "EEE")}</div><div className={`mx-auto mt-1 flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday(d) ? "bg-[#36d2ff] font-bold text-[#05080B]" : ""}`}>{format(d, "d")}</div>
-                  </th>
-                ))}
-                <th className="pb-3 text-center text-[10px] font-medium uppercase text-[#5f6f76]"><span className="hidden sm:inline">Streak</span><Flame className="mx-auto h-3.5 w-3.5 text-[#F97316] sm:hidden" /></th>
-              </tr>
-            </thead>
-            <tbody>
-              {habits.map((habit, idx) => {
-                const Ic = getHabitIcon(habit);
-                return (
-                  <tr key={habit.id} className="group">
-                    <td className="border-t border-white/[0.05] py-3 pr-2">
-                      <div className="flex items-center gap-2.5"><span className="hidden w-4 shrink-0 text-[10px] font-medium text-[#5f6f76] sm:inline">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><div className="min-w-0"><p className="truncate text-sm font-medium text-[#dce1d5]">{habit.name}</p>{habit.link ? <div className="mt-0.5 flex flex-wrap gap-1.5"><LinkButton className="sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100" href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></div> : null}{habit.goal_days ? <p className="text-[11px] text-[#74848a]">{weekMonthCount(habit.id)}/{habit.goal_days} days</p> : null}</div></div>
-                    </td>
-                    {weekDays.map((d) => <td key={d.toISOString()} className={`border-t border-white/[0.05] py-3 text-center transition-colors hover:bg-white/[0.03] ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "h-6 w-6 sm:h-8 sm:w-8")}</td>)}
-                    <td className="border-t border-white/[0.05] py-3 text-center"><span className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff]"><Flame className="h-3 w-3 text-[#F97316]" />{streakOf(habit.id)}</span></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p className="mt-3 text-xs text-[#5f6f76]">Edit or delete a habit from the Month view.</p>
+        <div className="space-y-3">
+          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} />
+          <p className="text-xs text-[#5f6f76] sm:hidden">Tap a habit above to tick it for that day.</p>
+          <p className="hidden text-xs text-[#5f6f76] sm:block">Click a day card to open its full list. Edit or delete habits from the Monthly view.</p>
         </div>
       )}
 
