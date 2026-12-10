@@ -456,16 +456,32 @@ export default function TasksPage() {
                     const c = habit.color || "#36d2ff";
                     return (
                       <li key={habit.id}>
-                        <button
-                          type="button"
-                          onClick={() => (on ? dropHabit(habit) : void pickHabit(habit, true))}
-                          aria-label={on ? `Remove ${habit.name} from today` : `Add ${habit.name} to today`}
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
-                        >
-                          <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
-                          <span className={`min-w-0 flex-1 truncate text-[12.5px] leading-5 ${on ? "text-[#7d8e94]" : "text-[#dce1d5]"}`}>{habit.name}</span>
-                          <span className={`shrink-0 text-[11px] font-medium leading-4 ${on ? "text-[#36d2ff]" : "text-[#5f6f76]"}`}>{on ? "In today" : "+ Add"}</span>
-                        </button>
+                        {on ? (
+                          // Picked habits show a plain state label, not a control: the
+                          // only way out is the task row's own remove action.
+                          <div
+                            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left"
+                            aria-label={`${habit.name} is in today`}
+                          >
+                            <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
+                            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[#7d8e94]">{habit.name}</span>
+                            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium leading-4 text-[#36d2ff]">
+                              <SketchIcon name="done" className="h-3 w-3" />
+                              In today
+                            </span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void pickHabit(habit, true)}
+                            aria-label={`Add ${habit.name} to today`}
+                            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+                          >
+                            <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
+                            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[#dce1d5]">{habit.name}</span>
+                            <span className="shrink-0 text-[11px] font-medium leading-4 text-[#5f6f76]">+ Add</span>
+                          </button>
+                        )}
                       </li>
                     );
                   })}
