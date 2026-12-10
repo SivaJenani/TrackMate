@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -102,8 +102,13 @@ export default function TasksPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitDoneIds, setHabitDoneIds] = useState<string[]>([]);
   const [localPlannedIds, setLocalPlannedIds] = useState<string[]>([]);
+  // Set the moment she taps, so the row and the count move before the write lands.
+  const [optimisticPlan, setOptimisticPlan] = useState<Record<string, boolean>>({});
   const [habitPickerOpen, setHabitPickerOpen] = useState(false);
-  const todayTasks = tasks.filter((t) => t.planned_for === todayStr).sort((a, b) => {
+  // Due today or already overdue is today's work: it shows in today's list even when
+  // it was never pulled in by hand. Only tasks due after today sit in Later.
+  const dueByToday = (t: Task) => !!t.deadline && getDaysUntil(t.deadline) <= 0;
+  const todayTasks = tasks.filter((t) => t.planned_for === todayStr || (t.status !== "completed" && dueByToday(t))).sort((a, b) => {
     const ad = a.status === "completed" ? 1 : 0;
     const bd = b.status === "completed" ? 1 : 0;
     if (ad !== bd) return ad - bd;
@@ -114,9 +119,15 @@ export default function TasksPage() {
   });
   // habits.planned_for wins when the column exists; the per-day browser store is the fallback
   const dbHasPlan = habits.some((h) => Object.prototype.hasOwnProperty.call(h, "planned_for"));
-  const plannedHabitIds = dbHasPlan
-    ? habits.filter((h) => h.planned_for === todayStr).map((h) => h.id)
-    : localPlannedIds;
+  const plannedHabitIds = useMemo(() => {
+    const base = dbHasPlan ? habits.filter((h) => h.planned_for === todayStr).map((h) => h.id) : localPlannedIds;
+    const ids = new Set(base);
+    for (const [id, on] of Object.entries(optimisticPlan)) {
+      if (on) ids.add(id);
+      else ids.delete(id);
+    }
+    return [...ids];
+  }, [dbHasPlan, habits, todayStr, localPlannedIds, optimisticPlan]);
   const todayHabits = habits
     .filter((h) => plannedHabitIds.includes(h.id))
     .sort((a, b) => Number(habitDoneIds.includes(a.id)) - Number(habitDoneIds.includes(b.id)));
@@ -126,6 +137,9 @@ export default function TasksPage() {
   useEffect(() => { const id = setInterval(() => setClock(new Date()), 30000); return () => clearInterval(id); }, []);
   const eveningNow = clock.getHours() >= 20;
   const todayLeft = todayTasks.filter((t) => t.status !== "completed");
+  // Only hand-picked rows can be moved: a row that is here because it is due today
+  // would come straight back, so it is left alone.
+  const movableToday = todayLeft.filter((t) => t.planned_for === todayStr);
   const undoToast = (label: string, onUndo: () => void) => {
     toast.custom(
       (t) => (
@@ -220,18 +234,21 @@ export default function TasksPage() {
   const pickHabit = async (habit: Habit, on: boolean) => {
     // the browser store is always written, so a missing column still behaves
     setHabitToday(habit.id, todayStr, on);
+    setOptimisticPlan((prev) => ({ ...prev, [habit.id]: on }));
     if (!dbHasPlan) return;
+    let stored = false;
     try {
       const res = await fetch(`/api/habits/${habit.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planned_for: on ? todayStr : null }),
       });
-      if (!res.ok) throw new Error("planned_for not stored");
+      stored = res.ok;
     } catch {
       // column missing or write failed: the pick above still holds for this device
     }
-    fetchHabits();
+    await fetchHabits();
+    if (stored) setOptimisticPlan((prev) => { const next = { ...prev }; delete next[habit.id]; return next; });
   };
 
   const dropHabit = (habit: Habit) => {
@@ -327,7 +344,7 @@ export default function TasksPage() {
   const overdueCount = tasks.filter((t) => t.deadline && t.status !== "completed" && getDaysUntil(t.deadline) < 0).length;
 
   const pct = planTotal ? Math.round((todayDone / planTotal) * 100) : 0;
-  const laterTasks = tasks.filter((t) => t.planned_for !== todayStr && t.status !== "completed");
+  const laterTasks = tasks.filter((t) => t.planned_for !== todayStr && t.status !== "completed" && !dueByToday(t));
   const deadlineInfo = (t: Task) => {
     if (!t.deadline) return null;
     const days = getDaysUntil(t.deadline);
@@ -401,19 +418,33 @@ export default function TasksPage() {
                 type="button"
                 onClick={() => setHabitPickerOpen((v) => !v)}
                 aria-expanded={habitPickerOpen}
-                className={`shrink-0 rounded-lg px-2 py-1.5 text-[11.5px] font-medium leading-4 transition-colors ${habitPickerOpen ? "text-[#36d2ff]" : "text-[#7d8e94] hover:text-[#36d2ff]"}`}
+                aria-controls="habit-picker"
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium leading-4 transition-colors ${habitPickerOpen ? "bg-[#36d2ff]/12 text-[#36d2ff]" : "text-[#7d8e94] hover:bg-white/[0.04] hover:text-[#36d2ff]"}`}
               >
                 Habits
+                {plannedHabitIds.length > 0 && (
+                  <>
+                    <span className={`h-[3px] w-[3px] rounded-full ${habitPickerOpen ? "bg-[#36d2ff]/70" : "bg-[#4d5a60]"}`} />
+                    <span className="tabular-nums">{plannedHabitIds.length} in today</span>
+                  </>
+                )}
               </button>
             </div>
           </form>
 
-          {habitPickerOpen && (
-            <div className="border-b border-white/[0.05] px-2.5 py-2">
-              <div className="flex items-center justify-between px-1 pb-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Pick habits for today</p>
-                <button type="button" onClick={() => setHabitPickerOpen(false)} className="text-[11px] leading-4 text-[#7d8e94] hover:text-[#36d2ff]">Close</button>
-              </div>
+          <AnimatePresence initial={false}>
+            {habitPickerOpen && (
+              <motion.div
+                key="habit-picker"
+                id="habit-picker"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.18, ease: [0.22, 0.61, 0.36, 1] }}
+                className="overflow-hidden border-b border-white/[0.05]"
+              >
+                <div className="px-2.5 py-2">
+                  <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Pick habits for today</p>
               {habits.length === 0 ? (
                 <p className="px-1 py-1.5 text-[11.5px] leading-4 text-[#5f6f76]">No habits yet - add them on the Habits page.</p>
               ) : (
@@ -439,8 +470,10 @@ export default function TasksPage() {
                   })}
                 </ul>
               )}
-            </div>
-          )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {todayTasks.length === 0 && todayHabits.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
@@ -469,9 +502,11 @@ export default function TasksPage() {
                         {task.link && <><span className="text-[#3f4b52]">·</span><LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} /></>}
                       </div>
                     </div>
-                    <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[#3f4b52] transition-colors hover:bg-white/[0.05] hover:text-[#f0a0a0]">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                    </button>
+                    {task.planned_for === todayStr && (
+                      <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[#3f4b52] transition-colors hover:bg-white/[0.05] hover:text-[#f0a0a0]">
+                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -505,10 +540,10 @@ export default function TasksPage() {
             </ul>
           )}
 
-          {eveningNow && todayLeft.length > 0 && (
+          {eveningNow && movableToday.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] px-3.5 py-2 text-[11px] text-[#7d8e94]">
               <span>{todayLeft.length} not finished today.</span>
-              <button onClick={() => movePlan(todayLeft, tomorrowStr)} className="font-medium text-[#36d2ff]/80 hover:text-[#36d2ff]">Move to tomorrow</button>
+              <button onClick={() => movePlan(movableToday, tomorrowStr)} className="font-medium text-[#36d2ff]/80 hover:text-[#36d2ff]">Move to tomorrow</button>
             </div>
           )}
 

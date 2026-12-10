@@ -84,3 +84,10 @@ body {
   .lm-float { animation: lmFloat 7s ease-in-out infinite; }
   @keyframes lmFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 }
+
+/* Milestone row controls: quiet until you are on the row (touch keeps them visible). */
+@media (min-width: 640px) {
+  .ms-ctl { opacity: 0; transition: opacity 120ms ease; }
+  .ms-row:hover .ms-ctl,
+  .ms-row:focus-within .ms-ctl { opacity: 1; }
+}

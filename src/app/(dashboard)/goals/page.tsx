@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, BookOpen, Dumbbell, PiggyBank, Palette, Heart, Code2, Briefcase, GraduationCap, Rocket } from "lucide-react";
+import { ChevronDown, ChevronUp, BookOpen, Dumbbell, PiggyBank, Palette, Heart, Code2, Briefcase, GraduationCap, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
@@ -13,7 +13,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Tabs } from "@/components/ui/Tabs";
 import { formatDate } from "@/lib/utils";
-import type { Goal, GoalStatus } from "@/types";
+import type { Goal, GoalStatus, Milestone } from "@/types";
+import { sortMilestones, hasStoredOrder } from "@/lib/milestone-order";
 import toast from "react-hot-toast";
 import type { LucideIcon } from "lucide-react";
 
@@ -89,6 +90,9 @@ export default function GoalsPage() {
   const [expandedGoal, setExpandedGoal] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [newMilestone, setNewMilestone] = useState("");
+  const [editingMs, setEditingMs] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [deleteMs, setDeleteMs] = useState<{ goalId: string; milestone: Milestone } | null>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -162,6 +166,81 @@ export default function GoalsPage() {
     } catch { toast.error("Failed to update"); }
   };
 
+  const undoToast = (label: string, onUndo: () => void) => {
+    toast.custom(
+      (t) => (
+        <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#0F1424] px-3.5 py-2.5">
+          <span className="text-[12.5px] leading-4 text-[#dce1d5]">{label}</span>
+          <button
+            onClick={() => { toast.dismiss(t.id); onUndo(); }}
+            className="text-[12.5px] font-semibold leading-4 text-[#36d2ff] hover:underline"
+          >
+            Undo
+          </button>
+        </div>
+      ),
+      { duration: 6000 }
+    );
+  };
+
+  const startEditMs = (m: Milestone) => { setEditingMs(m.id); setEditTitle(m.title); };
+
+  const saveMs = async (goalId: string, m: Milestone) => {
+    const next = editTitle.trim();
+    setEditingMs(null);
+    if (!next || next === m.title) return;
+    // keep the row where it is while the save goes through
+    setGoals((prev) => prev.map((g) => (g.id === goalId ? { ...g, milestones: (g.milestones || []).map((x) => (x.id === m.id ? { ...x, title: next } : x)) } : g)));
+    try {
+      const res = await fetch(`/api/milestones/${m.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: next }) });
+      if (!res.ok) { toast.error("Failed to rename milestone"); fetchGoals(); }
+    } catch { toast.error("Failed to rename milestone"); fetchGoals(); }
+  };
+
+  const moveMs = async (goalId: string, list: Milestone[], index: number, dir: -1 | 1) => {
+    const to = index + dir;
+    if (to < 0 || to >= list.length) return;
+    const ids = list.map((m) => m.id);
+    [ids[index], ids[to]] = [ids[to], ids[index]];
+    const byId = new Map(list.map((m) => [m.id, m]));
+    const reordered = ids.map((id) => byId.get(id)!).filter(Boolean).map((m, i) => ({ ...m, position: i }));
+    setGoals((prev) => prev.map((g) => (g.id === goalId ? { ...g, milestones: reordered } : g)));
+    try {
+      const res = await fetch(`/api/goals/${goalId}/milestones/reorder`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order: ids }),
+      });
+      if (!res.ok) { toast.error("Could not save the new order"); fetchGoals(); }
+    } catch { toast.error("Could not save the new order"); fetchGoals(); }
+  };
+
+  const removeMilestone = async () => {
+    if (!deleteMs) return;
+    const { goalId, milestone } = deleteMs;
+    setDeleteMs(null);
+    try {
+      const res = await fetch(`/api/milestones/${milestone.id}`, { method: "DELETE" });
+      if (!res.ok) { toast.error("Failed to delete milestone"); return; }
+      fetchGoals();
+      undoToast(`"${milestone.title}" deleted`, async () => {
+        try {
+          const create = await fetch(`/api/goals/${goalId}/milestones`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: milestone.title, ...(typeof milestone.position === "number" ? { position: milestone.position } : {}) }),
+          });
+          if (!create.ok) { toast.error("Could not restore the milestone"); return; }
+          const made = await create.json();
+          if (milestone.is_completed && made?.id) {
+            await fetch(`/api/milestones/${made.id}`, {
+              method: "PUT", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ is_completed: true, completed_at: milestone.completed_at }),
+            });
+          }
+          fetchGoals();
+        } catch { toast.error("Could not restore the milestone"); }
+      });
+    } catch { toast.error("Failed to delete milestone"); }
+  };
+
   const tabs = [
     { id: "all", label: "All" },
     { id: "active", label: "Active" },
@@ -225,7 +304,8 @@ export default function GoalsPage() {
             const st = statusStyle[goal.status] || statusStyle.active;
             const col = rowColors[i % rowColors.length];
             const Icon = goalIcon(goal.title);
-            const ms = goal.milestones || [];
+            const ms = sortMilestones(goal.milestones || []);
+            const canReorder = hasStoredOrder(ms);
             const done = ms.filter((m) => m.is_completed).length;
             const open = expandedGoal === goal.id;
             const pct = Math.min(100, Math.max(0, Math.round(goal.progress)));
@@ -282,8 +362,9 @@ export default function GoalsPage() {
                           return ms.map((m, k) => {
                             const isDone = m.is_completed;
                             const isCur = k === cur;
+                            const editing = editingMs === m.id;
                             return (
-                              <div key={m.id} className="flex gap-3">
+                              <div key={m.id} className="ms-row flex gap-3">
                                 <div className="flex w-5 shrink-0 flex-col items-center">
                                   <button onClick={() => toggleMilestone(m.id, m.is_completed)} aria-label="Toggle milestone"
                                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${isDone ? "border-[#36d2ff] bg-[#36d2ff]/15 text-[#36d2ff]" : isCur ? "border-2 border-[#36d2ff] text-[#36d2ff]" : "border-white/20 text-transparent"}`}>
@@ -293,8 +374,46 @@ export default function GoalsPage() {
                                 </div>
                                 <div className="min-w-0 flex-1 pb-4">
                                   <div className="flex items-center gap-2">
-                                    <span className={`break-words text-sm ${isDone ? "text-[#74848a] line-through" : isCur ? "font-semibold text-[#f0f2e9]" : "text-[#aebbc0]"}`}>{m.title}</span>
-                                    {isCur && <span className="rounded-full bg-[#36d2ff]/12 px-2 py-0.5 text-[10px] font-medium text-[#36d2ff]">Next</span>}
+                                    {editing ? (
+                                      <input
+                                        autoFocus
+                                        value={editTitle}
+                                        onChange={(e) => setEditTitle(e.target.value)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === "Enter") { e.preventDefault(); void saveMs(goal.id, m); }
+                                          if (e.key === "Escape") { e.preventDefault(); setEditingMs(null); }
+                                        }}
+                                        onBlur={() => setEditingMs(null)}
+                                        aria-label={`Milestone name for ${m.title}`}
+                                        className="min-w-0 flex-1 rounded-md border border-[#36d2ff]/40 bg-[#0A0E1A] px-2 py-1 text-sm text-[#f0f2e9] focus:border-[#36d2ff]/70 focus:outline-none"
+                                      />
+                                    ) : (
+                                      <button
+                                        onClick={() => startEditMs(m)}
+                                        className={`min-w-0 break-words text-left text-sm transition-colors hover:text-[#f0f2e9] ${isDone ? "text-[#74848a] line-through" : isCur ? "font-semibold text-[#f0f2e9]" : "text-[#aebbc0]"}`}
+                                      >{m.title}</button>
+                                    )}
+                                    {isCur && !editing && <span className="shrink-0 rounded-full bg-[#36d2ff]/12 px-2 py-0.5 text-[10px] font-medium text-[#36d2ff]">Next</span>}
+                                    <div className="ms-ctl ml-auto flex shrink-0 items-center gap-0.5">
+                                      {canReorder && (
+                                        <>
+                                          <button onClick={() => void moveMs(goal.id, ms, k, -1)} disabled={k === 0} aria-label={`Move ${m.title} up`}
+                                            className="rounded p-1 text-[#5f6f76] transition-colors hover:text-[#36d2ff] disabled:cursor-default disabled:opacity-25">
+                                            <ChevronUp className="h-3.5 w-3.5" />
+                                          </button>
+                                          <button onClick={() => void moveMs(goal.id, ms, k, 1)} disabled={k === ms.length - 1} aria-label={`Move ${m.title} down`}
+                                            className="rounded p-1 text-[#5f6f76] transition-colors hover:text-[#36d2ff] disabled:cursor-default disabled:opacity-25">
+                                            <ChevronDown className="h-3.5 w-3.5" />
+                                          </button>
+                                        </>
+                                      )}
+                                      <button onClick={() => startEditMs(m)} aria-label={`Edit ${m.title}`} className="rounded p-1 text-[#5f6f76] transition-colors hover:text-[#36d2ff]">
+                                        <SketchIcon name="pencil" className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button onClick={() => setDeleteMs({ goalId: goal.id, milestone: m })} aria-label={`Delete ${m.title}`} className="rounded p-1 text-[#5f6f76] transition-colors hover:text-red-400">
+                                        <SketchIcon name="trash" className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -343,6 +462,9 @@ export default function GoalsPage() {
 
       <ConfirmDialog isOpen={!!deleteGoal} onClose={() => setDeleteGoal(null)} onConfirm={handleDeleteGoal}
         title="Delete Goal" message={`Are you sure you want to delete "${deleteGoal?.title}"?`} confirmText="Delete" variant="danger" />
+
+      <ConfirmDialog isOpen={!!deleteMs} onClose={() => setDeleteMs(null)} onConfirm={removeMilestone}
+        title="Delete Milestone" message={`Are you sure you want to delete "${deleteMs?.milestone.title}"?`} confirmText="Delete" variant="danger" />
     </div>
   );
 }

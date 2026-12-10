@@ -1,6 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isAuthFrozen, getDemoStore } from "@/lib/demo-store";
-import type { GoalStatus } from "@/types";
+import type { GoalStatus, Milestone } from "@/types";
 import { v4 as uuidv4 } from "uuid";
 
 export async function getGoals(status?: string) {
@@ -91,21 +91,43 @@ export async function deleteGoal(goalId: string) {
   return supabase.from("goals").delete().eq("id", goalId).eq("user_id", user.id);
 }
 
-export async function createMilestone(goalId: string, data: { title: string }) {
+// The order column arrives with a one-time SQL. Until it is there, reads and
+// writes work exactly as before, in creation order.
+async function positionState(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  goalId: string,
+  userId: string
+): Promise<{ ready: boolean; next: number }> {
+  const { data, error } = await supabase
+    .from("milestones")
+    .select("position")
+    .eq("goal_id", goalId)
+    .eq("user_id", userId)
+    .order("position", { ascending: false, nullsFirst: false })
+    .limit(1);
+  if (error) return { ready: false, next: 0 };
+  const top = data?.[0]?.position;
+  return { ready: true, next: typeof top === "number" ? top + 1 : 0 };
+}
+
+export async function createMilestone(goalId: string, data: { title: string; position?: number }) {
   if (isAuthFrozen()) {
     const store = getDemoStore();
     const goal = store.goals.find((g) => g.id === goalId);
     if (!goal) return { data: null, error: { message: "Goal not found" } };
-    const ms = {
+    const at = typeof data.position === "number" ? Math.max(0, Math.min(data.position, goal.milestones.length)) : goal.milestones.length;
+    const ms: Milestone = {
       id: uuidv4(),
       goal_id: goalId,
       user_id: store.user.id,
       title: data.title,
       is_completed: false,
       completed_at: null,
+      position: at,
       created_at: new Date().toISOString(),
     };
-    goal.milestones.push(ms);
+    goal.milestones.splice(at, 0, ms);
+    goal.milestones.forEach((m, i) => { m.position = i; });
     return { data: ms, error: null };
   }
 
@@ -113,7 +135,46 @@ export async function createMilestone(goalId: string, data: { title: string }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
 
-  return supabase.from("milestones").insert({ ...data, goal_id: goalId, user_id: user.id }).select().single();
+  // New milestones go to the end of her list, never into the middle.
+  const pos = await positionState(supabase, goalId, user.id);
+  const row: Record<string, unknown> = { ...data, goal_id: goalId, user_id: user.id };
+  if (pos.ready) row.position = typeof data.position === "number" ? data.position : pos.next;
+  else delete row.position;
+
+  return supabase.from("milestones").insert(row).select().single();
+}
+
+export async function reorderMilestones(goalId: string, order: string[]) {
+  if (isAuthFrozen()) {
+    const store = getDemoStore();
+    const goal = store.goals.find((g) => g.id === goalId);
+    if (!goal) return { error: { message: "Goal not found" } };
+    const byId = new Map(goal.milestones.map((m) => [m.id, m]));
+    const next: Milestone[] = [];
+    for (const id of order) {
+      const m = byId.get(id);
+      if (m) { next.push(m); byId.delete(id); }
+    }
+    for (const m of goal.milestones) if (byId.has(m.id)) next.push(m);
+    next.forEach((m, i) => { m.position = i; });
+    goal.milestones = next;
+    return { error: null };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Unauthorized");
+
+  for (let i = 0; i < order.length; i++) {
+    const { error } = await supabase
+      .from("milestones")
+      .update({ position: i })
+      .eq("id", order[i])
+      .eq("goal_id", goalId)
+      .eq("user_id", user.id);
+    if (error) return { error };
+  }
+  return { error: null };
 }
 
 export async function updateMilestone(milestoneId: string, data: Record<string, unknown>) {

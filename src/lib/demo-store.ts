@@ -111,6 +111,7 @@ function createInitialStore(): DemoStore {
             title: "Design UI & Dashboard Layout",
             is_completed: true,
             completed_at: now,
+            position: 0,
             created_at: now,
           },
           {
@@ -120,6 +121,7 @@ function createInitialStore(): DemoStore {
             title: "Build Tasks, Goals & Habits",
             is_completed: true,
             completed_at: now,
+            position: 1,
             created_at: now,
           },
           {
@@ -129,6 +131,7 @@ function createInitialStore(): DemoStore {
             title: "Connect Production Supabase",
             is_completed: false,
             completed_at: null,
+            position: 2,
             created_at: now,
           },
         ],

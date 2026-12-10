@@ -52,6 +52,7 @@ export interface Milestone {
   title: string;
   is_completed: boolean;
   completed_at: string | null;
+  position?: number | null;
   created_at: string;
 }
 
