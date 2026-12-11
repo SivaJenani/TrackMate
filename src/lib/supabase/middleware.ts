@@ -15,7 +15,20 @@ const PROTECTED_PREFIXES = [
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
+  const pathname = request.nextUrl.pathname;
+  const redirectTo = (path: string) => {
+    const url = request.nextUrl.clone();
+    url.pathname = path;
+    return NextResponse.redirect(url);
+  };
+
+  // Demo mode has no real session but always behaves as a signed-in user, so the
+  // same routing rules apply: the landing page is not for them.
   if (process.env.NEXT_PUBLIC_DISABLE_AUTH === 'true') {
+    if (pathname === '/') return redirectTo('/dashboard');
+    if (pathname.startsWith('/auth') && !pathname.startsWith('/auth/callback')) {
+      return redirectTo('/dashboard');
+    }
     return supabaseResponse;
   }
 
@@ -45,13 +58,15 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   if (!user && isProtected) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/auth/login';
-    return NextResponse.redirect(url);
+    return redirectTo('/auth/login');
+  }
+
+  // Signed in: the landing page is not for them either.
+  if (user && pathname === '/') {
+    return redirectTo('/dashboard');
   }
 
   if (
@@ -59,9 +74,7 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith('/auth') &&
     !pathname.startsWith('/auth/callback')
   ) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
-    return NextResponse.redirect(url);
+    return redirectTo('/dashboard');
   }
 
   return supabaseResponse;
