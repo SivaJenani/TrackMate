@@ -180,7 +180,7 @@ export default function HabitsPage() {
   );
 
   const tabBtn = (v: "month" | "week", label: string) => (
-    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[var(--accent)] text-[var(--accent)]" : "border-transparent text-[var(--text-4)] hover:text-[var(--text-[var(--text-white)])]"}`}>{label}</button>
+    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[var(--accent)] text-[var(--accent)]" : "border-transparent text-[var(--text-4)] hover:text-[var(--text-white)]"}`}>{label}</button>
   );
 
   const streakOf = (habitId: string) => getLocalStreakCount(streakLogs.filter((l) => l.habit_id === habitId).map((l) => l.completed_date));

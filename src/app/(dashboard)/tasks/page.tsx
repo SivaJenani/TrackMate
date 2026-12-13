@@ -525,7 +525,7 @@ export default function TasksPage() {
                       {done && <SketchIcon name="done" className="h-3 w-3" />}
                     </button>
                     <div className="min-w-0 flex-1">
-                      <button onClick={() => openEditModal(task)} className={`block w-full truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-[var(--text-white)])]"}`}>{task.title}</button>
+                      <button onClick={() => openEditModal(task)} className={`block w-full truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
                         <span className={`font-medium ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
                         {!done && <><span className="text-[var(--text-faint)]">·</span><StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} /></>}
