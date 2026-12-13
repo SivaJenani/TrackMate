@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/Button";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/Input";
 import { LogIn } from "lucide-react";
 
@@ -47,6 +48,13 @@ export default function LoginPage() {
         <div className="bg-[var(--err-bg)] text-[var(--err-text)] text-sm rounded-xl px-4 py-3 mb-6">{error}</div>
       )}
 
+      <GoogleButton />
+
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-[color-mix(in_srgb,var(--line)_12%,transparent)]" />
+        <span className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">or</span>
+        <span className="h-px flex-1 bg-[color-mix(in_srgb,var(--line)_12%,transparent)]" />
+      </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="john@example.com" required />
         <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
