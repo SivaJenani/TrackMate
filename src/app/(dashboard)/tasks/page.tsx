@@ -101,6 +101,8 @@ export default function TasksPage() {
   const todayStr = format(new Date(), "yyyy-MM-dd");
   const [quickTitle, setQuickTitle] = useState("");
   const [quickAdding, setQuickAdding] = useState(false);
+  const [quickError, setQuickError] = useState<string | null>(null);
+  const [habitError, setHabitError] = useState<string | null>(null);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitDoneIds, setHabitDoneIds] = useState<string[]>([]);
   const [localPlannedIds, setLocalPlannedIds] = useState<string[]>([]);
@@ -246,8 +248,11 @@ export default function TasksPage() {
         body: JSON.stringify({ planned_for: on ? todayStr : null }),
       });
       stored = res.ok;
+      if (!res.ok && on) setHabitError(`Couldn't add "${habit.name}" to your account. Try again in a moment.`);
+      if (res.ok) setHabitError(null);
     } catch {
       // column missing or write failed: the pick above still holds for this device
+      if (on) setHabitError(`Couldn't reach the server for "${habit.name}". It's on this device for today.`);
     }
     await fetchHabits();
     if (stored) setOptimisticPlan((prev) => { const next = { ...prev }; delete next[habit.id]; return next; });
@@ -260,12 +265,14 @@ export default function TasksPage() {
 
   const addToday = async () => {
     const t = quickTitle.trim();
-    if (!t) return;
+    if (!t) { setQuickError("Enter the task"); return; }
+    setQuickError(null);
     setQuickAdding(true);
     try {
       const res = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: t, status: "todo", priority: "medium", planned_for: todayStr, deadline: quickDeadline || null }) });
-      if (res.ok) { setQuickTitle(""); setQuickDeadline(""); fetchTasks(); } else toast.error("Failed to add");
-    } catch { toast.error("Failed to add"); }
+      if (res.ok) { setQuickTitle(""); setQuickDeadline(""); fetchTasks(); }
+      else setQuickError("Couldn't add that task. Try again in a moment.");
+    } catch { setQuickError("Couldn't reach the server. Check your connection and try again."); }
     finally { setQuickAdding(false); }
   };
 
@@ -403,7 +410,7 @@ export default function TasksPage() {
           <form onSubmit={(e) => { e.preventDefault(); addToday(); }} className="flex shrink-0 flex-col gap-2 border-b border-white/[0.05] px-2.5 py-2 sm:flex-row sm:items-center">
             <input
               value={quickTitle}
-              onChange={(e) => setQuickTitle(e.target.value)}
+              onChange={(e) => { setQuickTitle(e.target.value); if (quickError) setQuickError(null); }}
               placeholder="Add a task for today..."
               className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-[13.5px] leading-5 text-[#f0f2e9] placeholder-[#5f6e74] focus:outline-none"
             />
@@ -487,6 +494,11 @@ export default function TasksPage() {
                     );
                   })}
                 </ul>
+              )}
+              {habitError && (
+                <p role="alert" className="px-1 pt-1.5 text-[11px] leading-4" style={{ color: "var(--danger)" }}>
+                  {habitError}
+                </p>
               )}
                 </div>
               </motion.div>

@@ -159,6 +159,14 @@ export default function DashboardPage() {
     return map;
   }, [uniqueHabits, logsByHabit]);
   const streakOf = (habitId: string) => streakByHabit.get(habitId) ?? 0;
+  const lastLoggedNote = (habitId: string) => {
+    const days = logsByHabit.get(habitId);
+    if (!days || !days.size) return "not logged yet";
+    const latest = [...days].sort().pop() as string;
+    const gap = Math.round((new Date(`${today}T12:00:00`).getTime() - new Date(`${latest}T12:00:00`).getTime()) / 86400000);
+    if (gap <= 1) return "";
+    return `last logged ${gap} days ago`;
+  };
   const currentStreak = Math.max(0, ...uniqueHabits.map((habit) => streakOf(habit.id)));
   const longestStreak = maxStreakDays(logs);
   const weekChart = selectedWeekDates.map((date, i) => {
@@ -191,7 +199,7 @@ export default function DashboardPage() {
       const start = new Date(year, month - 1, 1);
       const end = new Date(year, month, 0);
       const days = end.getDate();
-      const inRange = start >= historyDates[0] && end <= now;
+      const inRange = start >= historyDates[0] && start <= now;
       let completed = 0;
       for (let i = 0; i < days; i++) {
         const date = shift(start, i);
@@ -294,7 +302,7 @@ export default function DashboardPage() {
       <div className={`${panel("p-4")}`}>
         <p className="text-xs text-[#9baab0]">Habit Consistency</p>
         <p className="mt-1 text-2xl font-bold">{habitWeek === null ? "--" : `${habitWeek}%`}</p>
-        <p className="mt-1 text-[11px] text-[#86969c]">{habitDelta === null ? "No habit data yet" : <><span className="font-semibold text-[#36d2ff]">{habitDelta >= 0 ? "+" : ""}{habitDelta}%</span> vs last week</>}</p>
+        <p className="mt-1 text-[11px] text-[#86969c]">{habitDelta === null ? "No habit data yet" : <><span className="font-semibold text-[#36d2ff]">{habitDelta >= 0 ? "+" : ""}{habitDelta}%</span> vs last month</>}</p>
       </div>
       <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
         <div><p className="text-xs text-[#9baab0]">Current Streak</p><p className="mt-1 text-2xl font-bold">{currentStreak}<span className="text-base font-medium text-[#86969c]"> {currentStreak === 1 ? "Day" : "Days"}</span></p></div>
@@ -416,9 +424,10 @@ export default function DashboardPage() {
                   return <div key={`week-${weekIndex}`} className="contents">
                     <span className="h-3 text-[7px] leading-3 text-[#84949a] sm:text-[8px]">{monthLabel}</span>
                     {week.map((day) => {
-                      const amount = logs.filter((log) => log.completed_date.slice(0, 10) === iso(day)).length;
+                      const amount = uniqueHabits.filter((habit) => logsByHabit.get(habit.id)?.has(iso(day))).length;
+                      const ratio = uniqueHabits.length ? amount / uniqueHabits.length : 0;
                       const isFuture = day > now;
-                      const shade = amount === 0 ? "bg-white/[0.06]" : amount === 1 ? "bg-[#16718e]" : amount === 2 ? "bg-[#229fc1]" : "bg-[#36d2ff] shadow-[0_0_8px_rgba(54,210,255,.34)]";
+                      const shade = amount === 0 ? "bg-white/[0.06]" : ratio <= 1 / 3 ? "bg-[#1b6f8a]" : ratio <= 2 / 3 ? "bg-[#26a8cc]" : "bg-[#5ce0ff] shadow-[0_0_8px_rgba(92,224,255,.30)]";
                       return <span key={iso(day)} title={`${iso(day)} · ${amount} habit ${amount === 1 ? "log" : "logs"}`} className={`h-3 w-3 rounded-[3px] ${isFuture ? "bg-transparent" : shade} sm:h-[18px] sm:w-[18px] sm:rounded-[4px]`} />;
                     })}
                   </div>;
@@ -437,7 +446,7 @@ export default function DashboardPage() {
     <section className="grid gap-4">
       <div className={`${panel("dash-border p-4 sm:p-5")}`}>
         <div className="mb-4 flex items-center justify-between"><div><p className="dash-kicker">Streaks</p><p className="mt-1 text-xs text-[#86969c]">Current runs by habit</p></div><Flame className="h-5 w-5 text-[#36d2ff]" /></div>
-        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 truncate text-sm text-[#d9ded2]"><Flame className="h-4 w-4 shrink-0 text-[#36d2ff]" />{habit.name}</span><span className="shrink-0 text-xs font-bold text-[#36d2ff]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[#86969c]">No streaks yet. Log a habit to start one.</li>}</ul>
+        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 text-sm text-[#d9ded2]"><Flame className="h-4 w-4 shrink-0 text-[#36d2ff]" /><span className="truncate">{habit.name}</span></span>{streakOf(habit.id) === 0 && <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] font-medium text-[#86969c]">{lastLoggedNote(habit.id)}</span>}<span className="shrink-0 text-xs font-bold text-[#36d2ff]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[#86969c]">No streaks yet. Log a habit to start one.</li>}</ul>
       </div>
     </section>
 

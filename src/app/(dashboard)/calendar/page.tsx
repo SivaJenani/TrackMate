@@ -152,12 +152,14 @@ export default function CalendarPage() {
         {/* Month header */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex w-12 flex-col items-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
-              <span className="w-full bg-white/[0.06] py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-[#8fa0a6]">
-                {format(now, "MMM")}
-              </span>
-              <span className="py-0.5 text-lg font-bold leading-6 text-[#ecf0e5]">{format(now, "d")}</span>
-            </div>
+            {isSameMonth(currentMonth, now) && (
+              <div className="flex w-12 flex-col items-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
+                <span className="w-full bg-white/[0.06] py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-[#8fa0a6]">
+                  {format(now, "MMM")}
+                </span>
+                <span className="py-0.5 text-lg font-bold leading-6 text-[#ecf0e5]">{format(now, "d")}</span>
+              </div>
+            )}
             <div>
               <p className="text-lg font-semibold text-[#ecf0e5]">{format(currentMonth, "MMMM yyyy")}</p>
               <p className="text-xs text-[#8fa0a6]">
