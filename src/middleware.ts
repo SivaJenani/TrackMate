@@ -17,5 +17,6 @@ export const config = {
     '/profile/:path*',
     '/settings/:path*',
     '/auth/:path*',
+    '/privacy',
   ],
 };

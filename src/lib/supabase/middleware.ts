@@ -12,7 +12,15 @@ const PROTECTED_PREFIXES = [
   '/settings',
 ];
 
+const NO_STORE = "private, no-cache, no-store, max-age=0, must-revalidate";
+
 export async function updateSession(request: NextRequest) {
+  const response = await handleSession(request);
+  response.headers.set("Cache-Control", NO_STORE);
+  return response;
+}
+
+async function handleSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const pathname = request.nextUrl.pathname;

@@ -3,6 +3,7 @@ import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import SiteActivity from "@/components/admin/SiteActivity";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { StaleBuildWatcher } from "@/components/system/StaleBuildWatcher";
 
 export const metadata: Metadata = {
   title: "TrackMate - Productivity & Progress Tracker",
@@ -24,6 +25,7 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>{children}</ThemeProvider>
+        <StaleBuildWatcher />
         <SiteActivity />
         <Toaster
           position="top-right"
