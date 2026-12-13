@@ -16,7 +16,7 @@ interface ProgressBarProps {
 
 export function ProgressBar({
   value,
-  color = "#00B4F0",
+  color = "var(--accent-hover)",
   height = "md",
   showLabel = false,
   className,

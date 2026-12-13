@@ -251,8 +251,8 @@ export default function HabitsPage() {
             <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
           </div>
           <div className="max-w-full min-w-0 overflow-x-auto">
-            <table className="w-full min-w-[760px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
-              <colgroup><col className="w-[132px] sm:w-[180px]" /><col className="w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[76px]" /><col className="w-[56px]" /></colgroup>
+            <table className="w-full min-w-[620px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
+              <colgroup><col className="w-[120px] sm:w-[180px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /><col className="w-[48px] sm:w-[56px]" /></colgroup>
               <thead>
                 <tr>
                   <th className="sticky left-0 z-20 bg-[var(--bg)] pb-2 pr-2" />
@@ -287,6 +287,7 @@ export default function HabitsPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-2 text-[10px] text-[var(--text-dim)] lg:hidden">Swipe the grid sideways to see the rest of the month.</p>
         </div>
       ) : (
         <div className="space-y-3">

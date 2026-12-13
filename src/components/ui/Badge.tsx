@@ -6,11 +6,11 @@ const variantStyles: Record<string, string> = {
   medium: "bg-amber-100 text-amber-700",
   high: "bg-red-100 text-red-700",
   todo: "bg-[var(--surface-3)] text-[var(--text-2)]",
-  in_progress: "bg-[#00B4F0]/10 text-[#00B4F0]",
+  in_progress: "bg-[var(--accent-hover)]/10 text-[var(--accent-hover)]",
   completed: "bg-green-100 text-green-700",
   active: "bg-green-100 text-green-700",
   paused: "bg-orange-100 text-orange-700",
-  default: "bg-[#00B4F0]/10 text-[#00B4F0]",
+  default: "bg-[var(--accent-hover)]/10 text-[var(--accent-hover)]",
 };
 
 interface BadgeProps {

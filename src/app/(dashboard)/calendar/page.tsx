@@ -33,7 +33,7 @@ function isOverdue(t: Task) {
 }
 
 function chipStyle(t: Task) {
-  if (t.status === "completed") return "bg-white/[0.04] border-white/10 text-[#8fa0a6] line-through decoration-white/30";
+  if (t.status === "completed") return "bg-white/[0.04] border-white/10 text-[var(--text-muted)] line-through decoration-white/30";
   return "";
 }
 
@@ -230,7 +230,7 @@ export default function CalendarPage() {
                 <div className="mb-1 flex justify-center sm:justify-start">
                   <span
                     className={`flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-semibold sm:h-6 sm:min-w-6 ${
-                      today ? "bg-[var(--accent)] text-[#090D19]" : inMonth ? "text-[var(--text)]" : "text-[var(--text-dim)]"
+                      today ? "bg-[var(--accent)] text-[var(--on-accent)]" : inMonth ? "text-[var(--text)]" : "text-[var(--text-dim)]"
                     } ${!today && isSameDay(day, mobileDay) ? "ring-1 ring-[var(--accent)] sm:ring-0" : ""}`}
                   >
                     {format(day, "d")}

@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/utils";
 import type { DashboardStats } from "@/types";
 import toast from "react-hot-toast";
 
-const field = "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[#ecf0e5] placeholder:text-[#5d6c71] outline-none transition-colors focus:border-[#36D2FF]/60 disabled:cursor-not-allowed disabled:text-[#8fa0a6]";
+const field = "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-dim)] outline-none transition-colors focus:border-[var(--accent)]/60 disabled:cursor-not-allowed disabled:text-[var(--text-muted)]";
 
 export default function ProfilePage() {
   const { user } = useAuth();

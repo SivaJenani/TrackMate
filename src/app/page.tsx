@@ -3,13 +3,13 @@ import LogoMark from "@/components/layout/Logo";
 import { Check, Flame, ExternalLink } from "lucide-react";
 import Reveal from "@/components/landing/Reveal";
 
-const btnP = "inline-flex items-center justify-center border border-[#36d2ff] px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#36d2ff] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#36d2ff] hover:text-[#05080B] hover:shadow-[0_10px_32px_rgba(54,210,255,0.28)]";
-const btnG = "inline-flex items-center justify-center border border-white/25 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#36d2ff]/70 hover:text-[#36d2ff] hover:shadow-[0_10px_28px_rgba(54,210,255,0.12)]";
+const btnP = "inline-flex items-center justify-center border border-[var(--accent)] px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--accent)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent)] hover:text-[var(--text)] hover:shadow-[0_10px_32px_rgba(54,210,255,0.28)]";
+const btnG = "inline-flex items-center justify-center border border-white/25 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/70 hover:text-[var(--accent)] hover:shadow-[0_10px_28px_rgba(54,210,255,0.12)]";
 
 function DotRing({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 120 120" className={className}>
-      <circle cx="60" cy="60" r="52" fill="none" stroke="#36d2ff" strokeOpacity="0.5" strokeWidth="3" strokeDasharray="0.1 10" strokeLinecap="round" />
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" strokeOpacity="0.5" strokeWidth="3" strokeDasharray="0.1 10" strokeLinecap="round" />
     </svg>
   );
 }
@@ -19,7 +19,7 @@ function DotGrid({ className = "", cols = 5, rows = 4 }: { className?: string; c
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) dots.push([c * 16 + 4, r * 16 + 4]);
   return (
     <svg aria-hidden viewBox={`0 0 ${cols * 16} ${rows * 16}`} className={className}>
-      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.2" fill="#36d2ff" opacity={i % 3 === 0 ? 0.9 : 0.35} />)}
+      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.2" fill="var(--accent)" opacity={i % 3 === 0 ? 0.9 : 0.35} />)}
     </svg>
   );
 }
@@ -43,13 +43,13 @@ function OrbitArt({ variant = "orbit", className = "" }: { variant?: "orbit" | "
   return (
     <svg aria-hidden viewBox="0 0 200 200" className={className}>
       {variant === "burst" && rays.map((r, i) => (
-        <line key={i} x1="100" y1="100" x2={r.x2} y2={r.y2} stroke="#36d2ff" strokeOpacity="0.14" strokeWidth="1" />
+        <line key={i} x1="100" y1="100" x2={r.x2} y2={r.y2} stroke="var(--accent)" strokeOpacity="0.14" strokeWidth="1" />
       ))}
-      <circle cx="100" cy="100" r="96" fill="none" stroke="#36d2ff" strokeOpacity="0.3" strokeWidth="1" strokeDasharray="2 8" />
+      <circle cx="100" cy="100" r="96" fill="none" stroke="var(--accent)" strokeOpacity="0.3" strokeWidth="1" strokeDasharray="2 8" />
       {rings.map((r, i) => (
-        <ellipse key={i} cx="100" cy="100" rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} 100 100)`} fill="none" stroke="#36d2ff" strokeOpacity={r.o} strokeWidth="1.2" />
+        <ellipse key={i} cx="100" cy="100" rx={r.rx} ry={r.ry} transform={`rotate(${r.rot} 100 100)`} fill="none" stroke="var(--accent)" strokeOpacity={r.o} strokeWidth="1.2" />
       ))}
-      {dots.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} fill="#36d2ff" opacity={o} />)}
+      {dots.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} fill="var(--accent)" opacity={o} />)}
     </svg>
   );
 }
@@ -58,7 +58,7 @@ function Tick({ on, habit, color }: { on?: boolean; habit?: boolean; color?: str
   const style = habit
     ? on ? "" : "border-white/20"
     : on ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/25";
-  const c = color || "#36d2ff";
+  const c = color || "var(--accent)";
   return (
     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${style}`}
       style={habit && on ? { borderColor: `${c}CC`, backgroundColor: `${c}12`, color: c } : undefined}>
@@ -79,7 +79,7 @@ function PlanMock() {
       </div>
       <ul className="mt-4 divide-y divide-[color-mix(in_srgb,var(--line)_6%,transparent)]">
         {[
-          { t: "Finish project report", on: true, tag: "High", c: "#36d2ff" },
+          { t: "Finish project report", on: true, tag: "High", c: "var(--accent)" },
           { t: "Solve 2 coding problems", on: false, tag: "Medium", c: "#7f9cff", link: true, prog: true },
           { t: "Revise notes", on: false, tag: "Low", c: "#64748b" },
         ].map((r) => (
@@ -101,7 +101,7 @@ function PlanMock() {
       <div className="mt-3 border-t border-[color-mix(in_srgb,var(--line)_8%,transparent)] pt-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted-2)]">Habits · 2/3</p>
         <ul className="mt-1 divide-y divide-[color-mix(in_srgb,var(--line)_6%,transparent)]">
-          {[{ t: "Morning meditation", on: true, c: "#34D399" }, { t: "Read 20 pages", on: true, c: "#FBBF24" }, { t: "Evening walk", on: false, c: "#60A5FA" }].map((h) => (
+          {[{ t: "Morning meditation", on: true, c: "var(--mint)" }, { t: "Read 20 pages", on: true, c: "#FBBF24" }, { t: "Evening walk", on: false, c: "#60A5FA" }].map((h) => (
             <li key={h.t} className="flex items-center gap-3 py-2.5">
               <Tick on={h.on} habit color={h.c} />
               <Flame className="h-4 w-4 shrink-0 text-[var(--accent)]" />
@@ -142,7 +142,7 @@ function PlanMini() {
 
 function TaskMini() {
   const rows = [
-    { t: "Prepare design review", tag: "Due today", c: "#36d2ff", prog: true, link: true },
+    { t: "Prepare design review", tag: "Due today", c: "var(--accent)", prog: true, link: true },
     { t: "Book dentist appointment", tag: "Fri", c: "#7f9cff", prog: false, link: false },
     { t: "Read chapter 4", tag: "No deadline", c: "#64748b", prog: false, link: true },
   ];
@@ -167,7 +167,7 @@ function TaskMini() {
   );
 }
 
-function Week({ days, color = "#36d2ff" }: { days: number[]; color?: string }) {
+function Week({ days, color = "var(--accent)" }: { days: number[]; color?: string }) {
   return (
     <div className="mt-3 flex gap-2">
       {days.map((d, i) => (
@@ -187,7 +187,7 @@ function HabitMini() {
         <p className="text-sm font-semibold text-[var(--text-strong)]">Morning meditation</p>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)]"><Flame className="h-3.5 w-3.5" />7</span>
       </div>
-      <Week days={[1, 1, 1, 0, 1, 1, 0]} color="#34D399" />
+      <Week days={[1, 1, 1, 0, 1, 1, 0]} color="var(--mint)" />
       <div className="mt-4 flex items-center justify-between border-t border-[color-mix(in_srgb,var(--line)_8%,transparent)] pt-3">
         <p className="text-sm font-semibold text-[var(--text-strong)]">Read 20 pages</p>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)]"><Flame className="h-3.5 w-3.5" />12</span>

@@ -57,6 +57,8 @@
   --accent-soft: #5ce0ff;
   --accent-tint: #9ceaff;
   --accent-ink: #06101a;
+  --accent-press: #009DD0;
+  --on-accent: #090D19;
 
   --mint: #34D399;
   --amber: #FBBF24;
@@ -122,6 +124,8 @@
   --accent-soft: #0d7fa3;
   --accent-tint: #0b6b8a;
   --accent-ink: #ffffff;
+  --accent-press: #055F80;
+  --on-accent: #ffffff;
 
   --mint: #059669;
   --amber: #B45309;

@@ -4,10 +4,10 @@ import { daysSinceDone, effectiveState } from "@/lib/work-state";
 import type { WorkState, WorkStateFields } from "@/lib/work-state";
 
 const META = {
-  idle: { label: "Start", cls: "text-[#7d8e94] hover:text-[#36d2ff]", dot: "bg-[#4d5a60]" },
-  in_progress: { label: "In progress", cls: "text-[#36d2ff]", dot: "bg-[#36d2ff]" },
+  idle: { label: "Start", cls: "text-[#7d8e94] hover:text-[var(--accent)]", dot: "bg-[#4d5a60]" },
+  in_progress: { label: "In progress", cls: "text-[var(--accent)]", dot: "bg-[var(--accent)]" },
   paused: { label: "Paused", cls: "text-[#9db2ff]", dot: "bg-[#7f9cff]" },
-  active: { label: "Active", cls: "text-[#34D399]", dot: "bg-[#34D399]" },
+  active: { label: "Active", cls: "text-[var(--mint)]", dot: "bg-[var(--mint)]" },
 } as const;
 
 /**
