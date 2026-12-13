@@ -32,7 +32,7 @@ export function TopBar({ onMenuClick, notificationCount = 0, user }: TopBarProps
         >
           <Bell className="w-5 h-5" />
           {notificationCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[var(--err-bg)]0 text-[var(--text-white)] text-xs rounded-full flex items-center justify-center font-medium">
+            <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[var(--err-bg)] text-[var(--err-text)] text-xs rounded-full flex items-center justify-center font-medium">
               {notificationCount > 9 ? "9+" : notificationCount}
             </span>
           )}

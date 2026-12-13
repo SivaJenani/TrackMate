@@ -9,10 +9,10 @@ import type { Notification } from "@/types";
 import toast from "react-hot-toast";
 
 const typeMeta = {
-  task: { icon: CheckSquare, label: "Task", tint: "bg-[#36D2FF]/10 text-[#36D2FF]", href: "/tasks", cta: "Open tasks" },
-  goal: { icon: Target, label: "Goal", tint: "bg-emerald-400/10 text-emerald-300", href: "/goals", cta: "Open goals" },
-  habit: { icon: Flame, label: "Habit", tint: "bg-[#7aa7ff]/10 text-[#8fb4ff]", href: "/habits", cta: "Open habits" },
-  system: { icon: Info, label: "Update", tint: "bg-white/[0.06] text-[#c3ccce]", href: "/dashboard", cta: "Go to dashboard" },
+  task: { icon: CheckSquare, label: "Task", tint: "bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[var(--accent)]", href: "/tasks", cta: "Open tasks" },
+  goal: { icon: Target, label: "Goal", tint: "bg-[var(--ok-bg)] text-[var(--ok-text)]", href: "/goals", cta: "Open goals" },
+  habit: { icon: Flame, label: "Habit", tint: "bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]", href: "/habits", cta: "Open habits" },
+  system: { icon: Info, label: "Update", tint: "bg-[var(--wash)] text-[var(--text-3)]", href: "/dashboard", cta: "Go to dashboard" },
 };
 
 export default function NotificationsPage() {

@@ -358,7 +358,7 @@ export default function TasksPage() {
     if (!t.deadline) return null;
     const days = getDaysUntil(t.deadline);
     if (days < 0) return { label: `Overdue · ${Math.abs(days)}d`, cls: "text-[#f0a0a0]" };
-    if (days === 0) return { label: "Due today", cls: "text-[#36d2ff]" };
+    if (days === 0) return { label: "Due today", cls: "text-[var(--accent)]" };
     if (days === 1) return { label: "Tomorrow", cls: "text-[#9baab0]" };
     return { label: format(new Date(t.deadline), "EEE, MMM d"), cls: "text-[#7d8e94]" };
   };
@@ -533,7 +533,7 @@ export default function TasksPage() {
                       </div>
                     </div>
                     {task.planned_for === todayStr && (
-                      <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[#f0a0a0]">
+                      <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
                         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                       </button>
                     )}
@@ -561,7 +561,7 @@ export default function TasksPage() {
                         <span className="inline-flex items-center gap-1 text-[var(--text-muted-3)]"><Ic className="h-3 w-3 shrink-0" style={{ color: c }} strokeWidth={2} />Habit</span>
                       </div>
                     </div>
-                    <button onClick={() => dropHabit(habit)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[#f0a0a0]">
+                    <button onClick={() => dropHabit(habit)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                     </button>
                   </li>
@@ -588,10 +588,10 @@ export default function TasksPage() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Today at a glance</p>
             <dl className="mt-2 space-y-1.5">
               {[
-                { l: "Done", v: `${todayDone} of ${planTotal}`, c: "text-[#36d2ff]" },
-                { l: "Left", v: `${Math.max(planTotal - todayDone, 0)}`, c: "text-[#e8ecf1]" },
-                { l: "Overdue", v: `${overdueCount}`, c: overdueCount ? "text-[#f0a0a0]" : "text-[#e8ecf1]" },
-                { l: "Habits today", v: `${habitsDone} of ${todayHabits.length}`, c: "text-[#dce1d5]" },
+                { l: "Done", v: `${todayDone} of ${planTotal}`, c: "text-[var(--accent)]" },
+                { l: "Left", v: `${Math.max(planTotal - todayDone, 0)}`, c: "text-[var(--text-strong)]" },
+                { l: "Overdue", v: `${overdueCount}`, c: overdueCount ? "text-[var(--err-text)]" : "text-[var(--text-strong)]" },
+                { l: "Habits today", v: `${habitsDone} of ${todayHabits.length}`, c: "text-[var(--text-soft)]" },
               ].map((r) => (
                 <div key={r.l} className="flex items-baseline justify-between gap-3">
                   <dt className="text-[11.5px] leading-4 text-[var(--text-muted-3)]">{r.l}</dt>
@@ -659,7 +659,7 @@ export default function TasksPage() {
               <button
                 type="button"
                 onClick={() => { setDeleteTask(editingTask); setModalOpen(false); }}
-                className="rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-[#f0a0a0]/80 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_4%,transparent)] hover:text-[#f0a0a0]"
+                className="rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-[#f0a0a0]/80 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_4%,transparent)] hover:text-[var(--err-text)]"
               >
                 Delete task
               </button>

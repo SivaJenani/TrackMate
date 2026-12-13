@@ -55,7 +55,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="rounded-lg bg-[var(--danger)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--text-white)] transition-colors hover:bg-[var(--danger-hover)] disabled:opacity-60"
+            className="rounded-lg bg-[var(--danger)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--danger-hover)] disabled:opacity-60"
           >
             {loading ? "Deleting..." : confirmText}
           </button>

@@ -4,8 +4,8 @@ import clsx from "clsx";
 import { type ButtonHTMLAttributes, type ReactNode } from "react";
 
 const variantStyles = {
-  primary: "bg-[var(--accent-hover)] text-white hover:bg-[var(--accent-press)]",
-  secondary: "bg-[var(--surface-2)] text-white hover:bg-[var(--surface-3)]",
+  primary: "bg-[var(--accent-hover)] text-[var(--on-accent)] hover:bg-[var(--accent-press)]",
+  secondary: "bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--surface-3)]",
   outline: "border-2 border-[var(--accent-hover)] text-[var(--accent-hover)] hover:bg-[var(--accent-hover)]/10",
   ghost: "text-[var(--text-2)] hover:bg-[var(--surface-3)]",
   danger: "bg-[var(--danger)] text-white hover:bg-[var(--danger-hover)]",

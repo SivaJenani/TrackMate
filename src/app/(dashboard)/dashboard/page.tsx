@@ -370,7 +370,7 @@ export default function DashboardPage() {
       <div className={`${panel("dash-border p-4 sm:p-5 lg:col-span-2")}`}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <div><p className="dash-kicker">Productivity trend</p><p className="mt-1 text-xs text-[var(--text-muted-2)]">Task completion rate over time</p></div>
-          <div className="inline-flex shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[var(--surface-sunk)] p-0.5">{([7, 30, 90] as const).map((r) => <button key={r} onClick={() => setTrendRange(r)} aria-pressed={trendRange === r} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${trendRange === r ? "bg-[var(--accent)] text-[var(--text)]" : "text-[var(--text-4)] hover:text-white"}`}>{r}D</button>)}</div>
+          <div className="inline-flex shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[var(--surface-sunk)] p-0.5">{([7, 30, 90] as const).map((r) => <button key={r} onClick={() => setTrendRange(r)} aria-pressed={trendRange === r} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${trendRange === r ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-4)] hover:text-[var(--text-white)]"}`}>{r}D</button>)}</div>
         </div>
         <div className="h-48 sm:h-56">
           <ResponsiveContainer width="100%" height="100%"><AreaChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

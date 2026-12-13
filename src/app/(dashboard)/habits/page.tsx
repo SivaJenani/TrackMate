@@ -311,7 +311,7 @@ export default function HabitsPage() {
                 <button
                   key={c} onClick={() => setColor(c)}
                   aria-label={`Color ${c}`} aria-pressed={color === c}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition-all sm:h-8 sm:w-8 ${color === c ? "scale-110 border-[var(--ring-select)] shadow-[0_0_0_2px_rgba(255,255,255,0.25)]" : "border-transparent hover:scale-105"}`}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition-all sm:h-8 sm:w-8 ${color === c ? "scale-110 border-[var(--ring-select)] shadow-[0_0_0_2px_color-mix(in_srgb,var(--line)_25%,transparent)]" : "border-transparent hover:scale-105"}`}
                   style={{ backgroundColor: c }}
                 >
                   {color === c && <Check className="h-4 w-4" color="#090D19" strokeWidth={3.5} />}
