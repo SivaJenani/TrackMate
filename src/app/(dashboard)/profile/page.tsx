@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { CheckSquare, Target, Flame, Percent, Loader2, User as UserIcon, IdCard } from "lucide-react";
 import { SplitLayout } from "@/components/ui/SplitLayout";
 import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "next/navigation";
+import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { formatDate } from "@/lib/utils";
 import type { DashboardStats } from "@/types";
 import toast from "react-hot-toast";
@@ -12,6 +14,7 @@ const field = "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 p
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [saved, setSaved] = useState({ name: "", avatar: "" });
@@ -48,7 +51,12 @@ export default function ProfilePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ full_name: fullName, avatar_url: avatarUrl || null }),
       });
-      if (res.ok) { toast.success("Profile updated"); setSaved({ name: fullName, avatar: avatarUrl }); }
+      if (res.ok) {
+        toast.success("Profile updated");
+        setSaved({ name: fullName, avatar: avatarUrl });
+        window.dispatchEvent(new Event("trackmate:profile-updated"));
+        router.refresh();
+      }
       else toast.error("Failed to update profile");
     } catch { toast.error("Failed to save"); }
     finally { setSaving(false); }
@@ -117,10 +125,7 @@ export default function ProfilePage() {
             <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Email</span>
             <input className={field} value={user?.email || ""} disabled />
           </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Avatar URL</span>
-            <input className={field} value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="https://example.com/avatar.jpg" />
-          </label>
+          <AvatarPicker value={avatarUrl} name={display} onChange={setAvatarUrl} />
         </div>
         <div className="mt-6 flex justify-end">
           <button

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { TickBox } from "./TickBox";
 import { getHabitIcon } from "@/lib/habit-icons";
 import { format, isToday as dateIsToday } from "date-fns";
 import type { Habit } from "@/types";
@@ -120,9 +120,7 @@ export function WeekDayCards({ habits, weekDays, isLogged, isFuture, onToggle }:
                   onClick={() => onToggle(h.id, day)}
                   className={`flex w-full items-center gap-2.5 py-2.5 text-left ${dayFuture ? "opacity-40" : ""}`}
                 >
-                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${logged ? "border-transparent bg-[#0aa5c9] text-white" : "border-white/25"}`}>
-                    {logged && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
-                  </span>
+                  <TickBox logged={logged} />
                   <Ic className="h-4 w-4 shrink-0" style={{ color: h.color || "#36d2ff" }} strokeWidth={1.75} />
                   <span className={`min-w-0 truncate text-sm ${logged ? "text-[#f0f2e9]" : "text-[#9baab0]"}`}>{h.name}</span>
                 </button>

@@ -40,6 +40,17 @@ export function useAuth(): UseAuthReturn {
     if (IS_AUTH_FROZEN) {
       setUser(DEMO_USER);
       setLoading(false);
+      // demo mode: mirror the saved profile so the header avatar matches
+      fetch("/api/profile")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((p) => {
+          if (!p) return;
+          setUser({
+            ...DEMO_USER,
+            user_metadata: { full_name: p.full_name || DEMO_USER.user_metadata.full_name, avatar_url: p.avatar_url || "" },
+          } as unknown as SupabaseUser);
+        })
+        .catch(() => {});
       return;
     }
 
@@ -71,6 +82,26 @@ export function useAuth(): UseAuthReturn {
     return () => {
       subscription.unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onProfile = async () => {
+      if (IS_AUTH_FROZEN) {
+        const p = await fetch("/api/profile").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (p) {
+          setUser({
+            ...DEMO_USER,
+            user_metadata: { full_name: p.full_name || DEMO_USER.user_metadata.full_name, avatar_url: p.avatar_url || "" },
+          } as unknown as SupabaseUser);
+        }
+        return;
+      }
+      const { data } = await supabase.auth.getUser();
+      if (data.user) setUser(data.user);
+    };
+    window.addEventListener("trackmate:profile-updated", onProfile);
+    return () => window.removeEventListener("trackmate:profile-updated", onProfile);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
