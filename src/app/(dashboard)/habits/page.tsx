@@ -180,7 +180,7 @@ export default function HabitsPage() {
   );
 
   const tabBtn = (v: "month" | "week", label: string) => (
-    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[var(--accent)] text-[var(--accent)]" : "border-transparent text-[var(--text-4)] hover:text-[var(--text-white)]"}`}>{label}</button>
+    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[var(--accent)] text-[var(--accent)]" : "border-transparent text-[var(--text-4)] hover:text-[var(--text-[var(--text-white)])]"}`}>{label}</button>
   );
 
   const streakOf = (habitId: string) => getLocalStreakCount(streakLogs.filter((l) => l.habit_id === habitId).map((l) => l.completed_date));
@@ -213,7 +213,7 @@ export default function HabitsPage() {
       <button
         disabled={future} onClick={() => toggleLog(habit.id, d)}
         aria-label={`${habit.name}, ${format(d, "MMM d")}, ${logged ? "completed" : "not completed"}`}
-        className={`mx-auto flex ${size} items-center justify-center rounded-[22%] border transition-colors ${logged ? "" : "border-white/[0.12] bg-white/[0.02] hover:border-[#36d2ff]/50"} ${future ? "cursor-not-allowed opacity-25" : ""}`}
+        className={`mx-auto flex ${size} items-center justify-center rounded-[22%] border transition-colors ${logged ? "" : "border-[color-mix(in_srgb,var(--line)_12%,transparent)] bg-[color-mix(in_srgb,var(--line)_2%,transparent)] hover:border-[var(--accent)]/50"} ${future ? "cursor-not-allowed opacity-25" : ""}`}
         style={logged ? { borderColor: `${c}CC`, backgroundColor: `${c}12` } : undefined}
       >
         {logged && <Check className="h-[72%] w-[72%]" color={c} strokeWidth={3.5} />}

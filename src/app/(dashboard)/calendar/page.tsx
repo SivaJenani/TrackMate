@@ -223,15 +223,15 @@ export default function CalendarPage() {
                   setMobileDay(day);
                   if (dayTasks.length > 0 && typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches) setSelectedDate(day);
                 }}
-                className={`min-h-[58px] p-1 pt-1.5 sm:min-h-[104px] sm:p-1.5 ${col < 6 ? "border-r" : ""} ${lastRow ? "" : "border-b"} border-white/[0.07] ${
-                  inMonth ? "" : "bg-white/[0.02]"
-                } ${dayTasks.length > 0 ? "cursor-pointer transition-colors hover:bg-white/[0.03]" : ""}`}
+                className={`min-h-[58px] p-1 pt-1.5 sm:min-h-[104px] sm:p-1.5 ${col < 6 ? "border-r" : ""} ${lastRow ? "" : "border-b"} border-[color-mix(in_srgb,var(--line)_7%,transparent)] ${
+                  inMonth ? "" : "bg-[color-mix(in_srgb,var(--line)_2%,transparent)]"
+                } ${dayTasks.length > 0 ? "cursor-pointer transition-colors hover:bg-[color-mix(in_srgb,var(--line)_3%,transparent)]" : ""}`}
               >
                 <div className="mb-1 flex justify-center sm:justify-start">
                   <span
                     className={`flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-semibold sm:h-6 sm:min-w-6 ${
                       today ? "bg-[var(--accent)] text-[#090D19]" : inMonth ? "text-[var(--text)]" : "text-[var(--text-dim)]"
-                    } ${!today && isSameDay(day, mobileDay) ? "ring-1 ring-[#36D2FF] sm:ring-0" : ""}`}
+                    } ${!today && isSameDay(day, mobileDay) ? "ring-1 ring-[var(--accent)] sm:ring-0" : ""}`}
                   >
                     {format(day, "d")}
                   </span>

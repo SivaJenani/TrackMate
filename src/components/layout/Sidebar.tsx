@@ -105,7 +105,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
             title="Collapse sidebar"
             tabIndex={rail ? -1 : 0}
             className={cn(
-              "ml-auto mr-1 w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-white)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] transition-[opacity,colors] duration-300",
+              "ml-auto mr-1 w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-[var(--text-white)])] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] transition-[opacity,colors] duration-300",
               rail && "opacity-0 pointer-events-none"
             )}
           >
