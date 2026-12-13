@@ -5,7 +5,7 @@ const variantStyles: Record<string, string> = {
   low: "bg-green-100 text-green-700",
   medium: "bg-amber-100 text-amber-700",
   high: "bg-red-100 text-red-700",
-  todo: "bg-gray-100 text-gray-600",
+  todo: "bg-[var(--surface-3)] text-[var(--text-2)]",
   in_progress: "bg-[#00B4F0]/10 text-[#00B4F0]",
   completed: "bg-green-100 text-green-700",
   active: "bg-green-100 text-green-700",

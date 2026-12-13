@@ -7,7 +7,7 @@ const variantStyles = {
   primary: "bg-[#00B4F0] text-white hover:bg-[#009DD0]",
   secondary: "bg-[#0F1424] text-white hover:bg-[#151C30]",
   outline: "border-2 border-[#00B4F0] text-[#00B4F0] hover:bg-[#00B4F0]/10",
-  ghost: "text-gray-600 hover:bg-gray-100",
+  ghost: "text-[var(--text-2)] hover:bg-[var(--surface-3)]",
   danger: "bg-[var(--danger)] text-white hover:bg-[var(--danger-hover)]",
 };
 
