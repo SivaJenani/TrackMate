@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-gradient-to-br from-cyan-50/30 via-white to-blue-50/20">
         <script
           dangerouslySetInnerHTML={{
