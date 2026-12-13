@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+// Session-scoped, so a reload never loops: the new id is written before reloading.
 const KEY = "trackmate-build-id";
 
 /**
