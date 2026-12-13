@@ -8,8 +8,8 @@ import { getHabitIcon } from "@/lib/habit-icons";
 import { getLocalStreakCount } from "@/lib/utils";
 import type { DashboardStats, Goal, Habit, HabitLog, Task } from "@/types";
 
-const CYAN = "#36d2ff";
-const MUTED = "#8b9480";
+const CYAN = "var(--accent)";
+const MUTED = "var(--text-muted)";
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SHORT_DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -46,12 +46,12 @@ function Ring({ value, size = 92 }: { value: number; size?: number }) {
   return <svg aria-label={`${safe}% complete`} role="img" width={size} height={size} viewBox="0 0 100 100" className="shrink-0 -rotate-90">
     <circle cx="50" cy="50" r={radius} fill="none" stroke="rgba(54,210,255,.12)" strokeWidth="8" />
     <circle cx="50" cy="50" r={radius} fill="none" stroke={CYAN} strokeWidth="8" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - safe / 100)} />
-    <text x="50" y="53" textAnchor="middle" dominantBaseline="middle" className="rotate-90" transform="rotate(90 50 50)" fill="#f1f3eb" fontSize="20" fontWeight="700">{safe}%</text>
+    <text x="50" y="53" textAnchor="middle" dominantBaseline="middle" className="rotate-90" transform="rotate(90 50 50)" fill="var(--text-strong)" fontSize="20" fontWeight="700">{safe}%</text>
   </svg>;
 }
 
 function panel(extra = "") {
-  return `rounded-2xl border border-white/[0.08] bg-[#0F1424] shadow-[0_8px_30px_rgba(0,0,0,.18)] ${extra}`;
+  return `rounded-2xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface-2)] shadow-[0_8px_30px_rgba(0,0,0,.18)] ${extra}`;
 }
 
 function MiniRing({ value, size = 64 }: { value: number; size?: number }) {
@@ -62,7 +62,7 @@ function MiniRing({ value, size = 64 }: { value: number; size?: number }) {
     <svg role="img" aria-label={`${safe}% complete`} width={size} height={size} viewBox="0 0 100 100" className="shrink-0">
       <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
       <circle cx="50" cy="50" r={r} fill="none" stroke={CYAN} strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - safe / 100)} transform="rotate(-90 50 50)" />
-      <text x="50" y="51" textAnchor="middle" dominantBaseline="middle" fill="#f0f2e9" fontSize="22" fontWeight="700">{safe}%</text>
+      <text x="50" y="51" textAnchor="middle" dominantBaseline="middle" fill="var(--text-strong)" fontSize="22" fontWeight="700">{safe}%</text>
     </svg>
   );
 }
@@ -267,20 +267,20 @@ export default function DashboardPage() {
 
   return <div className="dashboard-redesign min-h-screen space-y-4 bg-[var(--bg)] text-[var(--text-strong)] sm:space-y-5" style={{ "--dash-accent": CYAN } as React.CSSProperties}>
     <style jsx global>{`
-      body:has(.dashboard-redesign) > div:not([data-rht-toaster]) { background: #090D19 !important; }
+      body:has(.dashboard-redesign) > div:not([data-rht-toaster]) { background: var(--bg) !important; }
       body:has(.dashboard-redesign) > [data-rht-toaster] { background: transparent !important; pointer-events: none; }
       body:has(.dashboard-redesign) > [data-rht-toaster]:empty { z-index: 0 !important; }
-      body:has(.dashboard-redesign) header { background: rgba(9,13,25,.9) !important; border-color: rgba(255,255,255,.08) !important; }
-      body:has(.dashboard-redesign) header h1 { color: #f0f2e9 !important; }
+      body:has(.dashboard-redesign) header { background: color-mix(in srgb, var(--bg) 90%, transparent) !important; border-color: var(--border) !important; }
+      body:has(.dashboard-redesign) header h1 { color: var(--text-strong) !important; }
       body:has(.dashboard-redesign) header a,
-      body:has(.dashboard-redesign) header button { color: #9baab0 !important; }
+      body:has(.dashboard-redesign) header button { color: var(--text-4) !important; }
     `}</style>
     <style jsx global>{`
       .dashboard-redesign .dash-accent { color: ${CYAN}; }
-      .dashboard-redesign .dash-border { border-color: rgba(54,210,255,.22); }
+      .dashboard-redesign .dash-border { border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
       .dashboard-redesign .dash-glow { box-shadow: 0 0 22px rgba(54,210,255,.08), inset 0 0 18px rgba(54,210,255,.025); }
-      .dashboard-redesign .dash-kicker { color: #9ceaff; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
-      .dashboard-redesign .dash-gridline { stroke: rgba(255,255,255,.08); }
+      .dashboard-redesign .dash-kicker { color: var(--accent-tint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+      .dashboard-redesign .dash-gridline { stroke: color-mix(in srgb, var(--line) 8%, transparent); }
       .dashboard-redesign .dash-axis { fill: ${MUTED}; font-size: 10px; }
       .dashboard-redesign .recharts-cartesian-axis-tick-value { fill: ${MUTED}; }
     `}</style>
