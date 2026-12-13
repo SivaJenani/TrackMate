@@ -17,9 +17,9 @@ export default function AdminAuthenticatorGate({ slug, enrolled, pending }: {slu
       <ShieldCheck aria-hidden="true" className="mb-4 size-7 text-[#36d2ff]" />
       <h1 className="text-2xl font-semibold tracking-tight">{state.backup ? 'Save your backup codes' : setup ? 'Connect your authenticator' : canCheck ? 'Verify your authenticator' : 'Set up your authenticator'}</h1>
       {state.backup ? <>
-        <p className="mt-2 text-sm text-[#a6b2c5]">These codes are shown only once. Save them in a password manager or a safe offline place. Each can be used once to set up a replacement phone after email verification.</p>
+        <p className="mt-2 text-sm text-[#a6b2c5]">These codes are shown only once. Save them in a password manager or a safe offline place. Each can be used once to set up a replacement phone after signing in.</p>
         <ul aria-label="Backup codes" className="my-4 grid gap-1 rounded-lg bg-[#090D19] p-3 font-mono text-sm text-[#d2dce7]">{state.backup.map((code)=><li key={code}>{code}</li>)}</ul>
-        <p className="mb-3 text-sm text-[#a6b2c5]">After saving them, go back and enter the next six-digit code from your phone.</p>
+        <p className="mb-3 text-sm text-[#a6b2c5]">After saving them, enter the next six-digit code from your phone to open Admin.</p>
         <button type="button" onClick={()=>window.location.reload()} className={`${primary} w-full`}>I saved my codes</button>
       </> : <>
         {setup ? <>

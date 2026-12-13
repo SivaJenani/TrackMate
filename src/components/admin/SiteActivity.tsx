@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { activityPath, signedInPage, ANALYTICS_PREFERENCE, ANALYTICS_CHANGE, BROWSER_KEY } from '@/lib/admin/activity';
 
@@ -85,19 +84,5 @@ export default function SiteActivity() {
     };
   }, [path, choice]);
 
-  if (!enabled || !path || choice === 'unavailable') return null;
-  const panel = 'fixed inset-x-3 bottom-20 z-50 ml-auto max-w-sm rounded-xl border border-white/15 bg-[#101827] p-4 text-[#ecf0e5] shadow-xl sm:bottom-4';
-  if (choice !== 'unset') {
-    return <Link href="/privacy" className="fixed bottom-[4.6rem] right-3 z-40 rounded-md border border-white/15 bg-[#101827] px-2 py-1 text-xs text-[#bec8d5] hover:text-white sm:bottom-3">Privacy choices</Link>;
-  }
-  return (
-    <aside className={panel} aria-label="Optional analytics">
-      <p className="text-sm font-semibold">Help improve TrackMate?</p>
-      <p className="mt-1 text-sm text-[#bec8d5]">If you allow it, TrackMate counts page visits and recent signed-in activity. No ads or third-party trackers. <Link href="/privacy" className="underline">Details</Link></p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setAnalyticsChoice('decline')} className="min-h-10 rounded-md border border-white/20 px-3 text-sm hover:bg-white/10">No thanks</button>
-        <button type="button" onClick={() => setAnalyticsChoice('allow')} className="min-h-10 rounded-md bg-[#36d2ff] px-3 text-sm font-semibold text-[#090D19] hover:bg-[#80e4ff]">Allow analytics</button>
-      </div>
-    </aside>
-  );
+  return null;
 }

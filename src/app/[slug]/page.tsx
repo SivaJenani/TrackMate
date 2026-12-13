@@ -6,9 +6,8 @@ import { type AdminReport, reportFilters } from '@/lib/admin/report';
 import AdminPanel from '@/components/admin/AdminPanel';
 import AdminAuthenticatorGate from '@/components/admin/AdminAuthenticatorGate';
 import { authenticatorKey, factorState } from '@/lib/admin/authenticator';
-import AdminEmailGate from '@/components/admin/AdminEmailGate';
 import ExpiringAdmin from '@/components/admin/ExpiringAdmin';
-import { adminEmailDeadline, adminFactorVerified, stepUpSecret } from '@/lib/admin/step-up';
+import { adminFactorDeadline, stepUpSecret } from '@/lib/admin/step-up';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,11 +27,10 @@ export default async function AdminPage({ params, searchParams }: RouteProps) {
   const supabase = await createServerSupabaseClient();
   const session = await ownerPasswordSession(supabase);
   if (!session || !stepUpSecret() || !authenticatorKey()) notFound();
-  const deadline = await adminEmailDeadline(session);
-  if (!deadline) return <AdminEmailGate slug={slug} />;
   const factor = await factorState(session);
   if (!factor) return <main className="min-h-screen bg-[#090D19] px-6 py-16 text-[#edf2f8]"><h1 className="text-2xl font-semibold">Admin verification unavailable</h1><p className="mt-2 text-sm text-[#a6b2c5]">Try again in a moment. No account data has been loaded.</p></main>;
-  if (!factor.factor || !(await adminFactorVerified(session, deadline, factor.factor.factorId))) return <AdminAuthenticatorGate slug={slug} enrolled={!!factor.factor} pending={!!factor.setup} />;
+  const deadline = factor.factor && await adminFactorDeadline(session, factor.factor.factorId);
+  if (!deadline) return <AdminAuthenticatorGate slug={slug} enrolled={!!factor.factor} pending={!!factor.setup} />;
   const { page, q } = reportFilters(await searchParams);
   const service = adminService();
   const result = service && await service.rpc('trackmate_admin_report', { p_page: page, p_search: q });

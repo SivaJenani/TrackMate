@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { trackMateSiteOrigin } from '@/lib/supabase/site-origin';
 import { isAdminSlug, ownerPasswordSession } from './server';
-import { adminEmailDeadline, markAdminFactorVerified } from './step-up';
+import { markAdminFactorVerified } from './step-up';
 import { authenticatorKey, authRpc, backupCodes, factorState, makeSetup, recoveryProof, renderSetup, verifyStep } from './authenticator';
 
 export type FactorForm = {
@@ -20,8 +20,7 @@ export async function authenticatorAction(slug:string, _prev: FactorForm, form:F
   const key = authenticatorKey();
   if (!isAdminSlug(slug) || !key || !origin || (await headers()).get('origin')!==origin) return {message:'Verification is unavailable.'};
   const session = await ownerPasswordSession(await createServerSupabaseClient());
-  const deadline = session && await adminEmailDeadline(session);
-  if (!session || !deadline) return {message:'Your email verification expired. Reload and request a fresh code.'};
+  if (!session) return {message:'Sign in to your TrackMate account again.'};
   const state = await factorState(session);
   if (!state) return {message:'Verification is temporarily unavailable.'};
   const action = form.get('action');
@@ -54,8 +53,8 @@ export async function authenticatorAction(slug:string, _prev: FactorForm, form:F
     const {factorId, encryptedSeed} = state.factor;
     const step = verifyStep(key,session.userId,factorId,encryptedSeed,code);
     if (step === null || !(await authRpc<boolean>('accept',{p_user:session.userId,p_factor:factorId,p_step:step}))) return {message:error};
-    if (await markAdminFactorVerified(slug,session,deadline,factorId)) redirect(`/${slug}`);
-    return {message:'Your email verification expired. Reload and request a fresh code.'};
+    if (await markAdminFactorVerified(slug,session,factorId)) redirect(`/${slug}`);
+    return {message:'Could not start the admin session. Reload and try again.'};
   }
   return {message:'This verification step expired. Reload and try again.'};
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Mail, Bell, CheckSquare, Flame, Target, Loader2, AlertTriangle } from "lucide-react";
+import { Mail, Bell, CheckSquare, Flame, Target, Loader2, AlertTriangle, ShieldCheck } from "lucide-react";
 import { SplitLayout } from "@/components/ui/SplitLayout";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import PrivacyChoicesPanel from "@/components/admin/PrivacyChoicesPanel";
 import toast from "react-hot-toast";
 
 type Settings = {
@@ -64,6 +65,7 @@ export default function SettingsPage() {
           };
         }
       } catch (err) { console.error(err); }
+      if (process.env.NEXT_PUBLIC_TRACKMATE_ANALYTICS === "true" && new URLSearchParams(window.location.search).get("section") === "privacy") setTab("privacy");
       setSettings(s);
       setInitial(JSON.stringify(s));
     })();
@@ -122,6 +124,7 @@ export default function SettingsPage() {
       items={[
         { id: "channels", label: "Channels", desc: "Email and push", icon: Bell },
         { id: "reminders", label: "Reminders", desc: "Tasks, habits, goals", icon: CheckSquare },
+        ...(process.env.NEXT_PUBLIC_TRACKMATE_ANALYTICS === "true" ? [{ id: "privacy", label: "Privacy choices", desc: "Optional analytics", icon: ShieldCheck }] : []),
         { id: "danger", label: "Account", desc: "Delete account", icon: AlertTriangle },
       ]}
       active={tab}
@@ -130,14 +133,15 @@ export default function SettingsPage() {
       <div className="space-y-4">
         {tab === "channels" && Section({ title: "Channels", desc: "Where you want to be notified.", rows: channels })}
         {tab === "reminders" && Section({ title: "Reminders", desc: "What you want to be reminded about.", rows: reminders })}
-        {tab !== "danger" && <div className="flex justify-end">{saveBtn}</div>}
+        {tab === "privacy" && <PrivacyChoicesPanel />}
+        {(tab === "channels" || tab === "reminders") && <div className="flex justify-end">{saveBtn}</div>}
         {tab === "danger" && (
       <section className="rounded-2xl border border-red-400/20 bg-[var(--err-bg)]0/[0.04] p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--err-bg)]0/10 text-red-300"><AlertTriangle className="h-4 w-4" /></div>
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold text-[var(--text)]">Delete account</h3>
-            <p className="mt-0.5 text-sm text-[var(--text-muted)]">Permanently remove your account and all your data. This can't be undone.</p>
+            <p className="mt-0.5 text-sm text-[var(--text-muted)]">Permanently remove your account and all your data. This can&apos;t be undone.</p>
             <button onClick={() => setShowDelete(true)} className="mt-4 rounded-lg border border-red-400/40 px-4 py-2 text-sm font-medium text-red-300 transition-colors hover:bg-[var(--err-bg)]0/10">Delete account</button>
           </div>
         </div>
