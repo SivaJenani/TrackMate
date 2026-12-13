@@ -52,6 +52,8 @@ function timeOf(t: Task) {
   return format(d, "h:mm a");
 }
 
+const MONTH_SLUGS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+
 export default function CalendarPage() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -152,6 +154,14 @@ export default function CalendarPage() {
         {/* Month header */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/month-icons/${MONTH_SLUGS[currentMonth.getMonth()]}.svg`}
+              alt={`${format(currentMonth, "MMMM")} illustration`}
+              width={64}
+              height={64}
+              className="h-14 w-14 shrink-0 sm:h-16 sm:w-16"
+            />
             {isSameMonth(currentMonth, now) && (
               <div className="flex w-12 flex-col items-center overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
                 <span className="w-full bg-[color-mix(in_srgb,var(--line)_6%,transparent)] py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
