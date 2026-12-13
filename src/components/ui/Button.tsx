@@ -43,7 +43,7 @@ export function Button({
       type={type}
       disabled={isDisabled}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#00B4F0]/50 focus:ring-offset-2",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent-hover)_50%,transparent)] focus:ring-offset-2",
         "active:scale-[0.98] hover:scale-[1.02]",
         variantStyles[variant],
         sizeStyles[size],

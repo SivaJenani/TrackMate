@@ -19,7 +19,7 @@ export function Skeleton({ variant = "text", width, height, className }: Skeleto
 
   return (
     <div
-      className={cn("animate-shimmer bg-gray-200", variantClasses[variant], className)}
+      className={cn("animate-shimmer bg-[var(--surface-4)]", variantClasses[variant], className)}
       style={{ width, height }}
     />
   );
@@ -27,7 +27,7 @@ export function Skeleton({ variant = "text", width, height, className }: Skeleto
 
 export function StatCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+    <div className="bg-[var(--surface-2)] rounded-2xl p-6 shadow-sm border border-[var(--border-soft)]">
       <div className="flex items-center justify-between mb-4">
         <Skeleton variant="circle" className="h-12 w-12" />
         <Skeleton variant="text" className="h-4 w-16" />
@@ -40,7 +40,7 @@ export function StatCardSkeleton() {
 
 export function TaskCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+    <div className="bg-[var(--surface-2)] rounded-2xl p-5 shadow-sm border border-[var(--border-soft)]">
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
           <Skeleton variant="text" className="h-5 w-48 mb-2" />
@@ -58,7 +58,7 @@ export function TaskCardSkeleton() {
 
 export function ChartSkeleton() {
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+    <div className="bg-[var(--surface-2)] rounded-2xl p-6 shadow-sm border border-[var(--border-soft)]">
       <Skeleton variant="text" className="h-6 w-40 mb-6" />
       <Skeleton variant="chart" />
     </div>

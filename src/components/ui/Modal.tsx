@@ -75,20 +75,20 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             className={clsx(
-              "relative max-h-[calc(100vh-2rem)] w-full overflow-y-auto rounded-2xl bg-white shadow-xl",
+              "relative max-h-[calc(100vh-2rem)] w-full overflow-y-auto rounded-2xl bg-[var(--surface-2)] shadow-xl",
               sizeStyles[size]
             )}
           >
             {/* Header */}
             {(title || description) && (
-              <div className="border-b border-gray-100 px-6 py-4">
+              <div className="border-b border-[var(--border-soft)] px-6 py-4">
                 {title && (
-                  <h2 className="text-lg font-semibold text-gray-900">
+                  <h2 className="text-lg font-semibold text-[var(--text)]">
                     {title}
                   </h2>
                 )}
                 {description && (
-                  <p className="mt-1 text-sm text-gray-500">{description}</p>
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">{description}</p>
                 )}
               </div>
             )}
@@ -97,7 +97,7 @@ export function Modal({
             {showClose && (
             <button
               onClick={onClose}
-              className="absolute right-4 top-4 rounded-lg p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+              className="absolute right-4 top-4 rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--text-muted)]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -108,7 +108,7 @@ export function Modal({
 
             {/* Footer */}
             {footer && (
-              <div className="border-t border-gray-100 px-6 py-4">{footer}</div>
+              <div className="border-t border-[var(--border-soft)] px-6 py-4">{footer}</div>
             )}
           </motion.div>
         </div>

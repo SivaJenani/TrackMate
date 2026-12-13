@@ -27,15 +27,15 @@ export function ProgressBar({
     <div className={clsx("w-full", className)}>
       {showLabel && (
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-sm font-medium text-gray-700">Progress</span>
-          <span className="text-sm font-medium text-gray-500">
+          <span className="text-sm font-medium text-[var(--text-2)]">Progress</span>
+          <span className="text-sm font-medium text-[var(--text-muted)]">
             {Math.round(clampedValue)}%
           </span>
         </div>
       )}
       <div
         className={clsx(
-          "w-full overflow-hidden rounded-full bg-gray-100",
+          "w-full overflow-hidden rounded-full bg-[var(--surface-3)]",
           heightStyles[height]
         )}
       >

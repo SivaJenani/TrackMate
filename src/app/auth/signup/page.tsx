@@ -41,15 +41,15 @@ export default function SignUpPage() {
   return (
     <div>
       <div className="text-center mb-8">
-        <div className="w-12 h-12 rounded-xl bg-[#00B4F0]/10 flex items-center justify-center mx-auto mb-4">
-          <UserPlus className="w-6 h-6 text-[#00B4F0]" />
+        <div className="w-12 h-12 rounded-xl bg-[color-mix(in_srgb,var(--accent-hover)_10%,transparent)] flex items-center justify-center mx-auto mb-4">
+          <UserPlus className="w-6 h-6 text-[var(--accent-hover)]" />
         </div>
-        <h1 className="text-2xl font-bold text-[#05080B]">Create Account</h1>
-        <p className="text-gray-500 mt-1">Start tracking your productivity today</p>
+        <h1 className="text-2xl font-bold text-[var(--text)]">Create Account</h1>
+        <p className="text-[var(--text-muted)] mt-1">Start tracking your productivity today</p>
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 text-sm rounded-xl px-4 py-3 mb-6">{error}</div>
+        <div className="bg-[var(--err-bg)] text-[var(--err-text)] text-sm rounded-xl px-4 py-3 mb-6">{error}</div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -60,9 +60,9 @@ export default function SignUpPage() {
         <Button type="submit" variant="primary" fullWidth loading={loading}>Create Account</Button>
       </form>
 
-      <p className="text-center text-sm text-gray-500 mt-6">
+      <p className="text-center text-sm text-[var(--text-muted)] mt-6">
         Already have an account?{" "}
-        <Link href="/auth/login" className="text-[#00B4F0] font-medium hover:underline">Sign in</Link>
+        <Link href="/auth/login" className="text-[var(--accent-hover)] font-medium hover:underline">Sign in</Link>
       </p>
     </div>
   );

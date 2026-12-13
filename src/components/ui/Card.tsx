@@ -28,7 +28,7 @@ export function Card({
     <div
       onClick={onClick}
       className={clsx(
-        "rounded-2xl border border-gray-100 bg-white shadow-sm",
+        "rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-2)] shadow-sm",
         paddingStyles[padding],
         hover && "cursor-pointer transition-shadow duration-200 hover:shadow-md",
         onClick && "cursor-pointer",

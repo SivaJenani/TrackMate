@@ -26,7 +26,7 @@ export function TickBox({ logged }: { logged: boolean }) {
           />
         </svg>
       ) : (
-        <span className="h-5 w-5 rounded-[5px] border border-white/20" />
+        <span className="h-5 w-5 rounded-[5px] border border-[color-mix(in_srgb,var(--line)_20%,transparent)]" />
       )}
     </span>
   );

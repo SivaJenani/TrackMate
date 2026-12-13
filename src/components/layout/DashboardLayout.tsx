@@ -53,7 +53,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   };
 
   return (
-    <div className={theme === "dark" ? "app-dark min-h-screen bg-[#090D19]" : "min-h-screen bg-[var(--bg)]"}>
+    <div className="min-h-screen bg-[var(--bg)]">
       <Sidebar
         user={user}
         isOpen={sidebarOpen}

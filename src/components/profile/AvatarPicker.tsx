@@ -208,34 +208,34 @@ export function AvatarPicker({ value, name, onChange }: Props) {
 
   return (
     <div>
-      <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Profile photo</span>
+      <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Profile photo</span>
       <div className="flex items-center gap-3">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt={name} className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-white/15" />
+          <img src={value} alt={name} className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-[color-mix(in_srgb,var(--line)_15%,transparent)]" />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#36D2FF]/10 text-sm font-semibold text-[#36D2FF] ring-1 ring-white/10">{initials}</div>
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-sm font-semibold text-[var(--accent)] ring-1 ring-[color-mix(in_srgb,var(--line)_10%,transparent)]">{initials}</div>
         )}
         <div className="min-w-0">
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-[#ecf0e5] transition-colors hover:border-[#36D2FF]/50 hover:text-white"
+            className="rounded-lg border border-[color-mix(in_srgb,var(--line)_15%,transparent)] px-3 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--text-white)]"
           >
             {value ? "Change photo" : "Choose photo"}
           </button>
-          <p className="mt-1.5 text-[11px] leading-4 text-[#5d6c71]">From your gallery. You can crop it before saving.</p>
+          <p className="mt-1.5 text-[11px] leading-4 text-[var(--text-dim)]">From your gallery. You can crop it before saving.</p>
         </div>
       </div>
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />
 
       {src && shot && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#05070d]">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg-deep)]">
           <div className="flex items-center justify-between px-4 py-3">
-            <button type="button" aria-label="Cancel crop" onClick={close} className="rounded p-1 text-[#8fa0a6] hover:text-white">
+            <button type="button" aria-label="Cancel crop" onClick={close} className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-white)]">
               <X className="h-5 w-5" />
             </button>
-            <p className="text-sm font-semibold text-[#ecf0e5]">Crop photo</p>
+            <p className="text-sm font-semibold text-[var(--text)]">Crop photo</p>
             <span className="w-7" />
           </div>
 
@@ -266,8 +266,8 @@ export function AvatarPicker({ value, name, onChange }: Props) {
                 }}
               />
               <div className="absolute inset-0" style={{ boxShadow: "0 0 0 2000px rgba(0,0,0,0.62)" }} />
-              <div className="absolute inset-0 ring-1 ring-inset ring-white/70" />
-              <div className="absolute bottom-3 left-3 h-12 w-12 overflow-hidden rounded-full ring-2 ring-white/85">
+              <div className="absolute inset-0 ring-1 ring-inset ring-[color-mix(in_srgb,var(--line)_70%,transparent)]" />
+              <div className="absolute bottom-3 left-3 h-12 w-12 overflow-hidden rounded-full ring-2 ring-[color-mix(in_srgb,var(--line)_85%,transparent)]">
                 <canvas ref={previewRef} width={96} height={96} className="h-full w-full" />
               </div>
             </div>
@@ -279,7 +279,7 @@ export function AvatarPicker({ value, name, onChange }: Props) {
                 type="button"
                 aria-label="Rotate photo"
                 onClick={rotate}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#ecf0e5] transition-colors hover:border-[#36D2FF]/50 hover:text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--line)_15%,transparent)] text-[var(--text)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--text-white)]"
               >
                 <RotateCw className="h-4 w-4" />
               </button>
@@ -295,14 +295,14 @@ export function AvatarPicker({ value, name, onChange }: Props) {
               />
             </div>
             <div className="mt-3 flex items-center justify-between pb-3">
-              <button type="button" onClick={close} className="rounded-lg px-3 py-2 text-sm font-medium text-[#8fa0a6] hover:text-white">
+              <button type="button" onClick={close} className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-white)]">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={done}
                 disabled={busy}
-                className="flex items-center gap-1.5 rounded-lg bg-[#36D2FF] px-5 py-2 text-sm font-semibold text-[#06101a] transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} Done
               </button>

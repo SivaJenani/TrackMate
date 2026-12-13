@@ -67,7 +67,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
     );
 
   const renderContent = (rail: boolean, drawer = false) => (
-    <div className="flex flex-col h-full w-full bg-[#090D19] text-white">
+    <div className="flex flex-col h-full w-full bg-[var(--bg)] text-[var(--text-white)]">
       {/* Header: logo (becomes the expand button in the rail) + collapse toggle */}
       <div className="flex items-center h-[68px] px-[13px] shrink-0">
         <button
@@ -78,7 +78,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
           tabIndex={rail ? 0 : -1}
           className={cn(
             "group relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center transition-colors",
-            rail ? "cursor-pointer hover:bg-white/10 hover:rounded-full" : "cursor-default"
+            rail ? "cursor-pointer hover:bg-[color-mix(in_srgb,var(--line)_10%,transparent)] hover:rounded-full" : "cursor-default"
           )}
         >
           <span
@@ -90,12 +90,12 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
             <LogoMark className="w-8 h-8" />
           </span>
           {rail && (
-            <SidebarToggleIcon className="absolute w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            <SidebarToggleIcon className="absolute w-5 h-5 text-[var(--text-white)] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
           )}
         </button>
         <span className={cn("ml-3 text-lg font-semibold tracking-tight", label(rail))}>TrackMate</span>
         {drawer ? (
-          <button onClick={onClose} aria-label="Close menu" className="ml-auto mr-1 text-gray-400 hover:text-white">
+          <button onClick={onClose} aria-label="Close menu" className="ml-auto mr-1 text-[var(--text-muted)] hover:text-[var(--text-white)]">
             <X className="w-5 h-5" />
           </button>
         ) : (
@@ -105,7 +105,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
             title="Collapse sidebar"
             tabIndex={rail ? -1 : 0}
             className={cn(
-              "ml-auto mr-1 w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 transition-[opacity,colors] duration-300",
+              "ml-auto mr-1 w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-white)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] transition-[opacity,colors] duration-300",
               rail && "opacity-0 pointer-events-none"
             )}
           >
@@ -164,7 +164,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex lg:flex-col lg:fixed lg:left-0 lg:top-0 lg:bottom-0 z-30 bg-[#090D19] overflow-hidden transition-[width] duration-300 ease-in-out",
+          "hidden lg:flex lg:flex-col lg:fixed lg:left-0 lg:top-0 lg:bottom-0 z-30 bg-[var(--bg)] overflow-hidden transition-[width] duration-300 ease-in-out",
           collapsed ? "lg:w-[68px]" : "lg:w-64"
         )}
       >

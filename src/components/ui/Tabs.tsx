@@ -25,20 +25,20 @@ export function Tabs({ tabs, defaultTab, onChange, className }: TabsProps) {
   };
 
   return (
-    <div className={cn("flex gap-1 p-1 bg-gray-100 rounded-xl", className)}>
+    <div className={cn("flex gap-1 p-1 bg-[var(--surface-3)] rounded-xl", className)}>
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => handleTabClick(tab.id)}
           className={cn(
             "relative px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
-            activeTab === tab.id ? "text-[#00B4F0]" : "text-gray-500 hover:text-gray-700"
+            activeTab === tab.id ? "text-[var(--accent-hover)]" : "text-[var(--text-muted)] hover:text-[var(--text-2)]"
           )}
         >
           {activeTab === tab.id && (
             <motion.div
               layoutId="activeTab"
-              className="absolute inset-0 bg-white rounded-lg shadow-sm"
+              className="absolute inset-0 bg-[var(--surface-2)] rounded-lg shadow-sm"
               transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
             />
           )}

@@ -33,9 +33,9 @@ function Switch({ checked, onChange }: { checked: boolean; onChange: (v: boolean
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[#36D2FF]" : "bg-white/15"}`}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[var(--accent)]" : "bg-[color-mix(in_srgb,var(--line)_15%,transparent)]"}`}
     >
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--surface-2)] shadow transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
     </button>
   );
 }
@@ -70,7 +70,7 @@ export default function SettingsPage() {
   }, []);
 
   if (!settings) {
-    return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#36D2FF] border-t-transparent" /></div>;
+    return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--accent)] border-t-transparent" /></div>;
   }
 
   const dirty = JSON.stringify(settings) !== initial;
@@ -87,17 +87,17 @@ export default function SettingsPage() {
   };
 
   const Section = ({ title, desc, rows }: { title: string; desc: string; rows: typeof channels }) => (
-    <section className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b1020]">
+    <section className="overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface)]">
       <div className="px-5 pt-5 pb-3 sm:px-6">
-        <h3 className="text-base font-semibold text-[#ecf0e5]">{title}</h3>
-        <p className="mt-0.5 text-sm text-[#8fa0a6]">{desc}</p>
+        <h3 className="text-base font-semibold text-[var(--text)]">{title}</h3>
+        <p className="mt-0.5 text-sm text-[var(--text-muted)]">{desc}</p>
       </div>
       {rows.map(({ key, label, desc: d, icon: Icon }) => (
-        <div key={key} className="flex items-center gap-3 border-t border-white/[0.06] px-5 py-3.5 sm:px-6">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-[#36D2FF]"><Icon className="h-4 w-4" /></div>
+        <div key={key} className="flex items-center gap-3 border-t border-[color-mix(in_srgb,var(--line)_6%,transparent)] px-5 py-3.5 sm:px-6">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--line)_5%,transparent)] text-[var(--accent)]"><Icon className="h-4 w-4" /></div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-[#ecf0e5]">{label}</p>
-            <p className="text-xs text-[#8fa0a6]">{d}</p>
+            <p className="text-sm font-medium text-[var(--text)]">{label}</p>
+            <p className="text-xs text-[var(--text-muted)]">{d}</p>
           </div>
           <Switch checked={settings[key]} onChange={(v) => set(key, v)} />
         </div>
@@ -109,7 +109,7 @@ export default function SettingsPage() {
     <button
       onClick={handleSave}
       disabled={!dirty || saving}
-      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#36D2FF] px-5 py-2.5 text-sm font-semibold text-[#06101a] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
     >
       {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save changes
     </button>
@@ -132,13 +132,13 @@ export default function SettingsPage() {
         {tab === "reminders" && Section({ title: "Reminders", desc: "What you want to be reminded about.", rows: reminders })}
         {tab !== "danger" && <div className="flex justify-end">{saveBtn}</div>}
         {tab === "danger" && (
-      <section className="rounded-2xl border border-red-400/20 bg-red-500/[0.04] p-5 sm:p-6">
+      <section className="rounded-2xl border border-red-400/20 bg-[var(--err-bg)]0/[0.04] p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-300"><AlertTriangle className="h-4 w-4" /></div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--err-bg)]0/10 text-red-300"><AlertTriangle className="h-4 w-4" /></div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold text-[#ecf0e5]">Delete account</h3>
-            <p className="mt-0.5 text-sm text-[#8fa0a6]">Permanently remove your account and all your data. This can't be undone.</p>
-            <button onClick={() => setShowDelete(true)} className="mt-4 rounded-lg border border-red-400/40 px-4 py-2 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/10">Delete account</button>
+            <h3 className="text-base font-semibold text-[var(--text)]">Delete account</h3>
+            <p className="mt-0.5 text-sm text-[var(--text-muted)]">Permanently remove your account and all your data. This can't be undone.</p>
+            <button onClick={() => setShowDelete(true)} className="mt-4 rounded-lg border border-red-400/40 px-4 py-2 text-sm font-medium text-red-300 transition-colors hover:bg-[var(--err-bg)]0/10">Delete account</button>
           </div>
         </div>
       </section>

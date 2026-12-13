@@ -63,7 +63,7 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#36D2FF] border-t-transparent" /></div>;
+    return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--accent)] border-t-transparent" /></div>;
   }
 
   const display = fullName || user?.email?.split("@")[0] || "User";
@@ -87,42 +87,42 @@ export default function ProfilePage() {
       onChange={setTab}
     >
       {tab === "overview" ? (
-      <div className="rounded-2xl border border-white/[0.08] bg-[#0b1020] p-5 sm:p-6">
+      <div className="rounded-2xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface)] p-5 sm:p-6">
         <div className="flex items-center gap-4 sm:gap-5">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarUrl} alt={display} className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-[#36D2FF]/40 sm:h-20 sm:w-20" />
+            <img src={avatarUrl} alt={display} className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-[color-mix(in_srgb,var(--accent)_40%,transparent)] sm:h-20 sm:w-20" />
           ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#36D2FF]/10 text-xl font-semibold text-[#36D2FF] ring-2 ring-[#36D2FF]/30 sm:h-20 sm:w-20 sm:text-2xl">{initials}</div>
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-xl font-semibold text-[var(--accent)] ring-2 ring-[color-mix(in_srgb,var(--accent)_30%,transparent)] sm:h-20 sm:w-20 sm:text-2xl">{initials}</div>
           )}
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold text-[#ecf0e5] sm:text-xl">{display}</p>
-            <p className="truncate text-sm text-[#8fa0a6]">{user?.email}</p>
-            {memberSince && <p className="mt-1 text-xs text-[#5d6c71]">Member since {formatDate(memberSince)}</p>}
+            <p className="truncate text-lg font-semibold text-[var(--text)] sm:text-xl">{display}</p>
+            <p className="truncate text-sm text-[var(--text-muted)]">{user?.email}</p>
+            {memberSince && <p className="mt-1 text-xs text-[var(--text-dim)]">Member since {formatDate(memberSince)}</p>}
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.07] sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--line)_7%,transparent)] bg-[color-mix(in_srgb,var(--line)_7%,transparent)] sm:grid-cols-4">
           {statItems.map(({ label, value, icon: Icon }) => (
-            <div key={label} className="bg-[#0b1020] px-4 py-3">
-              <div className="flex items-center gap-1.5 text-xs text-[#8fa0a6]"><Icon className="h-3.5 w-3.5 text-[#36D2FF]" />{label}</div>
-              <p className="mt-1 text-xl font-semibold text-[#ecf0e5]">{value}</p>
+            <div key={label} className="bg-[var(--surface)] px-4 py-3">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]"><Icon className="h-3.5 w-3.5 text-[var(--accent)]" />{label}</div>
+              <p className="mt-1 text-xl font-semibold text-[var(--text)]">{value}</p>
             </div>
           ))}
         </div>
       </div>
 
       ) : (
-      <div className="rounded-2xl border border-white/[0.08] bg-[#0b1020] p-5 sm:p-6">
-        <h3 className="text-base font-semibold text-[#ecf0e5]">Personal details</h3>
-        <p className="mt-0.5 text-sm text-[#8fa0a6]">How you appear in TrackMate.</p>
+      <div className="rounded-2xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface)] p-5 sm:p-6">
+        <h3 className="text-base font-semibold text-[var(--text)]">Personal details</h3>
+        <p className="mt-0.5 text-sm text-[var(--text-muted)]">How you appear in TrackMate.</p>
         <div className="mt-5 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Full name</span>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Full name</span>
             <input className={field} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[#8fa0a6]">Email</span>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Email</span>
             <input className={field} value={user?.email || ""} disabled />
           </label>
           <AvatarPicker value={avatarUrl} name={display} onChange={setAvatarUrl} />
@@ -131,7 +131,7 @@ export default function ProfilePage() {
           <button
             onClick={handleSave}
             disabled={!dirty || saving}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#36D2FF] px-5 py-2.5 text-sm font-semibold text-[#06101a] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save changes
           </button>

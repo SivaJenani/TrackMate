@@ -147,11 +147,11 @@ export default function TasksPage() {
   const undoToast = (label: string, onUndo: () => void) => {
     toast.custom(
       (t) => (
-        <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#0F1424] px-3.5 py-2.5">
-          <span className="text-[12.5px] leading-4 text-[#dce1d5]">{label}</span>
+        <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface-2)] px-3.5 py-2.5">
+          <span className="text-[12.5px] leading-4 text-[var(--text-soft)]">{label}</span>
           <button
             onClick={() => { toast.dismiss(t.id); onUndo(); }}
-            className="text-[12.5px] font-semibold leading-4 text-[#36d2ff] hover:underline"
+            className="text-[12.5px] font-semibold leading-4 text-[var(--accent)] hover:underline"
           >
             Undo
           </button>
@@ -366,18 +366,18 @@ export default function TasksPage() {
   const laterList = laterTasks.length > 0 ? (
     <section>
       <div className="mb-2 flex items-baseline justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Later · {laterTasks.length}</p>
-        <p className="text-[11px] text-[#5f6f76]">+ Today pulls one in</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Later · {laterTasks.length}</p>
+        <p className="text-[11px] text-[var(--text-dim)]">+ Today pulls one in</p>
       </div>
-      <ul className="divide-y divide-white/[0.05] overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0c1020]">
+      <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_5%,transparent)] overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface)]">
         {laterTasks.slice(0, 6).map((task) => {
           const d = deadlineInfo(task);
           return (
             <li key={task.id} className="px-3 py-2.5">
-              <button onClick={() => openEditModal(task)} className="block w-full truncate text-left text-sm text-[#9baab0] hover:text-[#f0f2e9]">{task.title}</button>
+              <button onClick={() => openEditModal(task)} className="block w-full truncate text-left text-sm text-[var(--text-4)] hover:text-[var(--text-strong)]">{task.title}</button>
               <div className="mt-1 flex items-center justify-between gap-2">
-              <span className={`text-[11px] ${d ? d.cls : "text-[#5f6f76]"}`}>{d ? d.label : "No deadline"}</span>
-              <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-[#86969c] transition-colors hover:border-[#36d2ff] hover:text-[#36d2ff]">+ Today</button>
+              <span className={`text-[11px] ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+              <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 rounded-full border border-[color-mix(in_srgb,var(--line)_15%,transparent)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted-2)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">+ Today</button>
               </div>
             </li>
           );
@@ -391,28 +391,28 @@ export default function TasksPage() {
       <header className="shrink-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
-            <h1 className="text-[22px] font-bold leading-7 tracking-[-0.01em] text-[#f0f2e9]">Tasks</h1>
-            <p className="mt-0.5 text-[11.5px] leading-4 text-[#7d8e94]">{format(new Date(), "EEEE, MMM d")}</p>
+            <h1 className="text-[22px] font-bold leading-7 tracking-[-0.01em] text-[var(--text-strong)]">Tasks</h1>
+            <p className="mt-0.5 text-[11.5px] leading-4 text-[var(--text-muted-3)]">{format(new Date(), "EEEE, MMM d")}</p>
           </div>
-          <p className="shrink-0 text-[11.5px] leading-4 text-[#7d8e94]">
-            <span className="font-semibold text-[#36d2ff]">{pct}%</span>
-            <span className="mx-1.5 text-[#3f4b52]">·</span>
+          <p className="shrink-0 text-[11.5px] leading-4 text-[var(--text-muted-3)]">
+            <span className="font-semibold text-[var(--accent)]">{pct}%</span>
+            <span className="mx-1.5 text-[var(--text-faint)]">·</span>
             {todayDone} of {planTotal} done
           </p>
         </div>
-        <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
-          <div className="h-full rounded-full bg-[#36d2ff]/60 transition-all duration-300" style={{ width: `${pct}%` }} />
+        <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_6%,transparent)]">
+          <div className="h-full rounded-full bg-[color-mix(in_srgb,var(--accent)_60%,transparent)] transition-all duration-300" style={{ width: `${pct}%` }} />
         </div>
       </header>
 
       <div className="grid min-w-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_268px] lg:items-stretch">
-        <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0F1424]">
-          <form onSubmit={(e) => { e.preventDefault(); addToday(); }} className="flex shrink-0 flex-col gap-2 border-b border-white/[0.05] px-2.5 py-2 sm:flex-row sm:items-center">
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface-2)]">
+          <form onSubmit={(e) => { e.preventDefault(); addToday(); }} className="flex shrink-0 flex-col gap-2 border-b border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-2.5 py-2 sm:flex-row sm:items-center">
             <input
               value={quickTitle}
               onChange={(e) => { setQuickTitle(e.target.value); if (quickError) setQuickError(null); }}
               placeholder="Add a task for today..."
-              className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-[13.5px] leading-5 text-[#f0f2e9] placeholder-[#5f6e74] focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-[13.5px] leading-5 text-[var(--text-strong)] placeholder-[var(--text-dim)] focus:outline-none"
             />
             <div className="flex shrink-0 items-center gap-1.5">
               <input
@@ -420,7 +420,7 @@ export default function TasksPage() {
                 value={quickDeadline}
                 onChange={(e) => setQuickDeadline(e.target.value)}
                 aria-label="Deadline"
-                className="w-[126px] shrink-0 rounded-lg border border-white/[0.08] bg-[#0A0E1A] px-2 py-1.5 text-[11.5px] leading-4 text-[#9baab0] focus:border-[#36d2ff]/60 focus:outline-none [color-scheme:dark]"
+                className="w-[126px] shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--bg)] px-2 py-1.5 text-[11.5px] leading-4 text-[var(--text-4)] focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none [color-scheme:dark]"
               />
               <Button variant="primary" type="submit" loading={quickAdding}>Add</Button>
               <button
@@ -428,12 +428,12 @@ export default function TasksPage() {
                 onClick={() => setHabitPickerOpen((v) => !v)}
                 aria-expanded={habitPickerOpen}
                 aria-controls="habit-picker"
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium leading-4 transition-colors ${habitPickerOpen ? "bg-[#36d2ff]/12 text-[#36d2ff]" : "text-[#7d8e94] hover:bg-white/[0.04] hover:text-[#36d2ff]"}`}
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium leading-4 transition-colors ${habitPickerOpen ? "bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[var(--accent)]" : "text-[var(--text-muted-3)] hover:bg-[color-mix(in_srgb,var(--line)_4%,transparent)] hover:text-[var(--accent)]"}`}
               >
                 Habits
                 {plannedHabitIds.length > 0 && (
                   <>
-                    <span className={`h-[3px] w-[3px] rounded-full ${habitPickerOpen ? "bg-[#36d2ff]/70" : "bg-[#4d5a60]"}`} />
+                    <span className={`h-[3px] w-[3px] rounded-full ${habitPickerOpen ? "bg-[color-mix(in_srgb,var(--accent)_70%,transparent)]" : "bg-[#4d5a60]"}`} />
                     <span className="tabular-nums">{plannedHabitIds.length} in today</span>
                   </>
                 )}
@@ -450,12 +450,12 @@ export default function TasksPage() {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.18, ease: [0.22, 0.61, 0.36, 1] }}
-                className="overflow-hidden border-b border-white/[0.05]"
+                className="overflow-hidden border-b border-[color-mix(in_srgb,var(--line)_5%,transparent)]"
               >
                 <div className="px-2.5 py-2">
-                  <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Pick habits for today</p>
+                  <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Pick habits for today</p>
               {habits.length === 0 ? (
-                <p className="px-1 py-1.5 text-[11.5px] leading-4 text-[#5f6f76]">No habits yet - add them on the Habits page.</p>
+                <p className="px-1 py-1.5 text-[11.5px] leading-4 text-[var(--text-dim)]">No habits yet - add them on the Habits page.</p>
               ) : (
                 <ul className="space-y-0.5">
                   {habits.map((habit) => {
@@ -472,8 +472,8 @@ export default function TasksPage() {
                             aria-label={`${habit.name} is in today`}
                           >
                             <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
-                            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[#7d8e94]">{habit.name}</span>
-                            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium leading-4 text-[#36d2ff]">
+                            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[var(--text-muted-3)]">{habit.name}</span>
+                            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium leading-4 text-[var(--accent)]">
                               <SketchIcon name="done" className="h-3 w-3" />
                               In today
                             </span>
@@ -483,11 +483,11 @@ export default function TasksPage() {
                             type="button"
                             onClick={() => void pickHabit(habit, true)}
                             aria-label={`Add ${habit.name} to today`}
-                            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+                            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--line)_4%,transparent)]"
                           >
                             <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
-                            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[#dce1d5]">{habit.name}</span>
-                            <span className="shrink-0 text-[11px] font-medium leading-4 text-[#5f6f76]">+ Add</span>
+                            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[var(--text-soft)]">{habit.name}</span>
+                            <span className="shrink-0 text-[11px] font-medium leading-4 text-[var(--text-dim)]">+ Add</span>
                           </button>
                         )}
                       </li>
@@ -507,11 +507,11 @@ export default function TasksPage() {
 
           {todayTasks.length === 0 && todayHabits.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
-              <p className="text-[13px] text-[#9baab0]">Nothing planned for today yet.</p>
-              <p className="mt-1 text-[11px] text-[#5f6f76]">Type above and press Add - it lands here straight away.</p>
+              <p className="text-[13px] text-[var(--text-4)]">Nothing planned for today yet.</p>
+              <p className="mt-1 text-[11px] text-[var(--text-dim)]">Type above and press Add - it lands here straight away.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.05]">
+            <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_5%,transparent)]">
               {todayTasks.map((task) => {
                 const done = task.status === "completed";
                 const d = deadlineInfo(task);
@@ -520,20 +520,20 @@ export default function TasksPage() {
                     <button
                       onClick={() => toggleStatus(task)}
                       aria-label={done ? "Mark as not completed" : "Mark as completed"}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[#36d2ff] bg-[#36d2ff] text-[#05080B]" : "border-white/20 hover:border-[#36d2ff]/70"}`}
+                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--text)]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
                     >
                       {done && <SketchIcon name="done" className="h-3 w-3" />}
                     </button>
                     <div className="min-w-0 flex-1">
-                      <button onClick={() => openEditModal(task)} className={`block w-full truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[#6d7d83] line-through" : "text-[#e8ecf1] hover:text-white"}`}>{task.title}</button>
+                      <button onClick={() => openEditModal(task)} className={`block w-full truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
-                        <span className={`font-medium ${d ? d.cls : "text-[#5f6f76]"}`}>{d ? d.label : "No deadline"}</span>
-                        {!done && <><span className="text-[#3f4b52]">·</span><StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} /></>}
-                        {task.link && <><span className="text-[#3f4b52]">·</span><LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} /></>}
+                        <span className={`font-medium ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+                        {!done && <><span className="text-[var(--text-faint)]">·</span><StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} /></>}
+                        {task.link && <><span className="text-[var(--text-faint)]">·</span><LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} /></>}
                       </div>
                     </div>
                     {task.planned_for === todayStr && (
-                      <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[#3f4b52] transition-colors hover:bg-white/[0.05] hover:text-[#f0a0a0]">
+                      <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[#f0a0a0]">
                         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                       </button>
                     )}
@@ -549,19 +549,19 @@ export default function TasksPage() {
                     <button
                       onClick={() => toggleHabitDone(habit)}
                       aria-label={done ? `Mark ${habit.name} as not done` : `Complete ${habit.name}`}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[#36d2ff] bg-[#36d2ff] text-[#05080B]" : "border-white/20 hover:border-[#36d2ff]/70"}`}
+                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--text)]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
                     >
                       {done && <SketchIcon name="done" className="h-3 w-3" />}
                     </button>
                     <div className="min-w-0 flex-1">
-                      <span className={`block w-full truncate text-[13.5px] font-medium leading-5 ${done ? "text-[#6d7d83] line-through" : "text-[#e8ecf1]"}`}>{habit.name}</span>
+                      <span className={`block w-full truncate text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)]"}`}>{habit.name}</span>
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
-                        <span className="font-medium text-[#36d2ff]">Due today</span>
-                        <span className="text-[#3f4b52]">·</span>
-                        <span className="inline-flex items-center gap-1 text-[#7d8e94]"><Ic className="h-3 w-3 shrink-0" style={{ color: c }} strokeWidth={2} />Habit</span>
+                        <span className="font-medium text-[var(--accent)]">Due today</span>
+                        <span className="text-[var(--text-faint)]">·</span>
+                        <span className="inline-flex items-center gap-1 text-[var(--text-muted-3)]"><Ic className="h-3 w-3 shrink-0" style={{ color: c }} strokeWidth={2} />Habit</span>
                       </div>
                     </div>
-                    <button onClick={() => dropHabit(habit)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[#3f4b52] transition-colors hover:bg-white/[0.05] hover:text-[#f0a0a0]">
+                    <button onClick={() => dropHabit(habit)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[#f0a0a0]">
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                     </button>
                   </li>
@@ -571,21 +571,21 @@ export default function TasksPage() {
           )}
 
           {eveningNow && movableToday.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] px-3.5 py-2 text-[11px] text-[#7d8e94]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] text-[var(--text-muted-3)]">
               <span>{todayLeft.length} not finished today.</span>
-              <button onClick={() => movePlan(movableToday, tomorrowStr)} className="font-medium text-[#36d2ff]/80 hover:text-[#36d2ff]">Move to tomorrow</button>
+              <button onClick={() => movePlan(movableToday, tomorrowStr)} className="font-medium text-[color-mix(in_srgb,var(--accent)_80%,transparent)] hover:text-[var(--accent)]">Move to tomorrow</button>
             </div>
           )}
 
-          <p className="mt-auto px-3.5 pb-2 text-[10.5px] leading-4 text-[#3f4b52]">Add the rest as it comes up - everything stays in this one list.</p>
-          <div className="border-t border-white/[0.05] px-3.5 py-2 text-[11px] leading-4 text-[#4d5a60]">
+          <p className="mt-auto px-3.5 pb-2 text-[10.5px] leading-4 text-[var(--text-faint)]">Add the rest as it comes up - everything stays in this one list.</p>
+          <div className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] leading-4 text-[var(--text-faint)]">
             {Math.max(planTotal - todayDone, 0)} left today
           </div>
         </section>
 
-        <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0c1020] lg:max-h-[calc(100vh-9rem)] lg:self-start">
+        <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface)] lg:max-h-[calc(100vh-9rem)] lg:self-start">
           <div className="shrink-0 px-3.5 pb-3 pt-3.5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Today at a glance</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Today at a glance</p>
             <dl className="mt-2 space-y-1.5">
               {[
                 { l: "Done", v: `${todayDone} of ${planTotal}`, c: "text-[#36d2ff]" },
@@ -594,7 +594,7 @@ export default function TasksPage() {
                 { l: "Habits today", v: `${habitsDone} of ${todayHabits.length}`, c: "text-[#dce1d5]" },
               ].map((r) => (
                 <div key={r.l} className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[11.5px] leading-4 text-[#7d8e94]">{r.l}</dt>
+                  <dt className="text-[11.5px] leading-4 text-[var(--text-muted-3)]">{r.l}</dt>
                   <dd className={`text-[11.5px] font-semibold leading-4 ${r.c}`}>{r.v}</dd>
                 </div>
               ))}
@@ -602,22 +602,22 @@ export default function TasksPage() {
           </div>
 
           {laterTasks.length === 0 ? (
-            <p className="border-t border-white/[0.05] px-3.5 pb-3.5 pt-3 text-[11px] leading-4 text-[#5f6f76]">Nothing later - anything you add shows up here.</p>
+            <p className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 pb-3.5 pt-3 text-[11px] leading-4 text-[var(--text-dim)]">Nothing later - anything you add shows up here.</p>
           ) : (
             <>
-              <div className="flex items-baseline justify-between gap-2 border-t border-white/[0.05] px-3.5 pb-1 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">Later · {laterTasks.length}</p>
-                <span className="text-[10px] text-[#4d5a60]">+ Today pulls one in</span>
+              <div className="flex items-baseline justify-between gap-2 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 pb-1 pt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Later · {laterTasks.length}</p>
+                <span className="text-[10px] text-[var(--text-faint)]">+ Today pulls one in</span>
               </div>
-              <ul className="flex-1 divide-y divide-white/[0.04] overflow-y-auto">
+              <ul className="flex-1 divide-y divide-[color-mix(in_srgb,var(--line)_4%,transparent)] overflow-y-auto">
                 {laterTasks.map((task) => {
                   const d = deadlineInfo(task);
                   return (
                     <li key={task.id} className="px-3.5 py-2">
-                      <button onClick={() => openEditModal(task)} className="block w-full truncate text-left text-[12.5px] leading-5 text-[#9baab0] hover:text-[#f0f2e9]">{task.title}</button>
+                      <button onClick={() => openEditModal(task)} className="block w-full truncate text-left text-[12.5px] leading-5 text-[var(--text-4)] hover:text-[var(--text-strong)]">{task.title}</button>
                       <div className="mt-0.5 flex items-center justify-between gap-2">
-                        <span className={`text-[11px] leading-4 ${d ? d.cls : "text-[#5f6f76]"}`}>{d ? d.label : "No deadline"}</span>
-                        <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 text-[11px] font-medium leading-4 text-[#36d2ff]/80 transition-colors hover:text-[#36d2ff]">+ Today</button>
+                        <span className={`text-[11px] leading-4 ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+                        <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 text-[11px] font-medium leading-4 text-[color-mix(in_srgb,var(--accent)_80%,transparent)] transition-colors hover:text-[var(--accent)]">+ Today</button>
                       </div>
                     </li>
                   );
@@ -644,13 +644,13 @@ export default function TasksPage() {
           </div>
           <ColorSwatches value={color} onChange={setColor} />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#86969c]">Quick:</span>
+            <span className="text-xs text-[var(--text-muted-2)]">Quick:</span>
             {[{ l: "Today", v: todayStr }, { l: "Tomorrow", v: format(addDays(new Date(), 1), "yyyy-MM-dd") }, { l: "Next week", v: format(addDays(new Date(), 7), "yyyy-MM-dd") }, { l: "No deadline", v: "" }].map((c) => {
               const on = deadline === c.v;
-              return <button key={c.l} type="button" onClick={() => setDeadline(c.v)} className={`rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors ${on ? "border-[#36d2ff]/50 bg-[#36d2ff]/10 text-[#36d2ff]" : "border-white/10 text-[#7d8e94] hover:border-[#36d2ff]/40 hover:text-[#36d2ff]"}`}>{c.l}</button>;
+              return <button key={c.l} type="button" onClick={() => setDeadline(c.v)} className={`rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors ${on ? "border-[color-mix(in_srgb,var(--accent)_50%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]" : "border-[color-mix(in_srgb,var(--line)_10%,transparent)] text-[var(--text-muted-3)] hover:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] hover:text-[var(--accent)]"}`}>{c.l}</button>;
             })}
           </div>
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-300">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--text-dim)]">
             <input type="checkbox" checked={plannedToday} onChange={(e) => setPlannedToday(e.target.checked)} className="h-4 w-4 accent-[#36d2ff]" />
             Add to Today&apos;s Plan
           </label>
@@ -659,7 +659,7 @@ export default function TasksPage() {
               <button
                 type="button"
                 onClick={() => { setDeleteTask(editingTask); setModalOpen(false); }}
-                className="rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-[#f0a0a0]/80 transition-colors hover:bg-white/[0.04] hover:text-[#f0a0a0]"
+                className="rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-[#f0a0a0]/80 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_4%,transparent)] hover:text-[#f0a0a0]"
               >
                 Delete task
               </button>

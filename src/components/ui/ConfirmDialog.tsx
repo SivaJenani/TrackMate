@@ -37,8 +37,8 @@ export function ConfirmDialog({
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="sm" showClose={false}>
       <div className="py-1">
-        <h2 className="text-[14px] font-semibold leading-5 text-[#e8ecf1]">{title}?</h2>
-        <p className="mt-1 text-[12.5px] leading-5 text-[#8fa0a6]">
+        <h2 className="text-[14px] font-semibold leading-5 text-[var(--text-bright)]">{title}?</h2>
+        <p className="mt-1 text-[12.5px] leading-5 text-[var(--text-muted)]">
           {itemName ? `${itemName} \u00b7 ` : ""}
           {consequence}
         </p>
@@ -47,7 +47,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[#9baab0] transition-colors hover:bg-white/[0.05] hover:text-[#e8ecf1] disabled:opacity-50"
+            className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--text-4)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-bright)] disabled:opacity-50"
           >
             {cancelText}
           </button>
@@ -55,7 +55,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="rounded-lg bg-[var(--danger)] px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[var(--danger-hover)] disabled:opacity-60"
+            className="rounded-lg bg-[var(--danger)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--text-white)] transition-colors hover:bg-[var(--danger-hover)] disabled:opacity-60"
           >
             {loading ? "Deleting..." : confirmText}
           </button>

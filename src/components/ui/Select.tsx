@@ -24,7 +24,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="mb-1.5 block text-sm font-medium text-gray-700"
+            className="mb-1.5 block text-sm font-medium text-[var(--text-2)]"
           >
             {label}
           </label>
@@ -34,11 +34,11 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             className={clsx(
-              "w-full appearance-none rounded-xl border bg-white px-4 py-2.5 pr-10 text-sm text-gray-900 transition-colors",
-              "focus:border-[#00B4F0] focus:outline-none focus:ring-2 focus:ring-[#00B4F0]/30",
+              "w-full appearance-none rounded-xl border bg-[var(--surface-2)] px-4 py-2.5 pr-10 text-sm text-[var(--text)] transition-colors",
+              "focus:border-[var(--accent-hover)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent-hover)_30%,transparent)]",
               error
-                ? "border-red-500 focus:border-red-500 focus:ring-red-500/30"
-                : "border-gray-200"
+                ? "border-[var(--err-border)]0 focus:border-[var(--err-border)]0 focus:ring-red-500/30"
+                : "border-[var(--border)]"
             )}
             {...rest}
           >
@@ -48,7 +48,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
               </option>
             ))}
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-[var(--text-muted)]">
             <ChevronDown className="h-4 w-4" />
           </div>
         </div>

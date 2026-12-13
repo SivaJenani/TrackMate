@@ -12,7 +12,7 @@ interface ColorSwatchesProps {
 export default function ColorSwatches({ label = "Colour", value, onChange }: ColorSwatchesProps) {
   return (
     <div className="w-full">
-      <span className="mb-1.5 block text-sm font-medium text-gray-700">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-[var(--text-2)]">{label}</span>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -21,8 +21,8 @@ export default function ColorSwatches({ label = "Colour", value, onChange }: Col
           className={clsx(
             "rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors",
             !value
-              ? "border-[#36d2ff]/50 bg-[#36d2ff]/10 text-[#36d2ff]"
-              : "border-white/10 text-[#7d8e94] hover:border-[#36d2ff]/40 hover:text-[#36d2ff]"
+              ? "border-[color-mix(in_srgb,var(--accent)_50%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"
+              : "border-[color-mix(in_srgb,var(--line)_10%,transparent)] text-[var(--text-muted-3)] hover:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] hover:text-[var(--accent)]"
           )}
         >
           Default
@@ -39,7 +39,7 @@ export default function ColorSwatches({ label = "Colour", value, onChange }: Col
               title={c.label}
               className={clsx(
                 "h-6 w-6 rounded-full border-2 transition-transform",
-                on ? "scale-110 border-white" : "border-transparent hover:scale-105"
+                on ? "scale-110 border-[var(--ring-select)]" : "border-transparent hover:scale-105"
               )}
               style={{ backgroundColor: c.value }}
             />

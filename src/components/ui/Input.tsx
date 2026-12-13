@@ -32,14 +32,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="mb-1.5 block text-sm font-medium text-gray-700"
+            className="mb-1.5 block text-sm font-medium text-[var(--text-2)]"
           >
             {label}
           </label>
         )}
         <div className="relative">
           {icon && iconPosition === "left" && (
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--text-muted)]">
               {icon}
             </div>
           )}
@@ -47,25 +47,25 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={clsx(
-              "w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 transition-colors",
-              "focus:border-[#00B4F0] focus:outline-none focus:ring-2 focus:ring-[#00B4F0]/30",
+              "w-full rounded-xl border bg-[var(--surface-2)] px-4 py-2.5 text-sm text-[var(--text)] placeholder-[var(--text-muted)] transition-colors",
+              "focus:border-[var(--accent-hover)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent-hover)_30%,transparent)]",
               error
-                ? "border-red-500 focus:border-red-500 focus:ring-red-500/30"
-                : "border-gray-200",
+                ? "border-[var(--err-border)]0 focus:border-[var(--err-border)]0 focus:ring-red-500/30"
+                : "border-[var(--border)]",
               icon && iconPosition === "left" && "pl-10",
               icon && iconPosition === "right" && "pr-10"
             )}
             {...rest}
           />
           {icon && iconPosition === "right" && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-[var(--text-muted)]">
               {icon}
             </div>
           )}
         </div>
         {error && <p className="mt-1.5 text-xs text-red-500">{error}</p>}
         {helperText && !error && (
-          <p className="mt-1.5 text-xs text-gray-400">{helperText}</p>
+          <p className="mt-1.5 text-xs text-[var(--text-muted)]">{helperText}</p>
         )}
       </div>
     );

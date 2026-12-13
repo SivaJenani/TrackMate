@@ -169,11 +169,11 @@ export default function GoalsPage() {
   const undoToast = (label: string, onUndo: () => void) => {
     toast.custom(
       (t) => (
-        <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#0F1424] px-3.5 py-2.5">
-          <span className="text-[12.5px] leading-4 text-[#dce1d5]">{label}</span>
+        <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface-2)] px-3.5 py-2.5">
+          <span className="text-[12.5px] leading-4 text-[var(--text-soft)]">{label}</span>
           <button
             onClick={() => { toast.dismiss(t.id); onUndo(); }}
-            className="text-[12.5px] font-semibold leading-4 text-[#36d2ff] hover:underline"
+            className="text-[12.5px] font-semibold leading-4 text-[var(--accent)] hover:underline"
           >
             Undo
           </button>
@@ -254,9 +254,9 @@ export default function GoalsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold text-[#f0f2e9]">My Goals</h2>
+          <h2 className="text-2xl font-bold text-[var(--text-strong)]">My Goals</h2>
           {!loading && (
-            <p className="mt-1 text-sm text-[#86969c]">
+            <p className="mt-1 text-sm text-[var(--text-muted-2)]">
               {goals.length} {goals.length === 1 ? "goal" : "goals"}{filter === "all" && goals.length > 0 && <> · {nActive} active</>}
             </p>
           )}
@@ -274,17 +274,17 @@ export default function GoalsPage() {
           { n: nPaused, label: "Paused", color: "#64748b", icon: "pause" },
         ];
         return (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-white/[.08] bg-[#0F1424] px-4 py-3.5 sm:px-5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface-2)] px-4 py-3.5 sm:px-5">
             <div className="flex items-baseline gap-2.5">
-              <span className="text-3xl font-bold leading-none tabular-nums text-[#36d2ff]">{avg}%</span>
-              <span className="text-sm text-[#86969c]">overall progress</span>
+              <span className="text-3xl font-bold leading-none tabular-nums text-[var(--accent)]">{avg}%</span>
+              <span className="text-sm text-[var(--text-muted-2)]">overall progress</span>
             </div>
             <div className="flex flex-wrap gap-1.5 sm:ml-auto sm:gap-2">
               {stats.map((x) => (
                 <span key={x.label} className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm" style={{ borderColor: x.color + "55", backgroundColor: x.color + "14", color: x.color }}>
                   <SketchIcon name={x.icon} className="h-3.5 w-3.5" />
                   <span className="font-semibold tabular-nums">{x.n}</span>
-                  <span className="text-[#aebbc0]">{x.label}</span>
+                  <span className="text-[var(--text-3)]">{x.label}</span>
                 </span>
               ))}
             </div>
@@ -295,7 +295,7 @@ export default function GoalsPage() {
       <Tabs tabs={tabs} defaultTab={filter} onChange={setFilter} />
 
       {loading ? (
-        <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-32 animate-pulse rounded-2xl border border-white/[.06] bg-[#0F1424]" />)}</div>
+        <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-32 animate-pulse rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface-2)]" />)}</div>
       ) : goals.length === 0 ? (
         <EmptyState icon={GoalTargetIcon as unknown as LucideIcon} title="No goals yet" description="Set your first goal and start making progress!" actionLabel="Create Goal" onAction={openCreateModal} />
       ) : (
@@ -318,8 +318,8 @@ export default function GoalsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="break-words text-base font-semibold leading-snug text-[#f0f2e9]">{goal.title}</h3>
-                        {goal.description && <p className="mt-0.5 text-sm text-[#86969c]">{goal.description}</p>}
+                        <h3 className="break-words text-base font-semibold leading-snug text-[var(--text-strong)]">{goal.title}</h3>
+                        {goal.description && <p className="mt-0.5 text-sm text-[var(--text-muted-2)]">{goal.description}</p>}
                       </div>
                       <Icon className="mt-0.5 h-6 w-6 shrink-0" style={{ color: col }} strokeWidth={1.6} />
                     </div>
@@ -329,34 +329,34 @@ export default function GoalsPage() {
                         {Array.from({ length: 10 }).map((_, k) => {
                           const fill = Math.min(100, Math.max(0, (pct - k * 10) * 10));
                           return (
-                            <span key={k} className="h-2 flex-1 overflow-hidden rounded-full bg-white/[.08]">
+                            <span key={k} className="h-2 flex-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_8%,transparent)]">
                               <span className="block h-full rounded-full transition-all duration-500" style={{ width: fill + "%", backgroundColor: col }} />
                             </span>
                           );
                         })}
                       </div>
-                      <span className="w-9 text-right text-xs font-medium tabular-nums text-[#aebbc0]">{pct}%</span>
+                      <span className="w-9 text-right text-xs font-medium tabular-nums text-[var(--text-3)]">{pct}%</span>
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86969c]">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted-2)]">
                         <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: st.color }}>
                           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: st.color }} />{st.label}
                         </span>
-                        {goal.target_date && <span className="inline-flex items-center gap-1 text-[#aebbc0]"><SketchIcon name="calendar" className="h-3.5 w-3.5" />{formatDate(goal.target_date)}</span>}
-                        <button onClick={() => setExpandedGoal(open ? null : goal.id)} className="inline-flex items-center gap-1 transition-colors hover:text-[#36d2ff]">
+                        {goal.target_date && <span className="inline-flex items-center gap-1 text-[var(--text-3)]"><SketchIcon name="calendar" className="h-3.5 w-3.5" />{formatDate(goal.target_date)}</span>}
+                        <button onClick={() => setExpandedGoal(open ? null : goal.id)} className="inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)]">
                           {ms.length === 0 ? "No milestones" : `${done}/${ms.length} milestones`}
                           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
                         </button>
                       </div>
                       <div className="-mr-1.5 flex shrink-0 items-center sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
-                        <button onClick={() => openEditModal(goal)} aria-label="Edit goal" className="rounded-lg p-1.5 text-[#86969c] hover:text-[#36d2ff]"><SketchIcon name="pencil" className="h-[18px] w-[18px]" /></button>
-                        <button onClick={() => setDeleteGoal(goal)} aria-label="Delete goal" className="rounded-lg p-1.5 text-[#86969c] hover:text-red-400"><SketchIcon name="trash" className="h-[18px] w-[18px]" /></button>
+                        <button onClick={() => openEditModal(goal)} aria-label="Edit goal" className="rounded-lg p-1.5 text-[var(--text-muted-2)] hover:text-[var(--accent)]"><SketchIcon name="pencil" className="h-[18px] w-[18px]" /></button>
+                        <button onClick={() => setDeleteGoal(goal)} aria-label="Delete goal" className="rounded-lg p-1.5 text-[var(--text-muted-2)] hover:text-red-400"><SketchIcon name="trash" className="h-[18px] w-[18px]" /></button>
                       </div>
                     </div>
 
                     {open && (
-                      <div className="mt-3 border-t border-white/[.08] pt-4">
+                      <div className="mt-3 border-t border-[color-mix(in_srgb,var(--line)_8%,transparent)] pt-4">
                         {(() => {
                           const cur = ms.findIndex((m) => !m.is_completed);
                           return ms.map((m, k) => {
@@ -367,10 +367,10 @@ export default function GoalsPage() {
                               <div key={m.id} className="ms-row flex gap-3">
                                 <div className="flex w-5 shrink-0 flex-col items-center">
                                   <button onClick={() => toggleMilestone(m.id, m.is_completed)} aria-label="Toggle milestone"
-                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${isDone ? "border-[#36d2ff] bg-[#36d2ff]/15 text-[#36d2ff]" : isCur ? "border-2 border-[#36d2ff] text-[#36d2ff]" : "border-white/20 text-transparent"}`}>
-                                    {isDone ? <SketchIcon name="done" className="h-3 w-3" /> : isCur ? <span className="h-1.5 w-1.5 rounded-full bg-[#36d2ff]" /> : null}
+                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${isDone ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_15%,transparent)] text-[var(--accent)]" : isCur ? "border-2 border-[var(--accent)] text-[var(--accent)]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] text-transparent"}`}>
+                                    {isDone ? <SketchIcon name="done" className="h-3 w-3" /> : isCur ? <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> : null}
                                   </button>
-                                  <span className={`w-px flex-1 ${isDone ? "bg-[#36d2ff]/50" : "bg-white/10"}`} />
+                                  <span className={`w-px flex-1 ${isDone ? "bg-[color-mix(in_srgb,var(--accent)_50%,transparent)]" : "bg-[color-mix(in_srgb,var(--line)_10%,transparent)]"}`} />
                                 </div>
                                 <div className="min-w-0 flex-1 pb-4">
                                   <div className="flex items-center gap-2">
@@ -385,32 +385,32 @@ export default function GoalsPage() {
                                         }}
                                         onBlur={() => setEditingMs(null)}
                                         aria-label={`Milestone name for ${m.title}`}
-                                        className="min-w-0 flex-1 rounded-md border border-[#36d2ff]/40 bg-[#0A0E1A] px-2 py-1 text-sm text-[#f0f2e9] focus:border-[#36d2ff]/70 focus:outline-none"
+                                        className="min-w-0 flex-1 rounded-md border border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--bg)] px-2 py-1 text-sm text-[var(--text-strong)] focus:border-[color-mix(in_srgb,var(--accent)_70%,transparent)] focus:outline-none"
                                       />
                                     ) : (
                                       <button
                                         onClick={() => startEditMs(m)}
-                                        className={`min-w-0 break-words text-left text-sm transition-colors hover:text-[#f0f2e9] ${isDone ? "text-[#74848a] line-through" : isCur ? "font-semibold text-[#f0f2e9]" : "text-[#aebbc0]"}`}
+                                        className={`min-w-0 break-words text-left text-sm transition-colors hover:text-[var(--text-strong)] ${isDone ? "text-[var(--text-muted-3)] line-through" : isCur ? "font-semibold text-[var(--text-strong)]" : "text-[var(--text-3)]"}`}
                                       >{m.title}</button>
                                     )}
-                                    {isCur && !editing && <span className="shrink-0 rounded-full bg-[#36d2ff]/12 px-2 py-0.5 text-[10px] font-medium text-[#36d2ff]">Next</span>}
+                                    {isCur && !editing && <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">Next</span>}
                                     <div className="ms-ctl ml-auto flex shrink-0 items-center gap-0.5">
                                       {canReorder && (
                                         <>
                                           <button onClick={() => void moveMs(goal.id, ms, k, -1)} disabled={k === 0} aria-label={`Move ${m.title} up`}
-                                            className="rounded p-1 text-[#5f6f76] transition-colors hover:text-[#36d2ff] disabled:cursor-default disabled:opacity-25">
+                                            className="rounded p-1 text-[var(--text-dim)] transition-colors hover:text-[var(--accent)] disabled:cursor-default disabled:opacity-25">
                                             <ChevronUp className="h-3.5 w-3.5" />
                                           </button>
                                           <button onClick={() => void moveMs(goal.id, ms, k, 1)} disabled={k === ms.length - 1} aria-label={`Move ${m.title} down`}
-                                            className="rounded p-1 text-[#5f6f76] transition-colors hover:text-[#36d2ff] disabled:cursor-default disabled:opacity-25">
+                                            className="rounded p-1 text-[var(--text-dim)] transition-colors hover:text-[var(--accent)] disabled:cursor-default disabled:opacity-25">
                                             <ChevronDown className="h-3.5 w-3.5" />
                                           </button>
                                         </>
                                       )}
-                                      <button onClick={() => startEditMs(m)} aria-label={`Edit ${m.title}`} className="rounded p-1 text-[#5f6f76] transition-colors hover:text-[#36d2ff]">
+                                      <button onClick={() => startEditMs(m)} aria-label={`Edit ${m.title}`} className="rounded p-1 text-[var(--text-dim)] transition-colors hover:text-[var(--accent)]">
                                         <SketchIcon name="pencil" className="h-3.5 w-3.5" />
                                       </button>
-                                      <button onClick={() => setDeleteMs({ goalId: goal.id, milestone: m })} aria-label={`Delete ${m.title}`} className="rounded p-1 text-[#5f6f76] transition-colors hover:text-red-400">
+                                      <button onClick={() => setDeleteMs({ goalId: goal.id, milestone: m })} aria-label={`Delete ${m.title}`} className="rounded p-1 text-[var(--text-dim)] transition-colors hover:text-red-400">
                                         <SketchIcon name="trash" className="h-3.5 w-3.5" />
                                       </button>
                                     </div>
@@ -421,14 +421,14 @@ export default function GoalsPage() {
                           });
                         })()}
                         <div className="flex gap-3">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-white/20 text-[#86969c]"><SketchIcon name="plus" className="h-3 w-3" /></span>
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-[color-mix(in_srgb,var(--line)_20%,transparent)] text-[var(--text-muted-2)]"><SketchIcon name="plus" className="h-3 w-3" /></span>
                           <div className="-mt-1 flex min-w-0 flex-1 gap-2">
                             <input
                               value={newMilestone} onChange={(e) => setNewMilestone(e.target.value)}
-                              placeholder="Add milestone..." className="min-w-0 flex-1 rounded-lg border border-white/[.09] bg-transparent px-3 py-1.5 text-sm text-[#ecf0e5] placeholder:text-[#5d6c71] focus:border-[#36d2ff]/60 focus:outline-none"
+                              placeholder="Add milestone..." className="min-w-0 flex-1 rounded-lg border border-[color-mix(in_srgb,var(--line)_9%,transparent)] bg-transparent px-3 py-1.5 text-sm text-[var(--text)] placeholder:text-[var(--text-dim)] focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none"
                               onKeyDown={(e) => e.key === "Enter" && addMilestone(goal.id)}
                             />
-                            <button onClick={() => addMilestone(goal.id)} className="rounded-lg px-3 text-sm font-medium text-[#36d2ff] hover:bg-[#36d2ff]/10">Add</button>
+                            <button onClick={() => addMilestone(goal.id)} className="rounded-lg px-3 text-sm font-medium text-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]">Add</button>
                           </div>
                         </div>
                       </div>
@@ -450,7 +450,7 @@ export default function GoalsPage() {
             <DatePicker label="Target Date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Progress: {progress}%</label>
+            <label className="block text-sm font-medium text-[var(--text-2)] mb-1.5">Progress: {progress}%</label>
             <input type="range" min="0" max="100" value={progress} onChange={(e) => setProgress(Number(e.target.value))} className="w-full accent-[#00B4F0]" />
           </div>
           <div className="flex justify-end gap-3 pt-2">

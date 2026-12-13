@@ -68,15 +68,15 @@ function MiniRing({ value, size = 64 }: { value: number; size?: number }) {
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-xs text-[#86969c]">{text}</p>;
+  return <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-4 py-8 text-center text-xs text-[var(--text-muted-2)]">{text}</p>;
 }
 
 function CardHead({ icon: Icon, title, sub, right }: { icon: typeof Target; title: string; sub?: string; right?: React.ReactNode }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-[#36d2ff]"><Icon className="h-4 w-4" strokeWidth={1.75} /></span>
-        <div className="min-w-0"><h2 className="truncate text-sm font-semibold text-[#f0f2e9]">{title}</h2>{sub && <p className="mt-0.5 text-[11px] text-[#86969c]">{sub}</p>}</div>
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--line)_5%,transparent)] text-[var(--accent)]"><Icon className="h-4 w-4" strokeWidth={1.75} /></span>
+        <div className="min-w-0"><h2 className="truncate text-sm font-semibold text-[var(--text-strong)]">{title}</h2>{sub && <p className="mt-0.5 text-[11px] text-[var(--text-muted-2)]">{sub}</p>}</div>
       </div>
       {right}
     </div>
@@ -265,7 +265,7 @@ export default function DashboardPage() {
     return "";
   });
 
-  return <div className="dashboard-redesign min-h-screen space-y-4 bg-[#090D19] text-[#f0f2e9] sm:space-y-5" style={{ "--dash-accent": CYAN } as React.CSSProperties}>
+  return <div className="dashboard-redesign min-h-screen space-y-4 bg-[var(--bg)] text-[var(--text-strong)] sm:space-y-5" style={{ "--dash-accent": CYAN } as React.CSSProperties}>
     <style jsx global>{`
       body:has(.dashboard-redesign) > div:not([data-rht-toaster]) { background: #090D19 !important; }
       body:has(.dashboard-redesign) > [data-rht-toaster] { background: transparent !important; pointer-events: none; }
@@ -289,40 +289,40 @@ export default function DashboardPage() {
       <div className="pointer-events-none absolute inset-y-0 right-0 w-2/3 bg-[radial-gradient(ellipse_at_80%_50%,rgba(54,210,255,.10),transparent_62%)]" />
       <div className="relative max-w-3xl">
         <p className="dash-kicker mb-3">Your discipline dashboard</p>
-        <h1 className="max-w-2xl text-4xl font-extrabold uppercase leading-[.98] tracking-tight text-[#f0f2e9] sm:text-5xl lg:text-6xl">Discipline today,<br /><span className="dash-accent">freedom</span> tomorrow.</h1>
-        <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#9baab0] sm:text-base">Discipline is the bridge between <span className="text-[#9ceaff]">goals</span> and accomplishment.</p>
+        <h1 className="max-w-2xl text-4xl font-extrabold uppercase leading-[.98] tracking-tight text-[var(--text-strong)] sm:text-5xl lg:text-6xl">Discipline today,<br /><span className="dash-accent">freedom</span> tomorrow.</h1>
+        <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--text-4)] sm:text-base">Discipline is the bridge between <span className="text-[var(--accent-tint)]">goals</span> and accomplishment.</p>
       </div>
     </section>
 
     <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&>*]:min-w-0">
       <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
-        <div className="min-w-0"><p className="text-xs text-[#9baab0]">Tasks Completed</p><p className="mt-1 text-2xl font-bold">{tasksDone}<span className="text-base font-medium text-[#86969c]"> / {tasksTotal}</span></p></div>
+        <div className="min-w-0"><p className="text-xs text-[var(--text-4)]">Tasks Completed</p><p className="mt-1 text-2xl font-bold">{tasksDone}<span className="text-base font-medium text-[var(--text-muted-2)]"> / {tasksTotal}</span></p></div>
         <MiniRing value={taskPct} />
       </div>
       <div className={`${panel("p-4")}`}>
-        <p className="text-xs text-[#9baab0]">Habit Consistency</p>
+        <p className="text-xs text-[var(--text-4)]">Habit Consistency</p>
         <p className="mt-1 text-2xl font-bold">{habitWeek === null ? "--" : `${habitWeek}%`}</p>
-        <p className="mt-1 text-[11px] text-[#86969c]">{habitDelta === null ? "No habit data yet" : <><span className="font-semibold text-[#36d2ff]">{habitDelta >= 0 ? "+" : ""}{habitDelta}%</span> vs last month</>}</p>
+        <p className="mt-1 text-[11px] text-[var(--text-muted-2)]">{habitDelta === null ? "No habit data yet" : <><span className="font-semibold text-[var(--accent)]">{habitDelta >= 0 ? "+" : ""}{habitDelta}%</span> vs last month</>}</p>
       </div>
       <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
-        <div><p className="text-xs text-[#9baab0]">Current Streak</p><p className="mt-1 text-2xl font-bold">{currentStreak}<span className="text-base font-medium text-[#86969c]"> {currentStreak === 1 ? "Day" : "Days"}</span></p></div>
-        <Flame className="h-9 w-9 shrink-0 text-[#36d2ff]" strokeWidth={1.5} />
+        <div><p className="text-xs text-[var(--text-4)]">Current Streak</p><p className="mt-1 text-2xl font-bold">{currentStreak}<span className="text-base font-medium text-[var(--text-muted-2)]"> {currentStreak === 1 ? "Day" : "Days"}</span></p></div>
+        <Flame className="h-9 w-9 shrink-0 text-[var(--accent)]" strokeWidth={1.5} />
       </div>
       <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
-        <div><p className="text-xs text-[#9baab0]">Longest Streak</p><p className="mt-1 text-2xl font-bold">{longestStreak}<span className="text-base font-medium text-[#86969c]"> {longestStreak === 1 ? "Day" : "Days"}</span></p></div>
-        <Trophy className="h-9 w-9 shrink-0 text-[#36d2ff]" strokeWidth={1.5} />
+        <div><p className="text-xs text-[var(--text-4)]">Longest Streak</p><p className="mt-1 text-2xl font-bold">{longestStreak}<span className="text-base font-medium text-[var(--text-muted-2)]"> {longestStreak === 1 ? "Day" : "Days"}</span></p></div>
+        <Trophy className="h-9 w-9 shrink-0 text-[var(--accent)]" strokeWidth={1.5} />
       </div>
     </section>
 
     <section className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
       <div className={`${panel("flex flex-col p-5")}`}>
-        <CardHead icon={Target} title="Goal Progress" sub="Your active goals" right={<Link href="/goals" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#36d2ff] hover:text-[#9ceaff]">View Goals <ArrowUpRight className="h-3 w-3" /></Link>} />
+        <CardHead icon={Target} title="Goal Progress" sub="Your active goals" right={<Link href="/goals" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-tint)]">View Goals <ArrowUpRight className="h-3 w-3" /></Link>} />
         {goalRows.length ? (
           <ul className="space-y-4">
             {goalRows.map((g) => (
               <li key={g.id}>
-                <div className="mb-1.5 flex items-center justify-between gap-3 text-xs"><span className="truncate text-[#dce1d5]">{g.title}</span><span className="shrink-0 font-semibold text-[#f0f2e9]">{g.progress}%</span></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]"><div className="h-full rounded-full bg-[#36d2ff]" style={{ width: `${Math.max(0, Math.min(100, g.progress))}%` }} /></div>
+                <div className="mb-1.5 flex items-center justify-between gap-3 text-xs"><span className="truncate text-[var(--text-soft)]">{g.title}</span><span className="shrink-0 font-semibold text-[var(--text-strong)]">{g.progress}%</span></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_8%,transparent)]"><div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.max(0, Math.min(100, g.progress))}%` }} /></div>
               </li>
             ))}
           </ul>
@@ -330,7 +330,7 @@ export default function DashboardPage() {
       </div>
 
       <div className={`${panel("flex flex-col p-5")}`}>
-        <CardHead icon={Activity} title="Weekly Habit Consistency" sub={weekSelection === "this" ? "Completion rate, this week" : "Completion rate, last week"} right={<label className="relative shrink-0"><span className="sr-only">Select week</span><select value={weekSelection} onChange={(event) => setWeekSelection(event.target.value as "this" | "last")} className="appearance-none rounded-lg border border-white/10 bg-[#070A14] py-1 pl-2.5 pr-6 text-[10px] font-medium text-[#9baab0] focus:outline-none focus:ring-1 focus:ring-[#36d2ff]"><option value="this">This Week</option><option value="last">Last Week</option></select><span aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-[#9baab0]">⌄</span></label>} />
+        <CardHead icon={Activity} title="Weekly Habit Consistency" sub={weekSelection === "this" ? "Completion rate, this week" : "Completion rate, last week"} right={<label className="relative shrink-0"><span className="sr-only">Select week</span><select value={weekSelection} onChange={(event) => setWeekSelection(event.target.value as "this" | "last")} className="appearance-none rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[var(--surface-sunk)] py-1 pl-2.5 pr-6 text-[10px] font-medium text-[var(--text-4)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"><option value="this">This Week</option><option value="last">Last Week</option></select><span aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-[var(--text-4)]">⌄</span></label>} />
         {uniqueHabits.length ? (
           <div className="h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -351,13 +351,13 @@ export default function DashboardPage() {
       <div className={`${panel("flex flex-col p-5")}`}>
         <CardHead icon={CheckSquare} title="Today's Tasks" sub={todayList.length ? (fallbackOpen ? "Nothing due today, showing open tasks" : `${todayDone} of ${todayList.length} completed`) : undefined} />
         {todayList.length ? (
-          <ul className="divide-y divide-white/[0.06]">
+          <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_6%,transparent)]">
               {todayList.map((t) => {
                 const done = t.status === "completed";
                 return (
                   <li key={t.id} className="flex items-center gap-3 py-2 text-xs">
-                    <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? "border-[#36d2ff] bg-[#36d2ff] text-[#05080B]" : "border-white/25"}`}>{done && <svg viewBox="0 0 12 12" className="h-3 w-3"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span>
-                    <span className={`truncate ${done ? "text-[#74848a] line-through" : "text-[#dce1d5]"}`}>{t.title}</span>
+                    <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--text)]" : "border-[color-mix(in_srgb,var(--line)_25%,transparent)]"}`}>{done && <svg viewBox="0 0 12 12" className="h-3 w-3"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span>
+                    <span className={`truncate ${done ? "text-[var(--text-muted-3)] line-through" : "text-[var(--text-soft)]"}`}>{t.title}</span>
                   </li>
                 );
               })}
@@ -369,8 +369,8 @@ export default function DashboardPage() {
     <section className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
       <div className={`${panel("dash-border p-4 sm:p-5 lg:col-span-2")}`}>
         <div className="mb-3 flex items-start justify-between gap-3">
-          <div><p className="dash-kicker">Productivity trend</p><p className="mt-1 text-xs text-[#86969c]">Task completion rate over time</p></div>
-          <div className="inline-flex shrink-0 rounded-lg border border-white/10 bg-[#070A14] p-0.5">{([7, 30, 90] as const).map((r) => <button key={r} onClick={() => setTrendRange(r)} aria-pressed={trendRange === r} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${trendRange === r ? "bg-[#36d2ff] text-[#05080B]" : "text-[#9baab0] hover:text-white"}`}>{r}D</button>)}</div>
+          <div><p className="dash-kicker">Productivity trend</p><p className="mt-1 text-xs text-[var(--text-muted-2)]">Task completion rate over time</p></div>
+          <div className="inline-flex shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[var(--surface-sunk)] p-0.5">{([7, 30, 90] as const).map((r) => <button key={r} onClick={() => setTrendRange(r)} aria-pressed={trendRange === r} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${trendRange === r ? "bg-[var(--accent)] text-[var(--text)]" : "text-[var(--text-4)] hover:text-white"}`}>{r}D</button>)}</div>
         </div>
         <div className="h-48 sm:h-56">
           <ResponsiveContainer width="100%" height="100%"><AreaChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -384,45 +384,45 @@ export default function DashboardPage() {
         </div>
       </div>
       <div className={`${panel("dash-border flex flex-col p-4 sm:p-5")}`}>
-        <CardHead icon={Zap} title="Recent Activity" sub="Latest tasks, habits and goals" right={activity.length > 5 ? <button onClick={() => setShowAllActivity((v) => !v)} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#36d2ff] hover:text-[#9ceaff]">{showAllActivity ? "Show less" : "View All"} <ArrowUpRight className="h-3 w-3" /></button> : undefined} />
-        {activityShown.length ? <ul className="divide-y divide-white/[0.06]">{activityShown.map((a, i) => { const Icon = a.icon; return <li key={`${a.at}-${i}`} className="flex items-center gap-3 py-2.5 text-xs"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-[#36d2ff]"><Icon className="h-3.5 w-3.5" strokeWidth={1.75} /></span><span className="min-w-0 flex-1 truncate text-[#dce1d5]">{a.text}</span><span className="shrink-0 text-[11px] text-[#86969c]">{ago(a.at, now)}</span></li>; })}</ul> : <Empty text={loaded ? "No activity yet. Complete a task or log a habit." : "Loading..."} />}
+        <CardHead icon={Zap} title="Recent Activity" sub="Latest tasks, habits and goals" right={activity.length > 5 ? <button onClick={() => setShowAllActivity((v) => !v)} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-tint)]">{showAllActivity ? "Show less" : "View All"} <ArrowUpRight className="h-3 w-3" /></button> : undefined} />
+        {activityShown.length ? <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_6%,transparent)]">{activityShown.map((a, i) => { const Icon = a.icon; return <li key={`${a.at}-${i}`} className="flex items-center gap-3 py-2.5 text-xs"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--line)_5%,transparent)] text-[var(--accent)]"><Icon className="h-3.5 w-3.5" strokeWidth={1.75} /></span><span className="min-w-0 flex-1 truncate text-[var(--text-soft)]">{a.text}</span><span className="shrink-0 text-[11px] text-[var(--text-muted-2)]">{ago(a.at, now)}</span></li>; })}</ul> : <Empty text={loaded ? "No activity yet. Complete a task or log a habit." : "Loading..."} />}
       </div>
     </section>
 
     <section className={`${panel("dash-border p-4 sm:p-5")}`}>
-      <div className="mb-4 flex items-end justify-between gap-3"><div><p className="dash-kicker">Modules</p><h2 className="mt-1 text-xl font-bold text-[#ecf0e5]">Your habits, in motion</h2></div><a href="/habits" className="inline-flex items-center gap-1 text-xs font-semibold text-[#36d2ff] hover:text-[#9ceaff]">All habits <ArrowUpRight className="h-3.5 w-3.5" /></a></div>
+      <div className="mb-4 flex items-end justify-between gap-3"><div><p className="dash-kicker">Modules</p><h2 className="mt-1 text-xl font-bold text-[var(--text)]">Your habits, in motion</h2></div><a href="/habits" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-tint)]">All habits <ArrowUpRight className="h-3.5 w-3.5" /></a></div>
       {uniqueHabits.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {uniqueHabits.map((habit) => {
           const days = logsByHabit.get(habit.id) ?? new Set<string>();
           const complete = weekDays.filter((day) => days.has(day)).length;
           const ratio = Math.round(complete / 7 * 100);
           const Icon = getHabitIcon(habit);
-          return <article key={habit.id} className="rounded-xl border border-white/[0.08] bg-[#070A14] p-4">
-            <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-[#36d2ff]" /><h3 className="truncate text-xs font-semibold uppercase tracking-wide text-[#dce1d5]">{habit.name}</h3></div><span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[#36d2ff]"><Flame className="h-3.5 w-3.5" />{streakOf(habit.id)}</span></div>
+          return <article key={habit.id} className="rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface-sunk)] p-4">
+            <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-[var(--accent)]" /><h3 className="truncate text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">{habit.name}</h3></div><span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[var(--accent)]"><Flame className="h-3.5 w-3.5" />{streakOf(habit.id)}</span></div>
             <div className="mt-4 flex items-center justify-center"><Ring value={ratio} /></div>
-            <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[.14em] text-[#9baab0]">{complete} / 7 days</p>
+            <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[.14em] text-[var(--text-4)]">{complete} / 7 days</p>
             <div className="mt-3 grid grid-cols-7 gap-1.5">{dates.map((day, i) => {
               const isDone = days.has(iso(day));
-              return <div key={iso(day)} className="flex flex-col items-center gap-1"><span className="text-[8px] text-[#74848a]">{SHORT_DAYS[i]}</span><span className={`h-4 w-full rounded-sm ${isDone ? "bg-[#36d2ff] shadow-[0_0_8px_rgba(54,210,255,.25)]" : "bg-white/[0.07]"}`} aria-label={`${habit.name}, ${DAY_NAMES[i]} ${isDone ? "completed" : "not completed"}`} /></div>;
+              return <div key={iso(day)} className="flex flex-col items-center gap-1"><span className="text-[8px] text-[var(--text-muted-3)]">{SHORT_DAYS[i]}</span><span className={`h-4 w-full rounded-sm ${isDone ? "bg-[var(--accent)] shadow-[0_0_8px_rgba(54,210,255,.25)]" : "bg-[color-mix(in_srgb,var(--line)_7%,transparent)]"}`} aria-label={`${habit.name}, ${DAY_NAMES[i]} ${isDone ? "completed" : "not completed"}`} /></div>;
             })}</div>
-            {habit.goal_days ? (() => { const prefix = iso(now).slice(0, 7); const done = [...days].filter((k) => k.startsWith(prefix)).length; return <div className="mt-3"><div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[.1em] text-[#9baab0]"><span>Monthly goal</span><span className="text-[#36d2ff]">{done}/{habit.goal_days} days</span></div></div>; })() : null}
-            <p className="mt-3 truncate text-[10px] text-[#87969a]">{habit.frequency} · {habit.description || "Keep showing up"}</p>
+            {habit.goal_days ? (() => { const prefix = iso(now).slice(0, 7); const done = [...days].filter((k) => k.startsWith(prefix)).length; return <div className="mt-3"><div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[.1em] text-[var(--text-4)]"><span>Monthly goal</span><span className="text-[var(--accent)]">{done}/{habit.goal_days} days</span></div></div>; })() : null}
+            <p className="mt-3 truncate text-[10px] text-[var(--text-muted-2)]">{habit.frequency} · {habit.description || "Keep showing up"}</p>
           </article>;
         })}
-      </div> : <p className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-[#86969c]">No habits yet. Add one to start building your streak.</p>}
+      </div> : <p className="rounded-xl border border-dashed border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-4 py-8 text-center text-sm text-[var(--text-muted-2)]">No habits yet. Add one to start building your streak.</p>}
     </section>
 
     <section className={`${panel("dash-border p-4 sm:p-5")}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
-        <div className="min-w-0"><div className="mb-2 flex items-end justify-between gap-3"><p className="dash-kicker">Consistency</p><span className="shrink-0 text-[9px] text-[#758c94] sm:text-[10px]">LESS <span className="mx-1 text-[#36d2ff]">■ ▪ ■ ▪ ■</span> MORE</span></div>
+        <div className="min-w-0"><div className="mb-2 flex items-end justify-between gap-3"><p className="dash-kicker">Consistency</p><span className="shrink-0 text-[9px] text-[var(--text-muted-2)] sm:text-[10px]">LESS <span className="mx-1 text-[var(--accent)]">■ ▪ ■ ▪ ■</span> MORE</span></div>
           <div className="flex items-start gap-1.5 sm:gap-2">
-            <div className="flex shrink-0 flex-col gap-y-[3px] pt-[17px] text-[7px] font-medium leading-3 tracking-wide text-[#84949a] sm:gap-y-1 sm:pt-5 sm:text-[8px]">{["MON", "WED", "FRI"].map((day) => <span key={day} className="h-3 leading-3 sm:h-[18px] sm:leading-[18px]">{day}</span>)}</div>
+            <div className="flex shrink-0 flex-col gap-y-[3px] pt-[17px] text-[7px] font-medium leading-3 tracking-wide text-[var(--text-muted-2)] sm:gap-y-1 sm:pt-5 sm:text-[8px]">{["MON", "WED", "FRI"].map((day) => <span key={day} className="h-3 leading-3 sm:h-[18px] sm:leading-[18px]">{day}</span>)}</div>
             <div className="min-w-0 overflow-x-auto pb-1">
               <div className="grid w-max grid-flow-col grid-rows-[14px_repeat(7,12px)] auto-cols-[12px] gap-x-[3px] gap-y-[3px] pb-1 sm:grid-rows-[16px_repeat(7,18px)] sm:auto-cols-[18px] sm:gap-x-1 sm:gap-y-1" aria-label="Habit consistency heatmap, last 12 weeks">
                 {heatmapWeeks.map((week, weekIndex) => {
                   const monthLabel = monthLabels[weekIndex];
                   return <div key={`week-${weekIndex}`} className="contents">
-                    <span className="h-3 text-[7px] leading-3 text-[#84949a] sm:text-[8px]">{monthLabel}</span>
+                    <span className="h-3 text-[7px] leading-3 text-[var(--text-muted-2)] sm:text-[8px]">{monthLabel}</span>
                     {week.map((day) => {
                       const amount = uniqueHabits.filter((habit) => logsByHabit.get(habit.id)?.has(iso(day))).length;
                       const ratio = uniqueHabits.length ? amount / uniqueHabits.length : 0;
@@ -436,20 +436,20 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-4 border-l border-white/[0.08] py-1 pl-3 sm:gap-6 sm:pl-5">
-          <div><p className="text-[9px] font-medium uppercase tracking-wide text-[#84949a] sm:text-[10px]">This Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[#36d2ff] sm:text-3xl">{monthlyConsistency}%</p><p className="mt-1 text-[8px] uppercase text-[#74848a] sm:text-[9px]">Consistency</p></div>
-          <div><p className="text-[9px] font-medium uppercase tracking-wide text-[#84949a] sm:text-[10px]">Best Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[#dce1d5] sm:text-3xl">{bestMonthRate}%</p><p className="mt-1 text-[8px] uppercase text-[#74848a] sm:text-[9px]">Consistency</p></div>
+        <div className="flex flex-col justify-center gap-4 border-l border-[color-mix(in_srgb,var(--line)_8%,transparent)] py-1 pl-3 sm:gap-6 sm:pl-5">
+          <div><p className="text-[9px] font-medium uppercase tracking-wide text-[var(--text-muted-2)] sm:text-[10px]">This Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[var(--accent)] sm:text-3xl">{monthlyConsistency}%</p><p className="mt-1 text-[8px] uppercase text-[var(--text-muted-3)] sm:text-[9px]">Consistency</p></div>
+          <div><p className="text-[9px] font-medium uppercase tracking-wide text-[var(--text-muted-2)] sm:text-[10px]">Best Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[var(--text-soft)] sm:text-3xl">{bestMonthRate}%</p><p className="mt-1 text-[8px] uppercase text-[var(--text-muted-3)] sm:text-[9px]">Consistency</p></div>
         </div>
       </div>
     </section>
 
     <section className="grid gap-4">
       <div className={`${panel("dash-border p-4 sm:p-5")}`}>
-        <div className="mb-4 flex items-center justify-between"><div><p className="dash-kicker">Streaks</p><p className="mt-1 text-xs text-[#86969c]">Current runs by habit</p></div><Flame className="h-5 w-5 text-[#36d2ff]" /></div>
-        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 text-sm text-[#d9ded2]"><Flame className="h-4 w-4 shrink-0 text-[#36d2ff]" /><span className="truncate">{habit.name}</span></span>{streakOf(habit.id) === 0 && <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] font-medium text-[#86969c]">{lastLoggedNote(habit.id)}</span>}<span className="shrink-0 text-xs font-bold text-[#36d2ff]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[#86969c]">No streaks yet. Log a habit to start one.</li>}</ul>
+        <div className="mb-4 flex items-center justify-between"><div><p className="dash-kicker">Streaks</p><p className="mt-1 text-xs text-[var(--text-muted-2)]">Current runs by habit</p></div><Flame className="h-5 w-5 text-[var(--accent)]" /></div>
+        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,var(--line)_6%,transparent)] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 text-sm text-[var(--text-soft)]"><Flame className="h-4 w-4 shrink-0 text-[var(--accent)]" /><span className="truncate">{habit.name}</span></span>{streakOf(habit.id) === 0 && <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] font-medium text-[var(--text-muted-2)]">{lastLoggedNote(habit.id)}</span>}<span className="shrink-0 text-xs font-bold text-[var(--accent)]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[var(--text-muted-2)]">No streaks yet. Log a habit to start one.</li>}</ul>
       </div>
     </section>
 
-    <footer className={`${panel("dash-border flex flex-col items-center gap-2 px-5 py-4 text-center sm:flex-row sm:justify-between")}`}><p className="text-[10px] font-semibold uppercase tracking-[.28em] text-[#9aabb0]">Discipline is choosing what you want most</p><p className="text-xs italic text-[#b1c6ce]">“Small steps every day add up to big change.”</p></footer>
+    <footer className={`${panel("dash-border flex flex-col items-center gap-2 px-5 py-4 text-center sm:flex-row sm:justify-between")}`}><p className="text-[10px] font-semibold uppercase tracking-[.28em] text-[var(--text-4)]">Discipline is choosing what you want most</p><p className="text-xs italic text-[var(--text-3)]">“Small steps every day add up to big change.”</p></footer>
   </div>;
 }

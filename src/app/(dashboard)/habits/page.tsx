@@ -159,7 +159,7 @@ export default function HabitsPage() {
 
   const iconPicker = (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1.5">Icon</label>
+      <label className="block text-sm font-medium text-[var(--text-2)] mb-1.5">Icon</label>
       <div className="grid grid-cols-7 gap-2" role="radiogroup" aria-label="Habit icon">
         {HABIT_ICONS.map((opt) => {
           const Ic = opt.icon;
@@ -168,19 +168,19 @@ export default function HabitsPage() {
             <button
               key={opt.name} type="button" role="radio" aria-checked={selected} title={opt.label} aria-label={opt.label}
               onClick={() => setIcon(selected ? null : opt.name)}
-              className={`flex h-10 w-full items-center justify-center rounded-lg border transition-all ${selected ? "border-[#36d2ff] bg-[#070A14] text-[#36d2ff] shadow-[0_0_10px_rgba(54,210,255,.35)]" : "border-gray-200 bg-[#070A14] text-[#7d8e94] hover:text-[#9ceaff]"}`}
+              className={`flex h-10 w-full items-center justify-center rounded-lg border transition-all ${selected ? "border-[var(--accent)] bg-[var(--surface-sunk)] text-[var(--accent)] shadow-[0_0_10px_rgba(54,210,255,.35)]" : "border-[var(--border)] bg-[var(--surface-sunk)] text-[var(--text-muted-3)] hover:text-[var(--accent-tint)]"}`}
             >
               <Ic className="h-5 w-5" strokeWidth={1.75} />
             </button>
           );
         })}
       </div>
-      <p className="mt-1.5 text-xs text-gray-400">Tap the selected icon again to use an automatic one.</p>
+      <p className="mt-1.5 text-xs text-[var(--text-muted)]">Tap the selected icon again to use an automatic one.</p>
     </div>
   );
 
   const tabBtn = (v: "month" | "week", label: string) => (
-    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[#36d2ff] text-[#36d2ff]" : "border-transparent text-[#9baab0] hover:text-white"}`}>{label}</button>
+    <button onClick={() => setView(v)} className={`-mb-px border-b-2 px-1 pb-2.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${view === v ? "border-[var(--accent)] text-[var(--accent)]" : "border-transparent text-[var(--text-4)] hover:text-[var(--text-white)]"}`}>{label}</button>
   );
 
   const streakOf = (habitId: string) => getLocalStreakCount(streakLogs.filter((l) => l.habit_id === habitId).map((l) => l.completed_date));
@@ -195,14 +195,14 @@ export default function HabitsPage() {
   };
   const statBlock = (label: string, value: React.ReactNode, color = "text-[#ecf0e5]") => (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5f6f76]">{label}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">{label}</p>
       <p className={`mt-1 flex items-center gap-1.5 text-xl font-bold ${color}`}>{value}</p>
     </div>
   );
   const actions = (habit: Habit) => (
     <div className="flex items-center justify-end opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
-      <button aria-label="Edit habit" onClick={() => openEditModal(habit)} className="rounded p-1.5 text-[#74848a] hover:text-[#36d2ff]"><Edit2 className="h-3.5 w-3.5" /></button>
-      <button aria-label="Delete habit" onClick={() => setDeleteHabit(habit)} className="rounded p-1.5 text-[#74848a] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
+      <button aria-label="Edit habit" onClick={() => openEditModal(habit)} className="rounded p-1.5 text-[var(--text-muted-3)] hover:text-[var(--accent)]"><Edit2 className="h-3.5 w-3.5" /></button>
+      <button aria-label="Delete habit" onClick={() => setDeleteHabit(habit)} className="rounded p-1.5 text-[var(--text-muted-3)] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
     </div>
   );
   const dot = (habit: Habit, d: Date, size: string) => {
@@ -224,11 +224,11 @@ export default function HabitsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold text-[#ecf0e5]">Habit Tracker</h2>
+        <h2 className="text-2xl font-bold text-[var(--text)]">Habit Tracker</h2>
         <Button variant="primary" onClick={openCreateModal}><Plus className="w-4 h-4 mr-1.5" /> Add Habit</Button>
       </div>
 
-      <div className="flex gap-6 border-b border-white/[0.08]">
+      <div className="flex gap-6 border-b border-[color-mix(in_srgb,var(--line)_8%,transparent)]">
         {tabBtn("month", "Monthly")}{tabBtn("week", "Weekly")}
       </div>
 
@@ -246,19 +246,19 @@ export default function HabitsPage() {
       ) : view === "month" ? (
         <div>
           <div className="mb-4 flex items-center justify-center gap-4">
-            <button aria-label="Previous month" onClick={() => setMonthAnchor(addMonths(monthAnchor, -1))} className="rounded-full p-1.5 text-[#9baab0] hover:bg-white/5 hover:text-white"><ChevronLeft className="h-4 w-4" /></button>
-            <p className="min-w-[130px] text-center text-sm font-semibold text-[#ecf0e5]">{format(monthAnchor, "MMMM yyyy")}</p>
-            <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[#9baab0] hover:bg-white/5 hover:text-white"><ChevronRight className="h-4 w-4" /></button>
+            <button aria-label="Previous month" onClick={() => setMonthAnchor(addMonths(monthAnchor, -1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronLeft className="h-4 w-4" /></button>
+            <p className="min-w-[130px] text-center text-sm font-semibold text-[var(--text)]">{format(monthAnchor, "MMMM yyyy")}</p>
+            <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[#dce1d5]" aria-label="Habit matrix for the month">
+            <table className="w-full min-w-[760px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
               <colgroup><col className="w-[132px] sm:w-[180px]" /><col className="w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[76px]" /><col className="w-[56px]" /></colgroup>
               <thead>
                 <tr>
-                  <th className="sticky left-0 z-20 bg-[#090D19] pb-2 pr-2" />
-                  <th className="pb-2 pr-1 text-right text-[9px] font-medium uppercase tracking-wider text-[#5f6f76]">Goal</th>
+                  <th className="sticky left-0 z-20 bg-[var(--bg)] pb-2 pr-2" />
+                  <th className="pb-2 pr-1 text-right text-[9px] font-medium uppercase tracking-wider text-[var(--text-dim)]">Goal</th>
                   {monthDays.map((d) => (
-                    <th key={d.toISOString()} className={`pb-2 text-center text-[9px] font-medium ${isToday(d) ? "text-[#36d2ff]" : "text-[#5f6f76]"}`} title={`Week ${getISOWeek(d)}`}>
+                    <th key={d.toISOString()} className={`pb-2 text-center text-[9px] font-medium ${isToday(d) ? "text-[var(--accent)]" : "text-[var(--text-dim)]"}`} title={`Week ${getISOWeek(d)}`}>
                       <div>{format(d, "EEEEE")}</div>
                       <div className={`mt-0.5 text-[10px] ${isToday(d) ? "font-bold" : ""}`}>{format(d, "dd")}</div>
                     </th>
@@ -272,15 +272,15 @@ export default function HabitsPage() {
                   const done = monthCount(habit.id);
                   return (
                     <tr key={habit.id} className="group">
-                      <td className="sticky left-0 z-10 border-t border-white/[0.05] bg-[#090D19] py-2.5 pr-2">
-                        <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[#5f6f76]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[#36d2ff]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[#dce1d5]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
+                      <td className="sticky left-0 z-10 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] bg-[var(--bg)] py-2.5 pr-2">
+                        <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[var(--text-soft)]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
                       </td>
-                      <td className="border-t border-white/[0.05] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[#36d2ff]/90">{goalPct(habit)}%</span></td>
+                      <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[color-mix(in_srgb,var(--accent)_90%,transparent)]">{goalPct(habit)}%</span></td>
                       {monthDays.map((d) => (
-                        <td key={d.toISOString()} className={`border-t border-white/[0.05] py-2 text-center ${isToday(d) ? "bg-[#36d2ff]/[0.06]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[22px]")}</td>
+                        <td key={d.toISOString()} className={`border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 text-center ${isToday(d) ? "bg-[color-mix(in_srgb,var(--accent)_6%,transparent)]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[22px]")}</td>
                       ))}
-                      <td className="border-t border-white/[0.05] py-2 pl-2 text-right"><span className="text-xs font-semibold text-[#36d2ff]">{habit.goal_days ? `${done}/${habit.goal_days}` : `${done}/${monthDays.length}`}</span><span className="ml-1 text-[10px] text-[#5f6f76]">days</span></td>
-                      <td className="border-t border-white/[0.05] py-2 pl-1">{actions(habit)}</td>
+                      <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-2 text-right"><span className="text-xs font-semibold text-[var(--accent)]">{habit.goal_days ? `${done}/${habit.goal_days}` : `${done}/${monthDays.length}`}</span><span className="ml-1 text-[10px] text-[var(--text-dim)]">days</span></td>
+                      <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-1">{actions(habit)}</td>
                     </tr>
                   );
                 })}
@@ -291,8 +291,8 @@ export default function HabitsPage() {
       ) : (
         <div className="space-y-3">
           <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} />
-          <p className="text-xs text-[#5f6f76] sm:hidden">Tap a habit above to tick it for that day.</p>
-          <p className="hidden text-xs text-[#5f6f76] sm:block">Click a day card to open its full list. Edit or delete habits from the Monthly view.</p>
+          <p className="text-xs text-[var(--text-dim)] sm:hidden">Tap a habit above to tick it for that day.</p>
+          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Edit or delete habits from the Monthly view.</p>
         </div>
       )}
 
@@ -304,13 +304,13 @@ export default function HabitsPage() {
           <Select label="Frequency" options={freqOptions} value={frequency} onChange={(e) => setFrequency(e.target.value)} />
           <Input label="Goal (days this month)" type="number" inputMode="numeric" min={1} max={31} value={goalDays} onChange={(e) => setGoalDays(e.target.value)} placeholder="e.g., 20" helperText="Optional. How many days this month you want to complete this habit." />
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Color</label>
+            <label className="block text-sm font-medium text-[var(--text-2)] mb-1.5">Color</label>
             <div className="grid grid-cols-8 gap-x-2.5 gap-y-3.5">
               {(colorOptions.includes(color) ? colorOptions : [color, ...colorOptions]).map((c) => (
                 <button
                   key={c} onClick={() => setColor(c)}
                   aria-label={`Color ${c}`} aria-pressed={color === c}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition-all sm:h-8 sm:w-8 ${color === c ? "scale-110 border-white shadow-[0_0_0_2px_rgba(255,255,255,0.25)]" : "border-transparent hover:scale-105"}`}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition-all sm:h-8 sm:w-8 ${color === c ? "scale-110 border-[var(--ring-select)] shadow-[0_0_0_2px_rgba(255,255,255,0.25)]" : "border-transparent hover:scale-105"}`}
                   style={{ backgroundColor: c }}
                 >
                   {color === c && <Check className="h-4 w-4" color="#090D19" strokeWidth={3.5} />}

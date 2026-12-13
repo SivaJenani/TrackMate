@@ -6,38 +6,131 @@
   --danger-hover: #CC0000;
 }
 
-/* Theme tokens. Dark values are the app's current colours exactly, so dark cannot shift. */
+/* Theme tokens.
+   Dark values are the app's existing colours exactly, one token per value that
+   was already in use, so the dark theme cannot shift. Light values are chosen
+   once here, never per component. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
+
   --bg: #090D19;
   --surface: #0b1020;
   --surface-2: #0F1424;
   --surface-3: #151C30;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-soft: rgba(255, 255, 255, 0.05);
+  --surface-4: #1E2740;
+  --surface-5: #21242C;
+  --surface-sunk: #070A14;
+  --bg-deep: #05070D;
+
+  --line: #ffffff;
+  --text-white: #ffffff;
+
+  --wash: rgba(255, 255, 255, 0.05);
+  --wash-2: rgba(255, 255, 255, 0.10);
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  --border: rgba(255, 255, 255, 0.10);
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-hair: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --ring-select: #FFFFFF;
+  --ring-soft: rgba(255, 255, 255, 0.85);
+
   --text: #ecf0e5;
   --text-strong: #f0f2e9;
+  --text-bright: #e8ecf1;
+  --text-soft: #dce1d5;
+  --text-2: #c3ccce;
+  --text-3: #aebbc0;
+  --text-4: #9baab0;
   --text-muted: #8fa0a6;
+  --text-muted-2: #86969c;
+  --text-muted-3: #7d8e94;
   --text-dim: #5f6f76;
+  --text-faint: #3f4b52;
+  --placeholder: #66767c;
+
   --accent: #36d2ff;
+  --accent-hover: #00b4f0;
+  --accent-deep: #1b6f8a;
+  --accent-soft: #5ce0ff;
+  --accent-tint: #9ceaff;
   --accent-ink: #06101a;
+
+  --ok-bg: rgba(16, 185, 129, 0.18);
+  --ok-border: rgba(16, 185, 129, 0.35);
+  --ok-text: #6ee7b7;
+  --warn-bg: rgba(245, 158, 11, 0.18);
+  --warn-text: #fcd34d;
+  --err-bg: rgba(239, 68, 68, 0.12);
+  --err-border: rgba(239, 68, 68, 0.25);
+  --err-text: #fca5a5;
+
+  --scrollbar: #2a3550;
+  --shimmer-1: #0F1424;
+  --shimmer-2: #182038;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f7fb;
+
+  --bg: #f4f6fa;
   --surface: #ffffff;
   --surface-2: #ffffff;
-  --surface-3: #eef2f7;
+  --surface-3: #f1f4f9;
+  --surface-4: #e6ebf2;
+  --surface-5: #eceff4;
+  --surface-sunk: #f7f9fc;
+  --bg-deep: #eef1f6;
+
+  --line: #0f172a;
+  --text-white: #0b1520;
+
+  --wash: rgba(15, 23, 42, 0.04);
+  --wash-2: rgba(15, 23, 42, 0.07);
+  --scrim: rgba(15, 23, 42, 0.35);
+
   --border: rgba(15, 23, 42, 0.12);
-  --border-soft: rgba(15, 23, 42, 0.07);
-  --text: #16202e;
+  --border-soft: rgba(15, 23, 42, 0.08);
+  --border-hair: rgba(15, 23, 42, 0.07);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --ring-select: #16202e;
+  --ring-soft: rgba(15, 23, 42, 0.55);
+
+  --text: #1b2635;
   --text-strong: #0b1520;
-  --text-muted: #5b6b7c;
+  --text-bright: #17202c;
+  --text-soft: #2b3646;
+  --text-2: #33414f;
+  --text-3: #3f4e5d;
+  --text-4: #4c5c6b;
+  --text-muted: #5c6b7a;
+  --text-muted-2: #64727f;
+  --text-muted-3: #6b7a86;
   --text-dim: #7b8a99;
+  --text-faint: #9aa7b2;
+  --placeholder: #8b98a5;
+
   --accent: #0a8fba;
+  --accent-hover: #0679a1;
+  --accent-deep: #0b5f78;
+  --accent-soft: #0d7fa3;
+  --accent-tint: #0b6b8a;
   --accent-ink: #ffffff;
+
+  --ok-bg: #dcfce7;
+  --ok-border: #a7f3d0;
+  --ok-text: #15803d;
+  --warn-bg: #fef3c7;
+  --warn-text: #a16207;
+  --err-bg: #fee2e2;
+  --err-border: #fecaca;
+  --err-text: #b91c1c;
+
+  --scrollbar: #cbd5e1;
+  --shimmer-1: #f1f5f9;
+  --shimmer-2: #e2e8f0;
 }
 
 html {
@@ -48,6 +141,8 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 ::-webkit-scrollbar {
@@ -60,12 +155,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--scrollbar);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--text-faint);
 }
 
 @keyframes shimmer {
@@ -74,36 +169,22 @@ body {
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, var(--shimmer-1) 25%, var(--shimmer-2) 50%, var(--shimmer-1) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
-/* Dark theme for the signed-in app shell: remaps the light utility classes used by shared components and pages. */
-.app-dark { color-scheme: dark; color: #ecf0e5; }
-.app-dark ::-webkit-scrollbar-thumb { background: #2a3550; }
-.app-dark .bg-white,
-.app-dark [class~="bg-white"] { background-color: #0F1424; }
-.app-dark [class~="bg-gray-50"], .app-dark [class~="bg-gray-100"], .app-dark [class~="hover:bg-gray-100"]:hover, .app-dark [class~="hover:bg-gray-50"]:hover { background-color: #151C30; }
-.app-dark [class~="bg-gray-200"] { background-color: #1E2740; }
-.app-dark [class~="bg-red-50"] { background-color: rgba(239,68,68,.12); }
-.app-dark [class~="bg-red-100"] { background-color: rgba(239,68,68,.18); }
-.app-dark [class~="bg-green-100"] { background-color: rgba(16,185,129,.18); }
-.app-dark [class~="bg-amber-100"] { background-color: rgba(245,158,11,.18); }
-.app-dark [class~="bg-orange-100"] { background-color: rgba(249,115,22,.18); }
-.app-dark [class~="border-gray-100"], .app-dark [class~="border-gray-200"], .app-dark [class~="border-gray-50"] { border-color: rgba(255,255,255,.09); }
-.app-dark [class~="text-gray-900"], .app-dark [class~="text-[#05080B]"] { color: #ecf0e5; }
-.app-dark [class~="text-gray-800"], .app-dark [class~="text-gray-700"], .app-dark [class~="text-gray-600"] { color: #c3ccce; }
-.app-dark [class~="text-gray-500"], .app-dark [class~="text-gray-400"], .app-dark [class~="hover:text-gray-600"]:hover { color: #8fa0a6; }
-.app-dark [class~="text-gray-300"] { color: #5d6c71; }
-.app-dark [class~="text-green-700"] { color: #6ee7b7; }
-.app-dark [class~="text-red-700"], .app-dark [class~="text-red-600"] { color: #fca5a5; }
-.app-dark [class~="text-amber-700"], .app-dark [class~="text-orange-700"] { color: #fcd34d; }
-.app-dark input, .app-dark textarea, .app-dark select { color: #ecf0e5; }
-.app-dark input::placeholder, .app-dark textarea::placeholder { color: #66767c; }
-.app-dark .animate-shimmer { background: linear-gradient(90deg, #0F1424 25%, #182038 50%, #0F1424 75%); background-size: 200% 100%; }
+input, textarea, select {
+  color: var(--text);
+}
 
-.app-dark .auth-card input { background-color: #070A14; }
+input::placeholder, textarea::placeholder {
+  color: var(--placeholder);
+}
+
+.auth-card input {
+  background-color: var(--surface-sunk);
+}
 
 /* Landing page motion (all gated on no-preference: reduced-motion users get a fully static page) */
 @media (prefers-reduced-motion: no-preference) {

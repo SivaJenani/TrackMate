@@ -132,14 +132,14 @@ export default function CalendarPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold text-[#ecf0e5]">Calendar</h2>
-        <div className="mt-4 inline-flex gap-0.5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-1">
+        <h2 className="text-2xl font-bold text-[var(--text)]">Calendar</h2>
+        <div className="mt-4 inline-flex gap-0.5 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[color-mix(in_srgb,var(--line)_2%,transparent)] p-1">
           {FILTERS.map((f) => (
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
               className={`rounded-lg px-2.5 py-1.5 text-[13px] sm:px-3 sm:text-sm font-medium transition-colors ${
-                filter === f.id ? "bg-white/[0.09] text-[#ecf0e5]" : "text-[#8fa0a6] hover:text-[#ecf0e5]"
+                filter === f.id ? "bg-[color-mix(in_srgb,var(--line)_9%,transparent)] text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
               {f.label}
@@ -148,51 +148,51 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b1020]">
+      <div className="overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface)]">
         {/* Month header */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
             {isSameMonth(currentMonth, now) && (
-              <div className="flex w-12 flex-col items-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
-                <span className="w-full bg-white/[0.06] py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-[#8fa0a6]">
+              <div className="flex w-12 flex-col items-center overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
+                <span className="w-full bg-[color-mix(in_srgb,var(--line)_6%,transparent)] py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   {format(now, "MMM")}
                 </span>
-                <span className="py-0.5 text-lg font-bold leading-6 text-[#ecf0e5]">{format(now, "d")}</span>
+                <span className="py-0.5 text-lg font-bold leading-6 text-[var(--text)]">{format(now, "d")}</span>
               </div>
             )}
             <div>
-              <p className="text-lg font-semibold text-[#ecf0e5]">{format(currentMonth, "MMMM yyyy")}</p>
-              <p className="text-xs text-[#8fa0a6]">
+              <p className="text-lg font-semibold text-[var(--text)]">{format(currentMonth, "MMMM yyyy")}</p>
+              <p className="text-xs text-[var(--text-muted)]">
                 {format(monthStart, "MMM d, yyyy")} - {format(monthEnd, "MMM d, yyyy")}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-          <div className="flex items-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
+          <div className="flex items-center overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
             <button
               aria-label="Previous month"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-              className="p-2 text-[#c3ccce] transition-colors hover:bg-white/[0.06]"
+              className="p-2 text-[var(--text-2)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => setCurrentMonth(new Date())}
-              className="border-x border-white/10 px-4 py-2 text-sm font-medium text-[#ecf0e5] transition-colors hover:bg-white/[0.06]"
+              className="border-x border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)]"
             >
               Today
             </button>
             <button
               aria-label="Next month"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-              className="p-2 text-[#c3ccce] transition-colors hover:bg-white/[0.06]"
+              className="p-2 text-[var(--text-2)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           <button
             onClick={openAdd}
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-[#ecf0e5] transition-colors hover:border-[#36D2FF]/50 hover:text-[#36D2FF]"
+            className="flex items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] px-3 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
           >
             <Plus className="h-4 w-4" /> Add task
           </button>
@@ -200,9 +200,9 @@ export default function CalendarPage() {
         </div>
 
         {/* Week headers */}
-        <div className="grid grid-cols-7 border-y border-white/[0.07]">
+        <div className="grid grid-cols-7 border-y border-[color-mix(in_srgb,var(--line)_7%,transparent)]">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
-            <div key={d} className={`py-2 text-center text-xs font-medium text-[#8fa0a6] ${i < 6 ? "border-r border-white/[0.07]" : ""}`}>
+            <div key={d} className={`py-2 text-center text-xs font-medium text-[var(--text-muted)] ${i < 6 ? "border-r border-[color-mix(in_srgb,var(--line)_7%,transparent)]" : ""}`}>
               {d}
             </div>
           ))}
@@ -230,7 +230,7 @@ export default function CalendarPage() {
                 <div className="mb-1 flex justify-center sm:justify-start">
                   <span
                     className={`flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-semibold sm:h-6 sm:min-w-6 ${
-                      today ? "bg-[#36D2FF] text-[#090D19]" : inMonth ? "text-[#ecf0e5]" : "text-[#5d6c71]"
+                      today ? "bg-[var(--accent)] text-[#090D19]" : inMonth ? "text-[var(--text)]" : "text-[var(--text-dim)]"
                     } ${!today && isSameDay(day, mobileDay) ? "ring-1 ring-[#36D2FF] sm:ring-0" : ""}`}
                   >
                     {format(day, "d")}
@@ -249,13 +249,13 @@ export default function CalendarPage() {
                         style={done ? { backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.10)" } : taskChipTint(accent)}
                       >
                         <span className="h-2.5 w-[2px] shrink-0 rounded-full" style={{ backgroundColor: accent }} />
-                        <span className={`truncate font-semibold ${done ? "text-[#8fa0a6]" : "text-[#e6ebef]"}`}>{t.title}</span>
+                        <span className={`truncate font-semibold ${done ? "text-[var(--text-muted)]" : "text-[var(--text-bright)]"}`}>{t.title}</span>
                         {timeOf(t) && <span className="ml-auto shrink-0 text-[10px] opacity-60">{timeOf(t)}</span>}
                       </div>
                     );
                   })}
                   {dayTasks.length > MAX_CHIPS && (
-                    <p className="px-1 text-[11px] font-medium text-[#8fa0a6]">{dayTasks.length - MAX_CHIPS} more...</p>
+                    <p className="px-1 text-[11px] font-medium text-[var(--text-muted)]">{dayTasks.length - MAX_CHIPS} more...</p>
                   )}
                 </div>
 
@@ -274,21 +274,21 @@ export default function CalendarPage() {
       {/* Mobile: selected day list */}
       <div className="space-y-3 sm:hidden">
         <div className="flex items-baseline justify-between">
-          <h3 className="text-base font-semibold text-[#ecf0e5]">
+          <h3 className="text-base font-semibold text-[var(--text)]">
             {isToday(mobileDay) ? "Today" : format(mobileDay, "EEEE")}
-            <span className="ml-2 text-sm font-normal text-[#8fa0a6]">{format(mobileDay, "MMM d, yyyy")}</span>
+            <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">{format(mobileDay, "MMM d, yyyy")}</span>
           </h3>
-          <span className="text-xs text-[#8fa0a6]">{mobileTasks.length} {mobileTasks.length === 1 ? "task" : "tasks"}</span>
+          <span className="text-xs text-[var(--text-muted)]">{mobileTasks.length} {mobileTasks.length === 1 ? "task" : "tasks"}</span>
         </div>
         {mobileTasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 py-8 text-center text-sm text-[#8fa0a6]">No tasks on this day</div>
+          <div className="rounded-xl border border-dashed border-[color-mix(in_srgb,var(--line)_10%,transparent)] py-8 text-center text-sm text-[var(--text-muted)]">No tasks on this day</div>
         ) : (
           mobileTasks.map((t) => (
-            <div key={t.id} className="flex items-stretch gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+            <div key={t.id} className="flex items-stretch gap-3 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] p-3">
               <span className={`w-1 shrink-0 rounded-full ${dotStyle(t)}`} />
               <div className="min-w-0 flex-1">
-                <p className={`text-sm font-semibold ${t.status === "completed" ? "text-[#8fa0a6] line-through" : "text-[#ecf0e5]"}`}>{t.title}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#8fa0a6]">
+                <p className={`text-sm font-semibold ${t.status === "completed" ? "text-[var(--text-muted)] line-through" : "text-[var(--text)]"}`}>{t.title}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
                   {timeOf(t) && <span>{timeOf(t)}</span>}
                   <span className="capitalize">{t.priority} priority</span>
                   <span>{isOverdue(t) ? "Overdue" : t.status === "completed" ? "Completed" : "Pending"}</span>
@@ -322,14 +322,14 @@ export default function CalendarPage() {
         size="md"
       >
         {selectedTasks.length === 0 ? (
-          <p className="py-8 text-center text-gray-400">No tasks for this day.</p>
+          <p className="py-8 text-center text-[var(--text-muted)]">No tasks for this day.</p>
         ) : (
           <div className="space-y-3">
             {selectedTasks.map((task) => (
-              <div key={task.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+              <div key={task.id} className="flex items-center justify-between gap-3 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] p-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-[#ecf0e5]">{task.title}</p>
-                  {task.description && <p className="mt-0.5 text-xs text-[#8fa0a6]">{task.description}</p>}
+                  <p className="truncate text-sm font-medium text-[var(--text)]">{task.title}</p>
+                  {task.description && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{task.description}</p>}
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Badge variant={task.priority}>{task.priority}</Badge>
