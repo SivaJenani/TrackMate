@@ -10,12 +10,10 @@ export function adminService() {
   });
 }
 
-export function isTrackMateAdmin(userId: string): boolean {
-  return (process.env.TRACKMATE_ADMIN_USER_IDS || '')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .includes(userId);
+export function isTrackMateAdmin(userId: string, email: string): boolean {
+  const id = process.env.TRACKMATE_ADMIN_USER_ID?.trim();
+  const address = process.env.TRACKMATE_ADMIN_EMAIL?.trim().toLowerCase();
+  return !!id && !!address && userId === id && email.toLowerCase() === address;
 }
 
 export function isAdminSlug(slug: string): boolean {
@@ -29,7 +27,7 @@ export async function ownerPasswordSession(
 ): Promise<{ userId: string; email: string; sessionId: string } | null> {
   try {
     const { data: { user }, error } = await supabase.auth.getUser();
-    if (error || !user?.email || !user.email_confirmed_at || user.is_anonymous || !isTrackMateAdmin(user.id)) return null;
+    if (error || !user?.email || !user.email_confirmed_at || user.is_anonymous || !isTrackMateAdmin(user.id, user.email)) return null;
     // A verified Auth session must prove it used the existing password login.
     const { data, error: claimError } = await supabase.auth.getClaims();
     const claims = data?.claims;
