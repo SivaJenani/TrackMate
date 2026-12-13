@@ -115,14 +115,14 @@
   --text-4: #4c5c6b;
   --text-muted: #5c6b7a;
   --text-muted-2: #64727f;
-  --text-muted-3: #6b7a86;
-  --text-dim: #7b8a99;
-  --text-faint: #9aa7b2;
+  --text-muted-3: #5d6b77;
+  --text-dim: #5f6d7c;
+  --text-faint: #6b7885;
   --text-dim-2: #79889a;
   --text-faint-2: #93a0ab;
   --placeholder: #8b98a5;
 
-  --accent: #0a8fba;
+  --accent: #0773a3;
   --accent-hover: #0679a1;
   --accent-deep: #0b5f78;
   --accent-soft: #0d7fa3;
