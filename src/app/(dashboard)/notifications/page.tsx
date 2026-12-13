@@ -61,7 +61,7 @@ export default function NotificationsPage() {
         <div className="flex items-center gap-3">
           <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${m.tint}`}><Icon className="h-6 w-6" /></div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-dim)]">{m.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-dim-2)]">{m.label}</p>
             <p className="text-xs text-[var(--text-muted)]">{format(new Date(n.created_at), "EEE, d MMM · h:mm a")}</p>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function NotificationsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className={`truncate text-sm ${!n.is_read ? "font-semibold text-[var(--text)]" : "text-[var(--text-2)]"}`}>{n.title}</p>
-                        <span className="shrink-0 text-[11px] text-[var(--text-dim)]">{formatRelativeDate(n.created_at).replace(" ago", "").replace("minutes", "min").replace("minute", "min").replace("hours", "h").replace("hour", "h")}</span>
+                        <span className="shrink-0 text-[11px] text-[var(--text-dim-2)]">{formatRelativeDate(n.created_at).replace(" ago", "").replace("minutes", "min").replace("minute", "min").replace("hours", "h").replace("hour", "h")}</span>
                       </div>
                       <p className="truncate text-[13px] text-[var(--text-muted)]">{n.message}</p>
                     </div>
@@ -138,7 +138,7 @@ export default function NotificationsPage() {
           )}
         </div>
         <div className="hidden p-6 md:block">
-          {current ? <Detail n={current} /> : <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-sm text-[var(--text-dim)]"><ChevronLeft className="mb-2 h-5 w-5" />Pick a notification</div>}
+          {current ? <Detail n={current} /> : <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-sm text-[var(--text-dim-2)]"><ChevronLeft className="mb-2 h-5 w-5" />Pick a notification</div>}
         </div>
       </div>
     </div>

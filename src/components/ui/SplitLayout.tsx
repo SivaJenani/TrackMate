@@ -27,7 +27,7 @@ export function SplitLayout({ title, subtitle, items, active, onChange, children
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="min-w-0">
                   <span className="block">{label}</span>
-                  {desc && <span className="hidden text-xs font-normal text-[var(--text-dim)] md:block">{desc}</span>}
+                  {desc && <span className="hidden text-xs font-normal text-[var(--text-dim-2)] md:block">{desc}</span>}
                 </span>
               </button>
             );

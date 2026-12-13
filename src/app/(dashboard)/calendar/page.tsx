@@ -230,7 +230,7 @@ export default function CalendarPage() {
                 <div className="mb-1 flex justify-center sm:justify-start">
                   <span
                     className={`flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-semibold sm:h-6 sm:min-w-6 ${
-                      today ? "bg-[var(--accent)] text-[var(--on-accent)]" : inMonth ? "text-[var(--text)]" : "text-[var(--text-dim)]"
+                      today ? "bg-[var(--accent)] text-[var(--on-accent)]" : inMonth ? "text-[var(--text)]" : "text-[var(--text-dim-2)]"
                     } ${!today && isSameDay(day, mobileDay) ? "ring-1 ring-[var(--accent)] sm:ring-0" : ""}`}
                   >
                     {format(day, "d")}

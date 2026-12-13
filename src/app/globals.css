@@ -49,6 +49,8 @@
   --text-muted-3: #7d8e94;
   --text-dim: #5f6f76;
   --text-faint: #3f4b52;
+  --text-dim-2: #5d6c71;
+  --text-faint-2: #4d5a60;
   --placeholder: #66767c;
 
   --accent: #36d2ff;
@@ -116,6 +118,8 @@
   --text-muted-3: #6b7a86;
   --text-dim: #7b8a99;
   --text-faint: #9aa7b2;
+  --text-dim-2: #79889a;
+  --text-faint-2: #93a0ab;
   --placeholder: #8b98a5;
 
   --accent: #0a8fba;

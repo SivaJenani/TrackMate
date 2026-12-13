@@ -224,7 +224,7 @@ export function AvatarPicker({ value, name, onChange }: Props) {
           >
             {value ? "Change photo" : "Choose photo"}
           </button>
-          <p className="mt-1.5 text-[11px] leading-4 text-[var(--text-dim)]">From your gallery. You can crop it before saving.</p>
+          <p className="mt-1.5 text-[11px] leading-4 text-[var(--text-dim-2)]">From your gallery. You can crop it before saving.</p>
         </div>
       </div>
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />

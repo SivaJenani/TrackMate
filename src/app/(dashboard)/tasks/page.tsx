@@ -578,7 +578,7 @@ export default function TasksPage() {
           )}
 
           <p className="mt-auto px-3.5 pb-2 text-[10.5px] leading-4 text-[var(--text-faint)]">Add the rest as it comes up - everything stays in this one list.</p>
-          <div className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] leading-4 text-[var(--text-faint)]">
+          <div className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] leading-4 text-[var(--text-faint-2)]">
             {Math.max(planTotal - todayDone, 0)} left today
           </div>
         </section>
@@ -607,7 +607,7 @@ export default function TasksPage() {
             <>
               <div className="flex items-baseline justify-between gap-2 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 pb-1 pt-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Later · {laterTasks.length}</p>
-                <span className="text-[10px] text-[var(--text-faint)]">+ Today pulls one in</span>
+                <span className="text-[10px] text-[var(--text-faint-2)]">+ Today pulls one in</span>
               </div>
               <ul className="flex-1 divide-y divide-[color-mix(in_srgb,var(--line)_4%,transparent)] overflow-y-auto">
                 {laterTasks.map((task) => {

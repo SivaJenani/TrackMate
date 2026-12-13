@@ -98,7 +98,7 @@ export default function ProfilePage() {
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold text-[var(--text)] sm:text-xl">{display}</p>
             <p className="truncate text-sm text-[var(--text-muted)]">{user?.email}</p>
-            {memberSince && <p className="mt-1 text-xs text-[var(--text-dim)]">Member since {formatDate(memberSince)}</p>}
+            {memberSince && <p className="mt-1 text-xs text-[var(--text-dim-2)]">Member since {formatDate(memberSince)}</p>}
           </div>
         </div>
 
