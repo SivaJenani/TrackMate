@@ -37,7 +37,7 @@ export function Avatar({ src, name = "", size = "md", className }: AvatarProps) 
   return (
     <div
       className={cn(
-        "rounded-full bg-[var(--accent-hover)] text-[var(--on-accent)] flex items-center justify-center font-semibold",
+        "rounded-full bg-[var(--accent-fill,var(--accent-hover))] text-[var(--on-accent)] flex items-center justify-center font-semibold",
         sizeClasses[size],
         className
       )}

@@ -54,10 +54,6 @@ interface SidebarProps {
 export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, onToggleCollapse, adminPath }: SidebarProps) {
   const pathname = usePathname();
 
-  // The mark's colours come from the theme tokens (--logo-ring / --logo-accent):
-  // white ring in dark exactly as before, navy monochrome in light. Resolved by
-  // CSS, so it is right on the first paint and cannot drift from the theme.
-
   const label = (rail: boolean) =>
     cn(
       "overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-300 ease-in-out",
@@ -67,7 +63,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
   const itemClass = (active: boolean, extra = "") =>
     cn(
       "flex items-center gap-3 h-10 px-[10px] rounded-xl text-sm font-medium transition-colors duration-200",
-      active ? "bg-[var(--accent)]/15 text-[var(--accent)]" : "text-[var(--text-muted)] hover:text-[var(--text-white)] hover:bg-[var(--surface-5)]",
+      active ? "bg-[var(--accent)]/15 text-[var(--accent-label,var(--accent))]" : "text-[var(--text-muted)] hover:text-[var(--text-white)] hover:bg-[var(--surface-5)]",
       extra
     );
 

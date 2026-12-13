@@ -54,6 +54,7 @@ function timeOf(t: Task) {
 
 export default function CalendarPage() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [showMonths, setShowMonths] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -128,6 +129,7 @@ export default function CalendarPage() {
   const mobileTasks = getTasksForDay(mobileDay);
   const selectedTasks = selectedDate ? getTasksForDay(selectedDate) : [];
   const now = new Date();
+  const monthIndex = currentMonth.getMonth();
 
   return (
     <div className="space-y-5">
@@ -152,14 +154,20 @@ export default function CalendarPage() {
         {/* Month header */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            {isSameMonth(currentMonth, now) && (
-              <div className="flex w-12 flex-col items-center overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
-                <span className="w-full bg-[color-mix(in_srgb,var(--line)_6%,transparent)] py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                  {format(now, "MMM")}
-                </span>
-                <span className="py-0.5 text-lg font-bold leading-6 text-[var(--text)]">{format(now, "d")}</span>
-              </div>
-            )}
+            <button
+              type="button"
+              aria-label="Choose month"
+              title="Choose month"
+              aria-expanded={showMonths}
+              onClick={() => setShowMonths(!showMonths)}
+              className="grid size-14 shrink-0 place-items-center rounded-xl border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] sm:size-20"
+            >
+              <span aria-hidden="true" className="size-12 sm:size-[70px]" style={{
+                backgroundImage: "url('/calendar-months.webp')",
+                backgroundSize: "400% 300%",
+                backgroundPosition: `${(monthIndex % 4) * 100 / 3}% ${Math.floor(monthIndex / 4) * 50}%`,
+              }} />
+            </button>
             <div>
               <p className="text-lg font-semibold text-[var(--text)]">{format(currentMonth, "MMMM yyyy")}</p>
               <p className="text-xs text-[var(--text-muted)]">
@@ -167,32 +175,32 @@ export default function CalendarPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-          <div className="flex items-center overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
+          <div className="flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Calendar navigation" className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-sunk)] p-0.5 text-[var(--text-2)] [&>button]:rounded-full [&>button]:transition-colors [&>button:hover]:bg-[var(--surface-4)] [&>button:focus-visible]:outline-2">
             <button
               aria-label="Previous month"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-              className="p-2 text-[var(--text-2)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)]"
+              className="grid size-10 place-items-center"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => setCurrentMonth(new Date())}
-              className="border-x border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)]"
+              className="h-10 px-3 text-sm font-semibold"
             >
               Today
             </button>
             <button
               aria-label="Next month"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-              className="p-2 text-[var(--text-2)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)]"
+              className="grid size-10 place-items-center"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           <button
             onClick={openAdd}
-            className="flex items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] px-3 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-sm font-bold text-[var(--on-accent)] shadow-sm transition-colors hover:bg-[var(--accent-press)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-label,var(--accent))]"
           >
             <Plus className="h-4 w-4" /> Add task
           </button>
@@ -200,7 +208,7 @@ export default function CalendarPage() {
         </div>
 
         {/* Month strip: Jan to Dec for the year in view */}
-        <div className="flex items-center gap-1 border-t border-[color-mix(in_srgb,var(--line)_7%,transparent)] px-2 py-2">
+        {showMonths && <div className="flex items-center gap-1 border-t border-[color-mix(in_srgb,var(--line)_7%,transparent)] px-2 py-2">
           <button aria-label="Previous year" onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear() - 1, currentMonth.getMonth(), 1))} className="shrink-0 rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronLeft className="h-4 w-4" /></button>
           <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {Array.from({ length: 12 }, (_, m) => {
@@ -210,7 +218,7 @@ export default function CalendarPage() {
               return (
                 <button
                   key={m}
-                  onClick={() => setCurrentMonth(month)}
+                  onClick={() => { setCurrentMonth(month); setShowMonths(false); }}
                   aria-pressed={selected}
                   aria-label={format(month, "MMMM yyyy")}
                   className={`relative min-w-0 flex-1 rounded-lg px-1 pb-2 pt-1.5 text-[11px] font-semibold transition-colors sm:text-xs ${selected ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-3)] hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)] hover:text-[var(--text-white)]"}`}
@@ -223,7 +231,7 @@ export default function CalendarPage() {
             })}
           </div>
           <button aria-label="Next year" onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear() + 1, currentMonth.getMonth(), 1))} className="shrink-0 rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
-        </div>
+        </div>}
 
         {/* Week headers */}
         <div className="grid grid-cols-7 border-y border-[color-mix(in_srgb,var(--line)_7%,transparent)]">

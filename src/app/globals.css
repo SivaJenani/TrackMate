@@ -12,6 +12,11 @@
    once here, never per component. */
 :root,
 [data-theme="dark"] {
+  --heat-empty: #1d2332;
+  --heat-outline: transparent;
+  --heat-low: #256782;
+  --heat-mid: #20a8cf;
+  --heat-high: #67e3ff;
   color-scheme: dark;
 
   --bg: #090D19;
@@ -83,16 +88,24 @@
 }
 
 [data-theme="light"] {
+  --heat-empty: #cde6ef;
+  --heat-outline: #6291a2;
+  --heat-low: #70e8ba;
+  --heat-mid: var(--accent);
+  --heat-high: #007e91;
   color-scheme: light;
 
-  --bg: #f4f6fa;
-  --surface: #ffffff;
-  --surface-2: #ffffff;
-  --surface-3: #f1f4f9;
-  --surface-4: #e6ebf2;
-  --surface-5: #eceff4;
-  --surface-sunk: #f7f9fc;
-  --bg-deep: #eef1f6;
+  --bg: #e7faff;
+  --surface: #f6fdff;
+  --surface-2: #f1fcff;
+  --surface-3: #dff7ff;
+  --surface-4: #c5eaf5;
+  --surface-5: #d3f5ff;
+  --surface-sunk: #e4f8ff;
+  --bg-deep: #dbf6ff;
+  --panel-shadow: 0 5px 18px rgb(12 95 119 / 9%);
+  --accent-fill: #36d2ff;
+  --accent-label: #075c73;
 
   --line: #0f172a;
   --text-white: #0b1520;
@@ -124,37 +137,194 @@
   --text-faint-2: #66727e;
   --placeholder: #8b98a5;
 
-  --accent: #0773a3;
+  --accent: #36d2ff;
   --logo-ring: #0f172a;
-  --logo-accent: #0f172a;
+  --logo-accent: #36d2ff;
   --accent-hover: #0679a1;
   --accent-deep: #0b5f78;
   --accent-soft: #0d7fa3;
   --accent-tint: #0b6b8a;
-  --accent-ink: #ffffff;
-  --accent-press: #055F80;
-  --on-accent: #ffffff;
+  --accent-ink: #06101a;
+  --accent-press: #18c1ee;
+  --on-accent: #090d19;
 
   --mint: #059669;
   --amber: #B45309;
   --orange: #C2410C;
 
-  --ok-bg: #dcfce7;
-  --ok-border: #a7f3d0;
-  --ok-text: #15803d;
-  --warn-bg: #fef3c7;
-  --warn-text: #a16207;
-  --err-bg: #fee2e2;
-  --err-border: #fecaca;
-  --err-text: #b91c1c;
+  --ok-bg: #9cf4c6;
+  --ok-border: #35ca88;
+  --ok-text: #075334;
+  --warn-bg: #ffdf79;
+  --warn-text: #633800;
+  --err-bg: #ffb3c2;
+  --err-border: #fa718f;
+  --err-text: #811231;
 
   --scrollbar: #cbd5e1;
   --shimmer-1: #f1f5f9;
   --shimmer-2: #e2e8f0;
 }
 
+[data-theme="light"] [data-icon-tone="goal"] {
+  background: #d9c4ff;
+  color: #6420a9;
+}
+
+[data-theme="light"] [data-icon-tone="habit"] {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+[data-theme="light"] [data-icon-tone="task"] {
+  background: #8de7ff;
+  color: var(--accent-label);
+}
+
+[data-theme="light"] [data-icon-tone="activity"] {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+[data-theme="light"] [data-stat-icon="streak"] {
+  color: #ad3c09;
+  fill: #ffac68;
+}
+
+[data-theme="light"] [data-stat-icon="record"] {
+  color: #895300;
+  fill: #ffd04a;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+.dashboard-redesign {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .topbar-actions svg,
+  .topbar-actions .topbar-avatar {
+    transition: transform 320ms ease-out, box-shadow 320ms ease-out;
+  }
+
+  .topbar-actions[data-compact="true"] svg,
+  .topbar-actions[data-compact="true"] .topbar-avatar {
+    transform: scale(.9);
+  }
+
+  .topbar-actions[data-compact="true"] .topbar-avatar {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+.dashboard-redesign::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 70% 18%, rgb(54 210 255 / 12%), transparent 48%),
+    url("/landing/cosmic-stars.webp") center top / 384px repeat;
+  mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  mix-blend-mode: screen;
+  opacity: .45;
+}
+
+[data-theme="light"] .dashboard-redesign::before {
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: multiply;
+  opacity: .2;
+}
+
+.dashboard-panel {
+  border-color: var(--border-soft);
+  background-color: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  box-shadow: inset 0 1px 0 var(--wash);
+}
+
+.dashboard-cosmos {
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--bg);
+}
+
+.dashboard-cosmos::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/landing/cosmic-stars.webp") center / 384px repeat;
+  mix-blend-mode: screen;
+}
+
+.cosmic-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, 300cqh);
+  aspect-ratio: 3 / 1;
+  transform: translate(-50%, -50%);
+  background: url("/landing/cosmic-discipline.webp") center / 100% 100%;
+  mix-blend-mode: screen;
+}
+
+.cosmic-spiral {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: url("/landing/cosmic-motion-mask.svg") center / 100% 100% no-repeat;
+}
+
+/* Align the clip's vortex with the fixed head in the panoramic artwork. */
+.cosmic-spiral video {
+  position: absolute;
+  left: 32%;
+  top: 0;
+  height: 100%;
+  width: auto;
+  mask-image: linear-gradient(90deg, transparent, black 13%, black 87%, transparent);
+}
+
+[data-theme="light"] .dashboard-cosmos::before,
+[data-theme="light"] .cosmic-art {
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="light"] .cosmic-particle {
+  background: #167b99;
+  box-shadow: 0 0 4px #36d2ff;
+}
+
+.cosmic-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: #d7f6ff;
+  box-shadow: 0 0 4px #91dfff;
+  animation: cosmic-drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes cosmic-drift {
+  from { transform: translate(-22px, 18px); opacity: .4; }
+  to { transform: translate(25px, -20px); opacity: .95; }
+}
+
+@media (max-width: 639px) {
+  .cosmic-art {
+    top: auto;
+    bottom: 0;
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-spiral { display: none; }
+  .cosmic-particle { animation: none; opacity: .55; }
 }
 
 body {

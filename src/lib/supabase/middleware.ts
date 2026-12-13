@@ -30,10 +30,9 @@ async function handleSession(request: NextRequest) {
     return NextResponse.redirect(url);
   };
 
-  // Demo mode has no real session but always behaves as a signed-in user, so the
-  // same routing rules apply: the landing page is not for them.
+  if (pathname === '/') return supabaseResponse;
+
   if (process.env.NEXT_PUBLIC_DISABLE_AUTH === 'true') {
-    if (pathname === '/') return redirectTo('/dashboard');
     if (pathname.startsWith('/auth') && !pathname.startsWith('/auth/callback')) {
       return redirectTo('/dashboard');
     }
@@ -70,11 +69,6 @@ async function handleSession(request: NextRequest) {
 
   if (!user && isProtected) {
     return redirectTo('/auth/login');
-  }
-
-  // Signed in: the landing page is not for them either.
-  if (user && pathname === '/') {
-    return redirectTo('/dashboard');
   }
 
   if (

@@ -66,6 +66,7 @@ export function DashboardLayout({ children, user, adminPath }: DashboardLayoutPr
       />
       <div className={collapsed ? "lg:pl-[68px] transition-[padding] duration-300" : "lg:pl-64 transition-[padding] duration-300"}>
         <TopBar
+          overHero={pathname === "/dashboard"}
           title={title}
           onMenuClick={() => setSidebarOpen(true)}
           user={user}
