@@ -17,7 +17,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-gradient-to-br from-cyan-50/30 via-white to-blue-50/20">
+      <body
+        className="min-h-screen bg-gradient-to-br from-cyan-50/30 via-white to-blue-50/20"
+        data-build={process.env.VERCEL_GIT_COMMIT_SHA ?? "local"}
+      >
         <script
           dangerouslySetInnerHTML={{
             __html:
