@@ -58,6 +58,10 @@
   --accent-tint: #9ceaff;
   --accent-ink: #06101a;
 
+  --mint: #34D399;
+  --amber: #FBBF24;
+  --orange: #F97316;
+
   --ok-bg: rgba(16, 185, 129, 0.18);
   --ok-border: rgba(16, 185, 129, 0.35);
   --ok-text: #6ee7b7;
@@ -118,6 +122,10 @@
   --accent-soft: #0d7fa3;
   --accent-tint: #0b6b8a;
   --accent-ink: #ffffff;
+
+  --mint: #059669;
+  --amber: #B45309;
+  --orange: #C2410C;
 
   --ok-bg: #dcfce7;
   --ok-border: #a7f3d0;

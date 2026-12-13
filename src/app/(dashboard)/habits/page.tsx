@@ -193,7 +193,7 @@ export default function HabitsPage() {
     const base = h.goal_days && h.goal_days > 0 ? h.goal_days : (isFuture(endOfMonth(monthAnchor)) ? elapsed : monthDays.length);
     return base ? Math.min(100, Math.round((done / base) * 100)) : 0;
   };
-  const statBlock = (label: string, value: React.ReactNode, color = "text-[#ecf0e5]") => (
+  const statBlock = (label: string, value: React.ReactNode, color = "text-[var(--text)]") => (
     <div>
       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">{label}</p>
       <p className={`mt-1 flex items-center gap-1.5 text-xl font-bold ${color}`}>{value}</p>
@@ -234,10 +234,10 @@ export default function HabitsPage() {
 
       {habits.length > 0 && (
         <div className="flex flex-wrap gap-x-10 gap-y-4">
-          {statBlock(`${format(monthAnchor, "MMMM")} completion`, `${monthPct}%`, "text-[#36d2ff]")}
-          {statBlock("Day streak", <><Flame className="h-4 w-4 text-[#F97316]" />{bestStreak}</>)}
+          {statBlock(`${format(monthAnchor, "MMMM")} completion`, `${monthPct}%`, "text-[var(--accent)]")}
+          {statBlock("Day streak", <><Flame className="h-4 w-4 text-[var(--orange)]" />{bestStreak}</>)}
           {statBlock("Checks this month", monthTotal)}
-          {statBlock("Active habits", habits.length, "text-[#34D399]")}
+          {statBlock("Active habits", habits.length, "text-[var(--mint)]")}
         </div>
       )}
 
@@ -250,7 +250,7 @@ export default function HabitsPage() {
             <p className="min-w-[130px] text-center text-sm font-semibold text-[var(--text)]">{format(monthAnchor, "MMMM yyyy")}</p>
             <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
           </div>
-          <div className="overflow-x-auto">
+          <div className="max-w-full min-w-0 overflow-x-auto">
             <table className="w-full min-w-[760px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
               <colgroup><col className="w-[132px] sm:w-[180px]" /><col className="w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[76px]" /><col className="w-[56px]" /></colgroup>
               <thead>
