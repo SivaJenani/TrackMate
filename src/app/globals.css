@@ -6,6 +6,40 @@
   --danger-hover: #CC0000;
 }
 
+/* Theme tokens. Dark values are the app's current colours exactly, so dark cannot shift. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090D19;
+  --surface: #0b1020;
+  --surface-2: #0F1424;
+  --surface-3: #151C30;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-soft: rgba(255, 255, 255, 0.05);
+  --text: #ecf0e5;
+  --text-strong: #f0f2e9;
+  --text-muted: #8fa0a6;
+  --text-dim: #5f6f76;
+  --accent: #36d2ff;
+  --accent-ink: #06101a;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #eef2f7;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-soft: rgba(15, 23, 42, 0.07);
+  --text: #16202e;
+  --text-strong: #0b1520;
+  --text-muted: #5b6b7c;
+  --text-dim: #7b8a99;
+  --accent: #0a8fba;
+  --accent-ink: #ffffff;
+}
+
 html {
   scroll-behavior: smooth;
 }

@@ -3,6 +3,7 @@
 import { Menu, Bell } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 interface TopBarProps {
   title?: string;
@@ -24,6 +25,7 @@ export function TopBar({ onMenuClick, notificationCount = 0, user }: TopBarProps
       </div>
 
       <div className="flex items-center gap-3">
+        <ThemeToggle />
         <Link
           href="/notifications"
           className="relative p-2 rounded-xl text-[#8fa0a6] hover:bg-white/5 transition-colors"

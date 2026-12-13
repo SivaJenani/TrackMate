@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/components/theme/ThemeProvider";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -42,6 +43,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   };
   const router = useRouter();
   const { signOut } = useAuth();
+  const { theme } = useTheme();
 
   const title = useMemo(() => pageTitles[pathname] || "Dashboard", [pathname]);
 
@@ -51,7 +53,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   };
 
   return (
-    <div className="app-dark min-h-screen bg-[#090D19]">
+    <div className={theme === "dark" ? "app-dark min-h-screen bg-[#090D19]" : "min-h-screen bg-[var(--bg)]"}>
       <Sidebar
         user={user}
         isOpen={sidebarOpen}
