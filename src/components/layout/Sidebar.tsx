@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -54,29 +53,9 @@ interface SidebarProps {
 export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
 
-  // Logo colours follow the theme. Dark keeps the original mark exactly.
-  // ?logo=0|1|2|3 pins a light-mode variant so they can be compared side by side.
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [logoVariant, setLogoVariant] = useState("1");
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("logo");
-    if (q) setLogoVariant(q);
-    const read = () => setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => mo.disconnect();
-  }, []);
-  const LIGHT_LOGOS: Record<string, { ring: string; accent: string }> = {
-    "0": { ring: "#FFFFFF", accent: "#36D2FF" },
-    "1": { ring: "var(--accent)", accent: "var(--accent)" },
-    "2": { ring: "#34D399", accent: "#34D399" },
-    "3": { ring: "#0F172A", accent: "#0F172A" },
-    "4": { ring: "#0F172A", accent: "#36D2FF" },
-  };
-  const logo = theme === "light"
-    ? (LIGHT_LOGOS[logoVariant] || LIGHT_LOGOS["1"])
-    : { ring: "#FFFFFF", accent: "#36D2FF" };
+  // The mark's colours come from the theme tokens (--logo-ring / --logo-accent):
+  // white ring in dark exactly as before, navy monochrome in light. Resolved by
+  // CSS, so it is right on the first paint and cannot drift from the theme.
 
   const label = (rail: boolean) =>
     cn(
@@ -112,7 +91,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
               rail && "group-hover:opacity-0"
             )}
           >
-            <LogoMark className="w-8 h-8" ring={logo.ring} accent={logo.accent} />
+            <LogoMark className="w-8 h-8" ring="var(--logo-ring)" accent="var(--logo-accent)" />
           </span>
           {rail && (
             <SidebarToggleIcon className="absolute w-5 h-5 text-[var(--text-white)] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />

@@ -54,6 +54,8 @@
   --placeholder: #66767c;
 
   --accent: #36d2ff;
+  --logo-ring: #ffffff;
+  --logo-accent: #36d2ff;
   --accent-hover: #00b4f0;
   --accent-deep: #1b6f8a;
   --accent-soft: #5ce0ff;
@@ -123,6 +125,8 @@
   --placeholder: #8b98a5;
 
   --accent: #0773a3;
+  --logo-ring: #0f172a;
+  --logo-accent: #0f172a;
   --accent-hover: #0679a1;
   --accent-deep: #0b5f78;
   --accent-soft: #0d7fa3;
