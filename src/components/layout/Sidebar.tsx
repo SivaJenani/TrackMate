@@ -67,7 +67,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
   const itemClass = (active: boolean, extra = "") =>
     cn(
       "flex items-center gap-3 h-10 px-[10px] rounded-xl text-sm font-medium transition-colors duration-200",
-      active ? "bg-[var(--accent)]/15 text-[var(--accent)]" : "text-[var(--text-muted)] hover:text-white hover:bg-[var(--surface-5)]",
+      active ? "bg-[var(--accent)]/15 text-[var(--accent)]" : "text-[var(--text-muted)] hover:text-[var(--text-white)] hover:bg-[var(--surface-5)]",
       extra
     );
 
