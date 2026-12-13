@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CheckSquare, Flame,
-  CalendarDays, Bell, Settings, X, LogOut, 
+  CalendarDays, Bell, Settings, X, LogOut, ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import LogoMark from "@/components/layout/Logo";
@@ -44,13 +44,14 @@ const navItems = [
 interface SidebarProps {
   user: { name: string; email: string; avatar_url: string };
   isOpen: boolean;
+  adminPath?: string;
   onClose: () => void;
   onSignOut?: () => void;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
 }
 
-export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, onToggleCollapse }: SidebarProps) {
+export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, onToggleCollapse, adminPath }: SidebarProps) {
   const pathname = usePathname();
 
   // The mark's colours come from the theme tokens (--logo-ring / --logo-accent):
@@ -136,6 +137,13 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
             </Link>
           );
         })}
+        {adminPath && (
+          <Link href={adminPath} prefetch={false} onClick={onClose} title={rail ? 'Admin' : undefined}
+            aria-label="Admin" className={itemClass(false)}>
+            <ShieldCheck aria-hidden="true" className="w-5 h-5 shrink-0" />
+            <span className={label(rail)}>Admin</span>
+          </Link>
+        )}
       </nav>
 
       {/* Footer */}

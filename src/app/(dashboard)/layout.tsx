@@ -3,7 +3,7 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function DashboardGroupLayout({
   children,
@@ -12,6 +12,21 @@ export default function DashboardGroupLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const userId = user?.id;
+  const [adminNav, setAdminNav] = useState<{ userId: string; path: string } | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    void fetch('/api/admin-navigation', { cache: 'no-store', signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data: { path?: unknown } | null) => {
+        if (!controller.signal.aborted && typeof data?.path === 'string' && /^\/manage-[a-f0-9]{32}$/.test(data.path)) {
+          setAdminNav({ userId, path: data.path });
+        }
+      }).catch(() => {});
+    return () => controller.abort();
+  }, [userId]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -34,6 +49,7 @@ export default function DashboardGroupLayout({
 
   return (
     <DashboardLayout
+      adminPath={adminNav?.userId === user.id ? adminNav.path : undefined}
       user={{
         name: user.user_metadata?.full_name || user.email?.split("@")[0] || "User",
         email: user.email || "",

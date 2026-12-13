@@ -9,6 +9,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
+  adminPath?: string;
   user: { name: string; email: string; avatar_url: string };
 }
 
@@ -23,7 +24,7 @@ const pageTitles: Record<string, string> = {
   "/settings": "Settings",
 };
 
-export function DashboardLayout({ children, user }: DashboardLayoutProps) {
+export function DashboardLayout({ children, user, adminPath }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
@@ -56,6 +57,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
     <div className="min-h-screen bg-[var(--bg)]">
       <Sidebar
         user={user}
+        adminPath={adminPath}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onSignOut={handleSignOut}
