@@ -199,6 +199,32 @@ export default function CalendarPage() {
           </div>
         </div>
 
+        {/* Month strip: Jan to Dec for the year in view */}
+        <div className="flex items-center gap-1 border-t border-[color-mix(in_srgb,var(--line)_7%,transparent)] px-2 py-2">
+          <button aria-label="Previous year" onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear() - 1, currentMonth.getMonth(), 1))} className="shrink-0 rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronLeft className="h-4 w-4" /></button>
+          <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {Array.from({ length: 12 }, (_, m) => {
+              const month = new Date(currentMonth.getFullYear(), m, 1);
+              const selected = isSameMonth(month, currentMonth);
+              const thisMonth = month.getFullYear() === now.getFullYear() && m === now.getMonth();
+              return (
+                <button
+                  key={m}
+                  onClick={() => setCurrentMonth(month)}
+                  aria-pressed={selected}
+                  aria-label={format(month, "MMMM yyyy")}
+                  className={`relative min-w-0 flex-1 rounded-lg px-1 pb-2 pt-1.5 text-[11px] font-semibold transition-colors sm:text-xs ${selected ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-3)] hover:bg-[color-mix(in_srgb,var(--line)_6%,transparent)] hover:text-[var(--text-white)]"}`}
+                >
+                  <span className="sm:hidden">{format(month, "MMMMM")}</span>
+                  <span className="hidden sm:inline">{format(month, "MMM")}</span>
+                  {thisMonth && <span className={`absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${selected ? "bg-[var(--on-accent)]" : "bg-[var(--accent)]"}`} />}
+                </button>
+              );
+            })}
+          </div>
+          <button aria-label="Next year" onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear() + 1, currentMonth.getMonth(), 1))} className="shrink-0 rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
+        </div>
+
         {/* Week headers */}
         <div className="grid grid-cols-7 border-y border-[color-mix(in_srgb,var(--line)_7%,transparent)]">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
