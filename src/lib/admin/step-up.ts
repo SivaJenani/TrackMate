@@ -6,6 +6,7 @@ import { adminService } from './server';
 type Session = { userId: string; sessionId: string };
 export const UNLOCK_SECONDS = 10 * 60;
 const COOKIE = 'trackmate-admin-unlock';
+const AUTHENTICATOR_COOKIE = 'trackmate-admin-authenticator';
 
 export function stepUpSecret() {
   const key = process.env.TRACKMATE_ADMIN_OTP_SECRET;
@@ -16,7 +17,7 @@ function signature(key: string, session: Session, deadline: string): string {
   return createHmac('sha256', key).update(`admin-email-v1:${session.userId}:${session.sessionId}:${deadline}`).digest('hex');
 }
 
-export async function adminUnlockDeadline(slug: string, session: Session) {
+export async function adminEmailDeadline(session: Session) {
   const key = stepUpSecret();
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!key || !raw || !/^\d{10}\.[a-f0-9]{64}$/.test(raw)) return null;
@@ -24,12 +25,27 @@ export async function adminUnlockDeadline(slug: string, session: Session) {
   const remaining = Number(deadline) - Math.floor(Date.now() / 1000);
   if (remaining <= 0 || remaining > UNLOCK_SECONDS) return null;
   if (!timingSafeEqual(Buffer.from(proof, 'hex'), Buffer.from(signature(key, session, deadline), 'hex'))) return null;
-  return await additionalFactorSatisfied({ slug, session }) ? Number(deadline) : null;
+  return Number(deadline);
 }
 
-// Future opt-in phone/authenticator factor. No second method is implied in this build.
-async function additionalFactorSatisfied(context: { slug: string; session: Session }): Promise<boolean> {
-  if (!context.slug || !context.session.sessionId) return false;
+function factorProof(key: string, session: Session, deadline: number, factorId: string) {
+  return createHmac('sha256', key).update(`admin-factor-v1:${session.userId}:${session.sessionId}:${deadline}:${factorId}`).digest('hex');
+}
+
+export async function adminFactorVerified(session: Session, deadline: number, factorId: string) {
+  const key = stepUpSecret();
+  const raw = (await cookies()).get(AUTHENTICATOR_COOKIE)?.value;
+  return !!key && !!raw && /^[a-f0-9]{64}$/.test(raw) &&
+    timingSafeEqual(Buffer.from(raw, 'hex'), Buffer.from(factorProof(key,session,deadline,factorId),'hex'));
+}
+
+export async function markAdminFactorVerified(slug: string,session: Session,deadline: number,factorId: string) {
+  const key = stepUpSecret();
+  const remaining = deadline - Math.floor(Date.now()/1000);
+  if (!key || remaining <= 0 || remaining > UNLOCK_SECONDS) return false;
+  (await cookies()).set(AUTHENTICATOR_COOKIE,factorProof(key,session,deadline,factorId),{
+    path:`/${slug}`,secure:process.env.NODE_ENV==='production',sameSite:'strict',httpOnly:true,maxAge:remaining,
+  });
   return true;
 }
 
@@ -58,7 +74,8 @@ export async function updateChallenge(session: Session, action: 'send' | 'verify
 }
 
 export async function clearAdminUnlock(slug: string) {
-  (await cookies()).set(COOKIE, '', {
+  const jar = await cookies();
+  for (const name of [COOKIE, AUTHENTICATOR_COOKIE]) jar.set(name, '', {
     path: `/${slug}`, expires: new Date(0), secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict', httpOnly: true,
   });

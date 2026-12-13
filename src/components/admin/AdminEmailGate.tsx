@@ -10,7 +10,7 @@ export default function AdminEmailGate({ slug }: { slug: string }) {
     <div className="w-full max-w-sm rounded-2xl border border-[#263248] bg-[#101727] p-6 sm:p-8">
       <ShieldCheck aria-hidden="true" className="mb-4 size-7 text-[#36d2ff]" />
       <h1 className="text-2xl font-semibold tracking-tight">Verify admin access</h1>
-      <p className="mt-2 text-sm leading-relaxed text-[#a6b2c5]">Get a six-digit code at your TrackMate email. Enter it here to unlock the admin panel for 10 minutes.</p>
+      <p className="mt-2 text-sm leading-relaxed text-[#a6b2c5]">Get a six-digit code at your TrackMate email. Enter it here, then verify your authenticator to open the admin panel.</p>
       {state.phase === 'sent' && <form action={action} className="mt-5 grid gap-3">
         <label htmlFor="admin-code" className="text-sm font-medium">Email code</label>
         <input type="text" id="admin-code" name="code" required autoComplete="one-time-code" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" className="min-h-11 w-full rounded-lg border border-[#34425c] bg-[#090D19] px-3 text-base tracking-[.2em] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#36d2ff]" />
