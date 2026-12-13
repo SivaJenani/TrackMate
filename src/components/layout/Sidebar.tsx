@@ -72,6 +72,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
     "1": { ring: "var(--accent)", accent: "var(--accent)" },
     "2": { ring: "#34D399", accent: "#34D399" },
     "3": { ring: "#0F172A", accent: "#0F172A" },
+    "4": { ring: "#0F172A", accent: "#36D2FF" },
   };
   const logo = theme === "light"
     ? (LIGHT_LOGOS[logoVariant] || LIGHT_LOGOS["1"])
