@@ -1,14 +1,11 @@
 ﻿import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, CheckSquare, Flame, Target } from "lucide-react";
 import LogoMark from "@/components/layout/Logo";
-import localFont from "next/font/local";
+import "@fontsource/anton/latin-400.css";
 import PlanSample from "@/components/landing/PlanSample";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import RevealSection from "@/components/landing/RevealSection";
 import "@fontsource-variable/manrope";
 import styles from "./home.module.css";
-
-// Xirod by Raymond Larabie (CC0).
-const xirod = localFont({ src: "./xirod.otf", weight: "400", display: "swap" });
 
 const features = [
   { id: "tasks", name: "Tasks", icon: CheckSquare, text: "Prioritize your next step" },
@@ -115,10 +112,9 @@ export default function HomePage() {
           <div className={styles.links}>
             <a href="#home">Home</a>
             <a href="#features">Features</a>
-            <a href="#today">Try a plan</a>
+            <a href="#today">View plan</a>
           </div>
           <div className={styles.actions}>
-            <ThemeToggle />
             <Link href={demo ? "/dashboard" : "/auth/login"}>
               {demo ? "Dashboard" : "Sign in"} <ArrowUpRight size={16} />
             </Link>
@@ -136,18 +132,21 @@ export default function HomePage() {
             </svg>
           </div>
           <div className={styles.copy}>
-            <h1 id="headline" className={xirod.className}>Think big<br /><span>Start today</span></h1>
+            <h1 id="headline">
+              <span>Think big</span>
+              <span>Start today</span>
+            </h1>
             <p>Plan your tasks, build habits and track your goals in one place</p>
             <div className={styles.buttons}>
               <Link className={styles.primary} href={startHref}>
                 {demo ? "Open dashboard" : "Get started"} <ArrowRight size={17} />
               </Link>
-              <a href="#today" className={styles.secondary}>Try a plan <ArrowDown size={15} /></a>
+              <a href="#today" className={styles.secondary}>View plan <ArrowDown size={15} /></a>
             </div>
           </div>
         </section>
 
-        <nav id="features" aria-label="TrackMate features" className={styles.features}>
+        <RevealSection as="nav" id="features" aria-label="TrackMate features" className={styles.features}>
           {features.map(({ id, name, icon: Icon, text }) => (
             <Link key={id} id={id} href={`/${id}`}>
               <Icon className={styles.icon} size={24} strokeWidth={1.7} />
@@ -155,7 +154,7 @@ export default function HomePage() {
               <ArrowUpRight className={styles.arrow} size={17} />
             </Link>
           ))}
-        </nav>
+        </RevealSection>
 
         <PlanSample demo={demo} startHref={startHref} />
       </main>

@@ -357,10 +357,10 @@ export default function TasksPage() {
   const deadlineInfo = (t: Task) => {
     if (!t.deadline) return null;
     const days = getDaysUntil(t.deadline);
-    if (days < 0) return { label: `Overdue · ${Math.abs(days)}d`, cls: "text-[#f0a0a0]" };
+    if (days < 0) return { label: `Overdue · ${Math.abs(days)}d`, cls: "font-semibold text-[var(--task-date,#f0a0a0)]" };
     if (days === 0) return { label: "Due today", cls: "text-[var(--accent)]" };
-    if (days === 1) return { label: "Tomorrow", cls: "text-[#9baab0]" };
-    return { label: format(new Date(t.deadline), "EEE, MMM d"), cls: "text-[#7d8e94]" };
+    if (days === 1) return { label: "Tomorrow", cls: "text-[var(--task-date,#9baab0)]" };
+    return { label: format(new Date(t.deadline), "EEE, MMM d"), cls: "text-[var(--task-date,#7d8e94)]" };
   };
 
   const laterList = laterTasks.length > 0 ? (
@@ -387,7 +387,7 @@ export default function TasksPage() {
   ) : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 lg:min-h-[calc(100vh-7rem)]">
+    <div className="task-workspace mx-auto flex w-full max-w-5xl flex-col gap-4 lg:min-h-[calc(100vh-7rem)]">
       <header className="shrink-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
@@ -420,7 +420,7 @@ export default function TasksPage() {
                 value={quickDeadline}
                 onChange={(e) => setQuickDeadline(e.target.value)}
                 aria-label="Deadline"
-                className="w-[126px] shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--bg)] px-2 py-1.5 text-[11.5px] leading-4 text-[var(--text-4)] focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none [color-scheme:dark]"
+                className="w-[126px] shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--bg)] px-2 py-1.5 text-[11.5px] leading-4 text-[var(--text-4)] focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none"
               />
               <Button variant="primary" type="submit" loading={quickAdding}>Add</Button>
               <button
@@ -520,7 +520,7 @@ export default function TasksPage() {
                     <button
                       onClick={() => toggleStatus(task)}
                       aria-label={done ? "Mark as not completed" : "Mark as completed"}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--text)]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
+                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
                     >
                       {done && <SketchIcon name="done" className="h-3 w-3" />}
                     </button>
@@ -549,7 +549,7 @@ export default function TasksPage() {
                     <button
                       onClick={() => toggleHabitDone(habit)}
                       aria-label={done ? `Mark ${habit.name} as not done` : `Complete ${habit.name}`}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--text)]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
+                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
                     >
                       {done && <SketchIcon name="done" className="h-3 w-3" />}
                     </button>
@@ -576,8 +576,6 @@ export default function TasksPage() {
               <button onClick={() => movePlan(movableToday, tomorrowStr)} className="font-medium text-[color-mix(in_srgb,var(--accent)_80%,transparent)] hover:text-[var(--accent)]">Move to tomorrow</button>
             </div>
           )}
-
-          <p className="mt-auto px-3.5 pb-2 text-[10.5px] leading-4 text-[var(--text-faint)]">Add the rest as it comes up - everything stays in this one list.</p>
           <div className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] leading-4 text-[var(--text-faint-2)]">
             {Math.max(planTotal - todayDone, 0)} left today
           </div>

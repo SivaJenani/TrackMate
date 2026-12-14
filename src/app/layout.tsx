@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import SiteActivity from "@/components/admin/SiteActivity";
-import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { StaleBuildWatcher } from "@/components/system/StaleBuildWatcher";
 
 export const metadata: Metadata = {
@@ -16,18 +15,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark">
       <body
-        className="min-h-screen bg-gradient-to-br from-cyan-50/30 via-white to-blue-50/20"
+        className="min-h-screen bg-[var(--bg)]"
         data-build={process.env.VERCEL_GIT_COMMIT_SHA ?? "local"}
       >
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var t=localStorage.getItem('trackmate-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark';}catch(e){document.documentElement.dataset.theme='dark';}})();",
-          }}
-        />
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
         <StaleBuildWatcher />
         <SiteActivity />
         <Toaster

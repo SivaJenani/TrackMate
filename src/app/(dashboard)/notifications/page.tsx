@@ -76,13 +76,13 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="inbox-workspace mx-auto w-full max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-[var(--text)]">Inbox</h2>
           <p className="mt-1 text-sm text-[var(--text-muted)]">{unread > 0 ? `${unread} unread of ${items.length}` : `${items.length} notifications, all read`}</p>
         </div>
-        <button onClick={markAllRead} disabled={unread === 0} className="flex items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] px-3 py-2 text-sm font-medium text-[var(--text)] hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-40">
+        <button onClick={markAllRead} disabled={unread === 0} className="mark-read flex items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] px-3 py-2 text-sm font-medium text-[var(--text)] hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-40">
           <CheckCheck className="h-4 w-4" /> Mark all read
         </button>
       </div>

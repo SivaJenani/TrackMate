@@ -211,10 +211,10 @@ export default function HabitsPage() {
     const c = habit.color || "#36d2ff";
     return (
       <button
-        disabled={future} onClick={() => toggleLog(habit.id, d)}
+        aria-pressed={logged} disabled={future} onClick={() => toggleLog(habit.id, d)}
         aria-label={`${habit.name}, ${format(d, "MMM d")}, ${logged ? "completed" : "not completed"}`}
         className={`mx-auto flex ${size} items-center justify-center rounded-[22%] border transition-colors ${logged ? "" : "border-[color-mix(in_srgb,var(--line)_12%,transparent)] bg-[color-mix(in_srgb,var(--line)_2%,transparent)] hover:border-[var(--accent)]/50"} ${future ? "cursor-not-allowed opacity-25" : ""}`}
-        style={logged ? { borderColor: `${c}CC`, backgroundColor: `${c}12` } : undefined}
+        style={logged ? { borderColor: `var(--habit-check, ${c}CC)`, backgroundColor: `var(--habit-check, ${c}12)` } : undefined}
       >
         {logged && <Check className="h-[72%] w-[72%]" color={c} strokeWidth={3.5} />}
       </button>
@@ -233,7 +233,7 @@ export default function HabitsPage() {
       </div>
 
       {habits.length > 0 && (
-        <div className="flex flex-wrap gap-x-10 gap-y-4">
+        <div className="habit-stats flex flex-wrap gap-x-10 gap-y-4">
           {statBlock(`${format(monthAnchor, "MMMM")} completion`, `${monthPct}%`, "text-[var(--accent)]")}
           {statBlock("Day streak", <><Flame className="h-4 w-4 text-[var(--orange)]" />{bestStreak}</>)}
           {statBlock("Checks this month", monthTotal)}
@@ -244,15 +244,15 @@ export default function HabitsPage() {
       {habits.length === 0 ? (
         <EmptyState icon={Flame} title="No habits yet" description="Start building consistent habits!" actionLabel="Add Habit" onAction={openCreateModal} />
       ) : view === "month" ? (
-        <div>
+        <div className="habit-matrix">
           <div className="mb-4 flex items-center justify-center gap-4">
             <button aria-label="Previous month" onClick={() => setMonthAnchor(addMonths(monthAnchor, -1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronLeft className="h-4 w-4" /></button>
             <p className="min-w-[130px] text-center text-sm font-semibold text-[var(--text)]">{format(monthAnchor, "MMMM yyyy")}</p>
             <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
           </div>
           <div className="max-w-full min-w-0 overflow-x-auto">
-            <table className="w-full min-w-[620px] table-fixed lg:min-w-0 border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
-              <colgroup><col className="w-[120px] sm:w-[180px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /><col className="w-[48px] sm:w-[56px]" /></colgroup>
+            <table className="w-full min-w-[1050px] table-fixed border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
+              <colgroup><col className="w-[120px] sm:w-[196px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /><col className="w-[48px] sm:w-[56px]" /></colgroup>
               <thead>
                 <tr>
                   <th className="sticky left-0 z-20 bg-[var(--bg)] pb-2 pr-2" />
@@ -273,7 +273,7 @@ export default function HabitsPage() {
                   return (
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] bg-[var(--bg)] py-2.5 pr-2">
-                        <div className="flex items-center gap-2.5"><span className="w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /><span className="block max-w-[120px] truncate text-sm font-medium text-[var(--text-soft)]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
+                        <div className="flex items-center gap-1.5"><span className="hidden sm:block w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /><span className="block min-w-0 break-words text-xs sm:text-sm font-medium text-[var(--text-soft)]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
                       </td>
                       <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[color-mix(in_srgb,var(--accent)_90%,transparent)]">{goalPct(habit)}%</span></td>
                       {monthDays.map((d) => (
@@ -287,7 +287,7 @@ export default function HabitsPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[10px] text-[var(--text-dim)] lg:hidden">Swipe the grid sideways to see the rest of the month.</p>
+          <p className="mt-2 text-[10px] text-[var(--text-dim)] xl:hidden">Swipe the grid sideways to see the rest of the month.</p>
         </div>
       ) : (
         <div className="space-y-3">

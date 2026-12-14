@@ -37,19 +37,15 @@ function chipStyle(t: Task) {
   return "";
 }
 
-function accentOf(t: Task) {
-  return taskAccent(t, isOverdue(t));
-}
-
-function dotStyle(t: Task) {
-  return { backgroundColor: accentOf(t) };
-}
-
 function timeOf(t: Task) {
   if (!t.deadline) return "";
   const d = new Date(t.deadline);
   if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0) return "";
   return format(d, "h:mm a");
+}
+
+function accentOf(t: Task) {
+  return taskAccent(t, isOverdue(t));
 }
 
 export default function CalendarPage() {
@@ -132,13 +128,14 @@ export default function CalendarPage() {
   const monthIndex = currentMonth.getMonth();
 
   return (
-    <div className="space-y-5">
+    <div className="calendar-workspace space-y-5">
       <div>
         <h2 className="text-2xl font-bold text-[var(--text)]">Calendar</h2>
-        <div className="mt-4 inline-flex gap-0.5 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[color-mix(in_srgb,var(--line)_2%,transparent)] p-1">
+        <div className="calendar-filters mt-4 inline-flex gap-0.5 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[color-mix(in_srgb,var(--line)_2%,transparent)] p-1">
           {FILTERS.map((f) => (
             <button
               key={f.id}
+              aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={`rounded-lg px-2.5 py-1.5 text-[13px] sm:px-3 sm:text-sm font-medium transition-colors ${
                 filter === f.id ? "bg-[color-mix(in_srgb,var(--line)_9%,transparent)] text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -296,7 +293,7 @@ export default function CalendarPage() {
                 {/* Mobile dots */}
                 <div className={`flex flex-wrap justify-center gap-0.5 sm:hidden ${inMonth ? "" : "opacity-50"}`}>
                   {dayTasks.slice(0, 4).map((t) => (
-                    <span key={t.id} className="h-1.5 w-1.5 rounded-full" style={dotStyle(t)} />
+                    <span key={t.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentOf(t) }} />
                   ))}
                 </div>
               </div>
@@ -319,7 +316,7 @@ export default function CalendarPage() {
         ) : (
           mobileTasks.map((t) => (
             <div key={t.id} className="flex items-stretch gap-3 rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[color-mix(in_srgb,var(--line)_3%,transparent)] p-3">
-              <span className={`w-1 shrink-0 rounded-full ${dotStyle(t)}`} />
+              <span className="w-1 shrink-0 rounded-full" style={{ backgroundColor: accentOf(t) }} />
               <div className="min-w-0 flex-1">
                 <p className={`text-sm font-semibold ${t.status === "completed" ? "text-[var(--text-muted)] line-through" : "text-[var(--text)]"}`}>{t.title}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">

@@ -11,7 +11,7 @@ export default function CosmicBackdrop() {
       {Array.from({ length: 44 }, (_, i) => (
         <i key={i} className="cosmic-particle" style={{
           left: `${(i * 37 + 7) % 101}%`,
-          top: `${(i * 53 + 11) % 97}%`,
+          top: `${(i * 53 + 11) % 77}%`,
           width: 1 + i % 3,
           height: 1 + i % 3,
           animationDelay: `-${i * 3}s`,

@@ -95,7 +95,13 @@
   --heat-high: #007e91;
   color-scheme: light;
 
-  --bg: #e7faff;
+  --bg: #36d2ff;
+  --goal-ink: #000;
+  --goal-surface: var(--surface-2);
+  --goal-progress: #00495b;
+  --goal-badge: #b6f1ff;
+  --goal-border: #65cadd;
+  --task-date: #224850;
   --surface: #f6fdff;
   --surface-2: #f1fcff;
   --surface-3: #dff7ff;
@@ -104,11 +110,11 @@
   --surface-sunk: #e4f8ff;
   --bg-deep: #dbf6ff;
   --panel-shadow: 0 5px 18px rgb(12 95 119 / 9%);
-  --accent-fill: #36d2ff;
-  --accent-label: #075c73;
+  --accent-fill: #a6edff;
+  --accent-label: #000;
 
   --line: #0f172a;
-  --text-white: #0b1520;
+  --text-white: #000;
 
   --wash: rgba(15, 23, 42, 0.04);
   --wash-2: rgba(15, 23, 42, 0.07);
@@ -121,83 +127,226 @@
   --ring-select: #16202e;
   --ring-soft: rgba(15, 23, 42, 0.55);
 
-  --text: #1b2635;
-  --text-strong: #0b1520;
-  --text-bright: #17202c;
-  --text-soft: #2b3646;
-  --text-2: #33414f;
-  --text-3: #3f4e5d;
-  --text-4: #4c5c6b;
-  --text-muted: #5c6b7a;
-  --text-muted-2: #64727f;
-  --text-muted-3: #5d6b77;
-  --text-dim: #5f6d7c;
-  --text-faint: #64727f;
-  --text-dim-2: #5f6d7c;
-  --text-faint-2: #66727e;
+  --text: #000;
+  --text-strong: #000;
+  --text-bright: #000;
+  --text-soft: #000;
+  --text-2: #000;
+  --text-3: #000;
+  --text-4: #000;
+  --text-muted: #000;
+  --text-muted-2: #000;
+  --text-muted-3: #000;
+  --text-dim: #000;
+  --text-faint: #000;
+  --text-dim-2: #000;
+  --text-faint-2: #000;
   --placeholder: #8b98a5;
 
-  --accent: #36d2ff;
-  --logo-ring: #0f172a;
-  --logo-accent: #36d2ff;
-  --accent-hover: #0679a1;
-  --accent-deep: #0b5f78;
-  --accent-soft: #0d7fa3;
-  --accent-tint: #0b6b8a;
-  --accent-ink: #06101a;
+  --accent: #00384d;
+  --logo-ring: #000;
+  --logo-accent: #000;
+  --accent-hover: #000;
+  --accent-deep: #000;
+  --accent-soft: #000;
+  --accent-tint: #000;
+  --accent-ink: #000;
   --accent-press: #18c1ee;
-  --on-accent: #090d19;
+  --on-accent: #000;
 
-  --mint: #059669;
-  --amber: #B45309;
-  --orange: #C2410C;
-
-  --ok-bg: #9cf4c6;
-  --ok-border: #35ca88;
-  --ok-text: #075334;
-  --warn-bg: #ffdf79;
-  --warn-text: #633800;
-  --err-bg: #ffb3c2;
-  --err-border: #fa718f;
-  --err-text: #811231;
+  --mint: #005268;
+  --amber: #09313b;
+  --orange: #004255;
+  --ok-bg: #a1eaff;
+  --ok-border: #00708a;
+  --ok-text: #002b36;
+  --warn-bg: #7ce4ff;
+  --warn-text: #071417;
+  --err-bg: #cbf5ff;
+  --err-border: #172326;
+  --err-text: #000;
 
   --scrollbar: #cbd5e1;
   --shimmer-1: #f1f5f9;
   --shimmer-2: #e2e8f0;
 }
 
-[data-theme="light"] [data-icon-tone="goal"] {
-  background: #d9c4ff;
-  color: #6420a9;
+[data-theme="light"] [data-icon-tone] {
+  background: #95eaff;
+  color: #001419;
 }
 
-[data-theme="light"] [data-icon-tone="habit"] {
-  background: var(--ok-bg);
-  color: var(--ok-text);
-}
-
-[data-theme="light"] [data-icon-tone="task"] {
-  background: #8de7ff;
-  color: var(--accent-label);
-}
-
-[data-theme="light"] [data-icon-tone="activity"] {
-  background: var(--warn-bg);
-  color: var(--warn-text);
-}
-
-[data-theme="light"] [data-stat-icon="streak"] {
-  color: #ad3c09;
-  fill: #ffac68;
-}
-
-[data-theme="light"] [data-stat-icon="record"] {
-  color: #895300;
-  fill: #ffd04a;
+[data-theme="light"] [data-stat-icon] {
+  color: #001419;
+  fill: var(--bg);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+.dash-summary {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-theme="light"] .workspace {
+  --checked-ink: white;
+  --placeholder: #37494e;
+  --surface: #edfbff;
+  --surface-2: #e3f9ff;
+  --surface-3: #acecff;
+  --surface-sunk: #cff5ff;
+  --surface-5: #9aeaff;
+  --accent: #061417;
+  --accent-fill: #061417;
+  --accent-press: #113840;
+  --on-accent: #9cedff;
+  --accent-ink: #9cedff;
+  --panel-shadow: 0 3px 12px rgb(0 42 53 / 6%);
+  background: var(--bg);
+}
+
+[data-theme="light"] .workspace-nav {
+  background: #b6f1ff;
+  border-right: 1px solid #079bc0;
+}
+
+[data-theme="light"] .workspace-nav [aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+[data-theme="light"] .calendar-workspace [aria-label="Choose month"] > span {
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="light"] .workspace main > :not(.dashboard-redesign) {
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+[data-theme="light"] .workspace :is(.calendar-workspace, .inbox-workspace) {
+  --accent-press: #085972;
+  --text-dim-2: #617280;
+}
+
+[data-theme="light"] .calendar-filters,
+[data-theme="light"] .inbox-workspace .mark-read {
+  background: var(--surface-2);
+}
+
+[data-theme="light"] .calendar-filters button[aria-pressed="true"] {
+  background: #bcefff;
+}
+
+[data-theme="light"] .workspace .task-workspace {
+  min-height: auto;
+}
+
+[data-theme="light"] .task-workspace input[type="date"] {
+  background: var(--surface-sunk);
+}
+
+[data-theme="light"] .goal-tabs {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+[data-theme="light"] .goal-tabs button {
+  padding-inline: clamp(.4rem, 2vw, 1rem);
+}
+
+[data-theme="light"] :is(.habit-stats, .habit-matrix, .dash-stats, .dash-streaks) {
+  border: 1px solid #16aacc;
+  border-radius: 1rem;
+  background: var(--surface-2);
+  box-shadow: var(--panel-shadow);
+}
+
+[data-theme="light"] .habit-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 1.25rem;
+  gap: 1rem;
+
+}
+
+[data-theme="light"] .habit-matrix {
+  --bg: var(--surface-2);
+  --habit-check: #073c50;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+}
+
+[data-theme="light"] .habit-matrix button[aria-pressed="false"] {
+  border-color: #8faeba;
+  background: #edf8fc;
+}
+
+[data-theme="light"] .habit-matrix button[aria-pressed="true"] svg {
+  stroke: white;
+}
+
+[data-theme="light"] .habit-matrix button[aria-pressed]:disabled {
+  opacity: .55;
+  border-style: dashed;
+}
+
+[data-theme="light"] .habit-matrix button[aria-pressed]:enabled:hover {
+  outline: 2px solid #009dc9;
+}
+
+[data-theme="light"] .dashboard-redesign {
+  background: transparent;
+}
+
+[data-theme="light"] .dash-stats {
+  gap: 0;
+  background: #a9efff;
+}
+
+[data-theme="light"] .dash-stats > * {
+  padding: clamp(.65rem, 1.4vw, 1.35rem);
+  gap: .35rem;
+}
+
+[data-theme="light"] .dash-modules {
+  padding-inline: 0;
+}
+
+[data-theme="light"] .dash-habits {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+@media (max-width: 24rem) {
+  .dash-heatmap {
+    width: 100%;
+    grid-template-columns: 1.75rem repeat(12, minmax(0, 1fr));
+    gap: .2rem;
+  }
+  .dash-streaks li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .25rem;
+  }
+  .dash-streaks li > span:last-child { grid-column: 2; grid-row: 1; }
+  .dash-streaks li > span:nth-child(2):not(:last-child) {
+    margin-left: 1.5rem;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 48rem) {
+  [data-theme="light"] .habit-stats { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (min-width: 75rem) {
+  [data-theme="light"] .dash-summary {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
 }
 
 .dashboard-redesign {
@@ -205,7 +354,54 @@ html {
   isolation: isolate;
 }
 
+@keyframes dashboard-slide {
+  from { transform: translate3d(-.65em, 0, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes dashboard-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .dashboard-redesign [data-revealed] {
+    animation: dashboard-slide 1s cubic-bezier(.25,.55,.25,1) var(--panel-delay, 0s) backwards;
+  }
+  .dash-stats > :nth-child(even) { --panel-delay: .1s; }
+  @media (min-width: 40rem) {
+    .dash-habits > :nth-child(even) { --panel-delay: .1s; }
+  }
+  @media (min-width: 64rem) {
+    .dashboard-details > :nth-child(2) { --panel-delay: .1s; }
+    .dashboard-details > :nth-child(3), .dash-stats > :nth-child(3) { --panel-delay: .2s; }
+    .dash-stats > :nth-child(4) { --panel-delay: .3s; }
+  }
+  @media (min-width: 80rem) {
+    .dash-habits > :nth-child(4n+3) { --panel-delay: .2s; }
+    .dash-habits > :nth-child(4n) { --panel-delay: .3s; }
+  }
+  .dashboard-details > [data-revealed] :is(.dash-plot, .dash-goal-fill) {
+    animation: dashboard-draw 1.25s cubic-bezier(.32,0,.22,1) calc(.2s + var(--panel-delay, 0s)) backwards;
+  }
+  .dashboard-redesign [data-revealed]:focus-within,
+  .dashboard-details > [data-revealed]:focus-within .dash-plot {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  .dash-headline > span {
+    display: inline-block;
+    animation: dashboard-slide 1.35s cubic-bezier(.28, 0, .2, 1) backwards;
+  }
+  .dash-headline > span:nth-of-type(2) { animation-delay: .1s; }
+  .dash-headline > span:nth-of-type(3) { animation-delay: .2s; }
+
+  /* Keep both words in sync when they share a line on wide phones. */
+  @media (min-width: 440px) and (max-width: 639px) {
+    .dash-headline > span:nth-of-type(3) { animation-delay: .1s; }
+  }
+
   .topbar-actions svg,
   .topbar-actions .topbar-avatar {
     transition: transform 320ms ease-out, box-shadow 320ms ease-out;
@@ -227,11 +423,12 @@ html {
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 70% 18%, rgb(54 210 255 / 12%), transparent 48%),
+  background: radial-gradient(ellipse at 70% 18%, rgb(91 158 203 / 11%), transparent 46%),
+    radial-gradient(ellipse at 20% 65%, rgb(76 118 177 / 9%), transparent 50%),
     url("/landing/cosmic-stars.webp") center top / 384px repeat;
   mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
   mix-blend-mode: screen;
-  opacity: .45;
+  opacity: .58;
 }
 
 [data-theme="light"] .dashboard-redesign::before {
@@ -240,10 +437,30 @@ html {
   opacity: .2;
 }
 
-.dashboard-panel {
-  border-color: var(--border-soft);
-  background-color: color-mix(in srgb, var(--surface-2) 72%, transparent);
-  box-shadow: inset 0 1px 0 var(--wash);
+.dashboard-details > .dashboard-panel,
+.dashboard-chart {
+  border: 1px solid color-mix(in srgb, var(--line) 10%, transparent);
+  border-radius: 1rem;
+}
+
+[data-theme="light"] .dashboard-redesign .dash-headline .dash-accent { color: #000; }
+
+[data-theme="light"] .dashboard-redesign {
+  --accent: #00495b;
+  --on-accent: #fff;
+  --dashboard-check: var(--on-accent);
+  --heat-low: #75c5d5;
+  --heat-mid: #18869f;
+  --heat-high: #07566d;
+  --chart-grid: #addde8;
+}
+
+[data-theme="light"] .dashboard-details > .dashboard-panel,
+[data-theme="light"] .dashboard-chart,
+[data-theme="light"] .dashboard-panel article {
+  background: var(--surface-2);
+  border: 1px solid #16aacc;
+  box-shadow: 0 3px 12px rgb(18 80 105 / 5%);
 }
 
 .dashboard-cosmos {
@@ -252,6 +469,7 @@ html {
   overflow: hidden;
   isolation: isolate;
   background-color: var(--bg);
+  mask-image: linear-gradient(black 94%, transparent);
 }
 
 .dashboard-cosmos::before {
@@ -273,11 +491,67 @@ html {
   mix-blend-mode: screen;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  /* Sample only the original crown and grass, feathering back into the still image. */
+  .cosmic-art::before,
+  .cosmic-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+  }
+  .cosmic-art::before {
+    mask-image: radial-gradient(ellipse .32% .68% at 61.61% 83.25%, black 35%, transparent);
+    transform-origin: 61.61% 83.75%;
+    animation: crown-wind 7s ease-in-out infinite;
+  }
+  .cosmic-art::after {
+    mask-image: url("/landing/ridge-mask.svg");
+    mask-size: 100% 100%;
+    transform-origin: 50% 90%;
+    animation: ridge-wind 7s ease-in-out infinite;
+  }
+}
+
+@keyframes crown-wind {
+  0%, 100% { transform: skewX(6deg); }
+  45% { transform: skewX(-14deg); }
+  75% { transform: skewX(-3deg); }
+}
+
+@keyframes ridge-wind {
+  0%, 100% { transform: translateX(-.08%) skewX(2deg); }
+  45% { transform: translateX(.16%) skewX(-3deg); }
+  75% { transform: translateX(.04%) skewX(-1deg); }
+}
+
 .cosmic-spiral {
   position: absolute;
   inset: 0;
   overflow: hidden;
   mask: url("/landing/cosmic-motion-mask.svg") center / 100% 100% no-repeat;
+}
+
+/* Keep the rotating strands inside the sky mask, clear of the head and torso. */
+@media (prefers-reduced-motion: no-preference) {
+  .cosmic-spiral::after {
+    content: "";
+    position: absolute;
+    left: 61.2%;
+    top: 25.7%;
+    width: 50%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: url("/landing/cosmic-arms.webp") center / contain no-repeat;
+    mask-image: radial-gradient(closest-side, transparent 15%, black 24% 43%, transparent 74%);
+    mix-blend-mode: screen;
+    opacity: .72;
+    animation: cosmic-turn 72s linear infinite;
+  }
+}
+
+@keyframes cosmic-turn {
+  to { transform: rotate(1turn); }
 }
 
 /* Align the clip's vortex with the fixed head in the panoramic artwork. */
@@ -316,9 +590,10 @@ html {
 
 @media (max-width: 639px) {
   .cosmic-art {
-    top: auto;
-    bottom: 0;
-    transform: translateX(-50%);
+    width: max(100cqw, 300cqh);
+    left: 74%;
+    transform: translate(-61.5%, -50%);
+    mask-image: linear-gradient(to bottom, #0004, #000e 24%, #0004 10rem, #0003 calc(100% - 7rem), black 87%, transparent);
   }
 }
 

@@ -68,7 +68,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
     );
 
   const renderContent = (rail: boolean, drawer = false) => (
-    <div className="flex flex-col h-full w-full bg-[var(--bg)] text-[var(--text-white)]">
+    <div className="workspace-nav flex flex-col h-full w-full bg-[var(--bg)] text-[var(--text-white)]">
       {/* Header: logo (becomes the expand button in the rail) + collapse toggle */}
       <div className="flex items-center h-[68px] px-[13px] shrink-0">
         <button
@@ -126,6 +126,7 @@ export function Sidebar({ user, isOpen, onClose, onSignOut, collapsed = false, o
               onClick={onClose}
               title={rail ? item.label : undefined}
               aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
               className={itemClass(isActive)}
             >
               <item.icon className="w-5 h-5 shrink-0" />

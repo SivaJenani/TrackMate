@@ -281,9 +281,9 @@ export default function GoalsPage() {
             </div>
             <div className="flex flex-wrap gap-1.5 sm:ml-auto sm:gap-2">
               {stats.map((x) => (
-                <span key={x.label} className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm" style={{ borderColor: x.color + "55", backgroundColor: x.color + "14", color: x.color }}>
+                <span key={x.label} className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm" style={{ borderColor: `var(--goal-border, ${x.color}55)`, backgroundColor: `var(--goal-badge, ${x.color}14)`, color: `var(--goal-ink, ${x.color})` }}>
                   <SketchIcon name={x.icon} className="h-3.5 w-3.5" />
-                  <span className="font-semibold tabular-nums">{x.n}</span>
+                  <span className="font-semibold tabular-nums text-[var(--goal-ink,inherit)]">{x.n}</span>
                   <span className="text-[var(--text-3)]">{x.label}</span>
                 </span>
               ))}
@@ -292,7 +292,7 @@ export default function GoalsPage() {
         );
       })()}
 
-      <Tabs tabs={tabs} defaultTab={filter} onChange={setFilter} />
+      <Tabs className="goal-tabs" tabs={tabs} defaultTab={filter} onChange={setFilter} />
 
       {loading ? (
         <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-32 animate-pulse rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface-2)]" />)}</div>
@@ -312,16 +312,16 @@ export default function GoalsPage() {
             return (
               <motion.div key={goal.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
                 className="group rounded-2xl border px-4 py-4 transition-colors sm:px-5"
-                style={{ borderColor: col + "40", backgroundColor: col + "0d" }}>
+                style={{ borderColor: `var(--goal-border, ${col}40)`, backgroundColor: `var(--goal-surface, ${col}0d)` }}>
                 <div className="flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold tabular-nums" style={{ color: col, borderColor: col + "99", backgroundColor: col + "1a" }}>{i + 1}</span>
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold tabular-nums" style={{ color: `var(--goal-ink, ${col})`, borderColor: `var(--goal-border, ${col}99)`, backgroundColor: `var(--goal-badge, ${col}1a)` }}>{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="break-words text-base font-semibold leading-snug text-[var(--text-strong)]">{goal.title}</h3>
                         {goal.description && <p className="mt-0.5 text-sm text-[var(--text-muted-2)]">{goal.description}</p>}
                       </div>
-                      <Icon className="mt-0.5 h-6 w-6 shrink-0" style={{ color: col }} strokeWidth={1.6} />
+                      <Icon className="mt-0.5 h-6 w-6 shrink-0" style={{ color: `var(--goal-ink, ${col})` }} strokeWidth={1.6} />
                     </div>
 
                     <div className="mt-3 flex items-center gap-3">
@@ -330,7 +330,7 @@ export default function GoalsPage() {
                           const fill = Math.min(100, Math.max(0, (pct - k * 10) * 10));
                           return (
                             <span key={k} className="h-2 flex-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_8%,transparent)]">
-                              <span className="block h-full rounded-full transition-all duration-500" style={{ width: fill + "%", backgroundColor: col }} />
+                              <span className="block h-full rounded-full transition-all duration-500" style={{ width: fill + "%", backgroundColor: `var(--goal-progress, ${col})` }} />
                             </span>
                           );
                         })}
@@ -340,8 +340,8 @@ export default function GoalsPage() {
 
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted-2)]">
-                        <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: st.color }}>
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: st.color }} />{st.label}
+                        <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: `var(--goal-ink, ${st.color})` }}>
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: `var(--goal-progress, ${st.color})` }} />{st.label}
                         </span>
                         {goal.target_date && <span className="inline-flex items-center gap-1 text-[var(--text-3)]"><SketchIcon name="calendar" className="h-3.5 w-3.5" />{formatDate(goal.target_date)}</span>}
                         <button onClick={() => setExpandedGoal(open ? null : goal.id)} className="inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)]">

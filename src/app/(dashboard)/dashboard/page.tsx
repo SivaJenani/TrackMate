@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import RevealSection from "@/components/landing/RevealSection";
 import CosmicBackdrop from "@/components/landing/CosmicBackdrop";
 import { Activity, ArrowUpRight, CheckSquare, Flame, Target, Trophy, Zap } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -46,14 +47,14 @@ function Ring({ value, size = 92 }: { value: number; size?: number }) {
   const circumference = 2 * Math.PI * radius;
   const safe = Math.max(0, Math.min(100, value));
   return <svg aria-label={`${safe}% complete`} role="img" width={size} height={size} viewBox="0 0 100 100" className="shrink-0 -rotate-90">
-    <circle cx="50" cy="50" r={radius} fill="none" stroke="rgba(54,210,255,.12)" strokeWidth="8" />
+    <circle cx="50" cy="50" r={radius} fill="none" stroke="var(--chart-grid, rgba(54,210,255,.12))" strokeWidth="8" />
     <circle cx="50" cy="50" r={radius} fill="none" stroke={CYAN} strokeWidth="8" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - safe / 100)} />
     <text x="50" y="53" textAnchor="middle" dominantBaseline="middle" className="rotate-90" transform="rotate(90 50 50)" fill="var(--text-strong)" fontSize="20" fontWeight="700">{safe}%</text>
   </svg>;
 }
 
 function panel(extra = "") {
-  return `dashboard-panel rounded-2xl border ${extra}`;
+  return `dashboard-panel ${extra}`;
 }
 
 function MiniRing({ value, size = 64 }: { value: number; size?: number }) {
@@ -70,7 +71,7 @@ function MiniRing({ value, size = 64 }: { value: number; size?: number }) {
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-4 py-8 text-center text-xs text-[var(--text-muted-2)]">{text}</p>;
+  return <p className="flex flex-1 items-center justify-center px-4 py-8 text-center text-xs text-[var(--text-muted-2)]">{text}</p>;
 }
 
 function CardHead({ icon: Icon, tone, title, sub, right }: { icon: typeof Target; tone: "goal" | "habit" | "task" | "activity"; title: string; sub?: string; right?: React.ReactNode }) {
@@ -285,57 +286,61 @@ export default function DashboardPage() {
       .dashboard-redesign .recharts-cartesian-axis-tick-value { fill: var(--text-3); }
     `}</style>
 
-    <section className="relative isolate -mx-4 -mt-20 flex flex-col justify-center overflow-hidden bg-[var(--bg)] px-6 pt-24 pb-[calc(33.333%+1rem)] sm:aspect-[3/1] sm:px-8 sm:pb-8 lg:-mx-6 lg:-mt-[5.5rem] lg:px-10 lg:pt-28 lg:pb-10">
+    <section className="relative isolate -mx-4 -mt-20 flex flex-col justify-center overflow-hidden px-6 pt-40 pb-28 sm:aspect-[3/1] sm:px-8 sm:pt-24 sm:pb-8 lg:-mx-6 lg:-mt-[5.5rem] lg:px-10 lg:pt-28 lg:pb-10">
       <CosmicBackdrop />
       <div className="relative w-full max-w-3xl self-start text-left sm:w-[52%]">
         <p className="dash-kicker mb-3">Your discipline dashboard</p>
-        <h1 className="max-w-2xl text-4xl font-extrabold uppercase leading-[.98] tracking-tight text-[var(--text-strong)] sm:text-5xl lg:text-6xl">Discipline today,<br /><span className="dash-accent">freedom</span> tomorrow.</h1>
+        <h1 className="dash-headline max-w-2xl text-4xl font-extrabold uppercase leading-[.98] tracking-tight text-[var(--text-strong)] sm:text-5xl lg:text-6xl">
+          <span>Discipline today,</span><br />
+          <span className="dash-accent">freedom</span>{" "}
+          <span>tomorrow.</span>
+        </h1>
         <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--text-4)] sm:text-base">Discipline is the bridge between <span className="text-[var(--accent-tint)]">goals</span> and accomplishment.</p>
       </div>
     </section>
 
-    <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&>*]:min-w-0">
-      <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
+    <section className="dash-stats grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&>*]:min-w-0">
+      <RevealSection repeat className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
         <div className="min-w-0"><p className="text-xs text-[var(--text-4)]">Tasks Completed</p><p className="mt-1 text-2xl font-bold">{tasksDone}<span className="text-base font-medium text-[var(--text-muted-2)]"> / {tasksTotal}</span></p></div>
         <MiniRing value={taskPct} />
-      </div>
-      <div className={`${panel("p-4")}`}>
+      </RevealSection>
+      <RevealSection repeat className={`${panel("p-4")}`}>
         <p className="text-xs text-[var(--text-4)]">Habit Consistency</p>
         <p className="mt-1 text-2xl font-bold">{habitWeek === null ? "--" : `${habitWeek}%`}</p>
         <p className="mt-1 text-[11px] text-[var(--text-muted-2)]">{habitDelta === null ? "No habit data yet" : <><span className="font-semibold text-[var(--accent-label,var(--accent))]">{habitDelta >= 0 ? "+" : ""}{habitDelta}%</span> vs last month</>}</p>
-      </div>
-      <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
+      </RevealSection>
+      <RevealSection repeat className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
         <div><p className="text-xs text-[var(--text-4)]">Current Streak</p><p className="mt-1 text-2xl font-bold">{currentStreak}<span className="text-base font-medium text-[var(--text-muted-2)]"> {currentStreak === 1 ? "Day" : "Days"}</span></p></div>
         <Flame data-stat-icon="streak" className="h-9 w-9 shrink-0 text-[var(--accent-label,var(--accent))]" strokeWidth={2} />
-      </div>
-      <div className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
+      </RevealSection>
+      <RevealSection repeat className={`${panel("flex items-center justify-between gap-3 p-4")}`}>
         <div><p className="text-xs text-[var(--text-4)]">Longest Streak</p><p className="mt-1 text-2xl font-bold">{longestStreak}<span className="text-base font-medium text-[var(--text-muted-2)]"> {longestStreak === 1 ? "Day" : "Days"}</span></p></div>
         <Trophy data-stat-icon="record" className="h-9 w-9 shrink-0 text-[var(--accent-label,var(--accent))]" strokeWidth={2} />
-      </div>
+      </RevealSection>
     </section>
 
-    <section className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
-      <div className={`${panel("flex flex-col p-5")}`}>
+    <section className="dashboard-details grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+      <RevealSection repeat className={`${panel("flex flex-col p-5")}`}>
         <CardHead tone="goal" icon={Target} title="Goal Progress" sub="Your active goals" right={<Link href="/goals" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent-label,var(--accent))] hover:text-[var(--accent-tint)]">View Goals <ArrowUpRight className="h-3 w-3" /></Link>} />
         {goalRows.length ? (
           <ul className="space-y-4">
             {goalRows.map((g) => (
               <li key={g.id}>
                 <div className="mb-1.5 flex items-center justify-between gap-3 text-xs"><span className="truncate text-[var(--text-soft)]">{g.title}</span><span className="shrink-0 font-semibold text-[var(--text-strong)]">{g.progress}%</span></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_8%,transparent)]"><div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.max(0, Math.min(100, g.progress))}%` }} /></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_8%,transparent)]"><div className="dash-goal-fill h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.max(0, Math.min(100, g.progress))}%` }} /></div>
               </li>
             ))}
           </ul>
         ) : <Empty text={loaded ? "No active goals yet. Create one in Goals." : "Loading..."} />}
-      </div>
+      </RevealSection>
 
-      <div className={`${panel("flex flex-col p-5")}`}>
+      <RevealSection repeat className={`${panel("flex flex-col p-5")}`}>
         <CardHead tone="habit" icon={Activity} title="Weekly Habit Consistency" sub={weekSelection === "this" ? "Completion rate, this week" : "Completion rate, last week"} right={<label className="relative shrink-0"><span className="sr-only">Select week</span><select value={weekSelection} onChange={(event) => setWeekSelection(event.target.value as "this" | "last")} className="appearance-none rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[var(--surface-sunk)] py-1 pl-2.5 pr-6 text-[10px] font-medium text-[var(--text-4)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"><option value="this">This Week</option><option value="last">Last Week</option></select><span aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-[var(--text-4)]">⌄</span></label>} />
         {uniqueHabits.length ? (
-          <div className="h-[200px]">
+          <div className="dash-plot h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weekChart} margin={{ top: 18, right: 4, left: -6, bottom: 0 }} barCategoryGap="22%">
-                <CartesianGrid vertical={false} stroke="rgba(255,255,255,.07)" />
+                <CartesianGrid vertical={false} stroke="var(--chart-grid, rgba(255,255,255,.07))" />
                 <XAxis dataKey="day" tick={{ fill: "var(--text-3)", fontSize: 12, fontWeight: 500 }} tickLine={false} axisLine={false} />
                 <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fill: "var(--text-3)", fontSize: 12, fontWeight: 500 }} tickLine={false} axisLine={false} width={46} />
                 <Tooltip cursor={{ fill: "rgba(255,255,255,.04)" }} formatter={(v, _n, item) => item.payload.future ? ["Upcoming", ""] : [`${v}% (${item.payload.completed} / ${uniqueHabits.length} habits)`, "Completion"]} contentStyle={{ background: "#0F1424", border: "1px solid rgba(54,210,255,.24)", borderRadius: 10, color: "#f0f2e9", fontSize: 12 }} />
@@ -346,58 +351,58 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
         ) : <Empty text={loaded ? "Add a habit to see your weekly consistency." : "Loading..."} />}
-      </div>
+      </RevealSection>
 
-      <div className={`${panel("flex flex-col p-5")}`}>
+      <RevealSection repeat className={`${panel("flex flex-col p-5")}`}>
         <CardHead tone="task" icon={CheckSquare} title="Today's Tasks" sub={todayList.length ? (fallbackOpen ? "Nothing due today, showing open tasks" : `${todayDone} of ${todayList.length} completed`) : undefined} />
         {todayList.length ? (
-          <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_6%,transparent)]">
+          <ul>
               {todayList.map((t) => {
                 const done = t.status === "completed";
                 return (
                   <li key={t.id} className="flex items-center gap-3 py-2 text-xs">
-                    <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--text)]" : "border-[color-mix(in_srgb,var(--line)_25%,transparent)]"}`}>{done && <svg viewBox="0 0 12 12" className="h-3 w-3"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span>
+                    <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--dashboard-check,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_25%,transparent)]"}`}>{done && <svg viewBox="0 0 12 12" className="h-3 w-3"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span>
                     <span className={`truncate ${done ? "text-[var(--text-muted-3)] line-through" : "text-[var(--text-soft)]"}`}>{t.title}</span>
                   </li>
                 );
               })}
           </ul>
         ) : <Empty text={loaded ? "No open tasks. Add one in Tasks." : "Loading..."} />}
-      </div>
+      </RevealSection>
     </section>
 
-    <section className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
-      <div className={`${panel("p-4 sm:p-5 lg:col-span-2")}`}>
+    <section className="dashboard-details grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+      <RevealSection repeat className={`${panel("p-4 sm:p-5 lg:col-span-2")}`}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <div><p className="dash-kicker">Productivity trend</p><p className="mt-1 text-xs text-[var(--text-muted-2)]">Task completion rate over time</p></div>
           <div className="inline-flex shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_10%,transparent)] bg-[var(--surface-sunk)] p-0.5">{([7, 30, 90] as const).map((r) => <button key={r} onClick={() => setTrendRange(r)} aria-pressed={trendRange === r} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${trendRange === r ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-4)] hover:text-[var(--text-white)]"}`}>{r}D</button>)}</div>
         </div>
-        <div className="h-48 sm:h-56">
+        <div className="dash-plot h-48 sm:h-56">
           <ResponsiveContainer width="100%" height="100%"><AreaChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs><linearGradient id="dashboardTrendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={CYAN} stopOpacity={0.24} /><stop offset="100%" stopColor={CYAN} stopOpacity={0.015} /></linearGradient></defs>
-            <CartesianGrid vertical={false} stroke="rgba(255,255,255,.07)" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid, rgba(255,255,255,.07))" />
             <XAxis dataKey="label" interval={trendRange === 7 ? 0 : trendRange === 30 ? 4 : 13} tick={{ fill: "var(--text-3)", fontSize: 12, fontWeight: 500 }} tickLine={false} axisLine={false} />
             <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(value) => `${value}%`} tick={{ fill: "var(--text-3)", fontSize: 12, fontWeight: 500 }} tickLine={false} axisLine={false} width={46} />
             <Tooltip formatter={(value, _n, item) => [`${value}% (${item.payload.done} of ${item.payload.total} tasks)`, "Completion rate"]} contentStyle={{ background: "#0F1424", border: "1px solid rgba(54,210,255,.24)", borderRadius: 10, color: "#f0f2e9", fontSize: 12 }} />
             <Area isAnimationActive={false} type="monotone" dataKey="value" stroke={CYAN} strokeWidth={2.5} fill="url(#dashboardTrendFill)" dot={trendRange === 7 ? { r: 3, fill: CYAN, stroke: "#0F1424", strokeWidth: 2 } : false} />
           </AreaChart></ResponsiveContainer>
         </div>
-      </div>
-      <div className={`${panel("flex flex-col p-4 sm:p-5")}`}>
+      </RevealSection>
+      <RevealSection repeat className={`${panel("flex flex-col p-4 sm:p-5")}`}>
         <CardHead tone="activity" icon={Zap} title="Recent Activity" sub="Latest tasks, habits and goals" right={activity.length > 5 ? <button onClick={() => setShowAllActivity((v) => !v)} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent-label,var(--accent))] hover:text-[var(--accent-tint)]">{showAllActivity ? "Show less" : "View All"} <ArrowUpRight className="h-3 w-3" /></button> : undefined} />
-        {activityShown.length ? <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_6%,transparent)]">{activityShown.map((a, i) => { const Icon = a.icon; return <li key={`${a.at}-${i}`} className="flex items-center gap-3 py-2.5 text-xs"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[var(--accent-label,var(--accent))]"><Icon className="h-4 w-4" strokeWidth={2} /></span><span className="min-w-0 flex-1 truncate text-[var(--text-soft)]">{a.text}</span><span className="shrink-0 text-[11px] text-[var(--text-muted-2)]">{ago(a.at, now)}</span></li>; })}</ul> : <Empty text={loaded ? "No activity yet. Complete a task or log a habit." : "Loading..."} />}
-      </div>
+        {activityShown.length ? <ul>{activityShown.map((a, i) => { const Icon = a.icon; return <li key={`${a.at}-${i}`} className="flex items-center gap-3 py-2.5 text-xs"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[var(--accent-label,var(--accent))]"><Icon className="h-4 w-4" strokeWidth={2} /></span><span className="min-w-0 flex-1 truncate text-[var(--text-soft)]">{a.text}</span><span className="shrink-0 text-[11px] text-[var(--text-muted-2)]">{ago(a.at, now)}</span></li>; })}</ul> : <Empty text={loaded ? "No activity yet. Complete a task or log a habit." : "Loading..."} />}
+      </RevealSection>
     </section>
 
-    <section className={`${panel("p-4 sm:p-5")}`}>
+    <section className={panel("dash-modules p-4 sm:p-5")}>
       <div className="mb-4 flex items-end justify-between gap-3"><div><p className="dash-kicker">Modules</p><h2 className="mt-1 text-xl font-bold text-[var(--text)]">Your habits, in motion</h2></div><a href="/habits" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-label,var(--accent))] hover:text-[var(--accent-tint)]">All habits <ArrowUpRight className="h-3.5 w-3.5" /></a></div>
-      {uniqueHabits.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {uniqueHabits.length ? <div className="dash-habits grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {uniqueHabits.map((habit) => {
           const days = logsByHabit.get(habit.id) ?? new Set<string>();
           const complete = weekDays.filter((day) => days.has(day)).length;
           const ratio = Math.round(complete / 7 * 100);
           const Icon = getHabitIcon(habit);
-          return <article key={habit.id} className="rounded-xl border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface-sunk)] p-4">
+          return <RevealSection repeat as="article" key={habit.id} className="rounded-xl bg-[var(--wash)] p-4">
             <div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-[var(--accent-label,var(--accent))]" /><h3 className="truncate text-xs font-semibold uppercase tracking-wide text-[var(--text-soft)]">{habit.name}</h3></div><span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[var(--accent-label,var(--accent))]"><Flame className="h-3.5 w-3.5" />{streakOf(habit.id)}</span></div>
             <div className="mt-4 flex items-center justify-center"><Ring value={ratio} /></div>
             <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[.14em] text-[var(--text-4)]">{complete} / 7 days</p>
@@ -407,56 +412,56 @@ export default function DashboardPage() {
             })}</div>
             {habit.goal_days ? (() => { const prefix = iso(now).slice(0, 7); const done = [...days].filter((k) => k.startsWith(prefix)).length; return <div className="mt-3"><div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[.1em] text-[var(--text-4)]"><span>Monthly goal</span><span className="text-[var(--accent-label,var(--accent))]">{done}/{habit.goal_days} days</span></div></div>; })() : null}
             <p className="mt-3 truncate text-[10px] text-[var(--text-muted-2)]">{habit.frequency} · {habit.description || "Keep showing up"}</p>
-          </article>;
+          </RevealSection>;
         })}
-      </div> : <p className="rounded-xl border border-dashed border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-4 py-8 text-center text-sm text-[var(--text-muted-2)]">No habits yet. Add one to start building your streak.</p>}
+      </div> : <p className="px-4 py-8 text-center text-sm text-[var(--text-muted-2)]">No habits yet. Add one to start building your streak.</p>}
     </section>
 
-    <section aria-label="Consistency" className={panel("p-4 sm:p-5")}>
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="dash-kicker">Consistency</h2>
-            <div className="flex items-center gap-1 text-[11px] font-semibold uppercase text-[var(--text-3)]">
-              Less
-              {HEATMAP_COLORS.map((color) => <span key={color} aria-hidden="true" className="size-2 rounded-[1px]" style={{ backgroundColor: color }} />)}
-              More
+    <div className="dash-summary">
+      <RevealSection repeat aria-label="Consistency" className={panel("dashboard-chart p-4 sm:p-5")}>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="dash-kicker">Consistency</h2>
+              <div className="flex items-center gap-1 text-[11px] font-semibold uppercase text-[var(--text-3)]">
+                Less
+                {HEATMAP_COLORS.map((color) => <span key={color} aria-hidden="true" className="size-2 rounded-[1px]" style={{ backgroundColor: color }} />)}
+                More
+              </div>
+            </div>
+            <div className="overflow-x-auto pb-1">
+              <div className="dash-heatmap grid w-max grid-flow-col grid-cols-[1.75rem_repeat(12,1rem)] grid-rows-[1rem_repeat(7,1rem)] gap-1 text-[10px] font-medium uppercase text-[var(--text-3)] sm:grid-cols-[1.5rem_repeat(12,1.125rem)] sm:grid-rows-[1rem_repeat(7,1.125rem)]" aria-label="Habit consistency over the last 12 weeks">
+                <span />
+                {DAY_NAMES.map((day) => <span key={day} className="self-center">{["Mon", "Wed", "Fri"].includes(day) ? day : ""}</span>)}
+                {heatmapWeeks.map((week, i) => (
+                  <div key={iso(week[0])} className="contents">
+                    <span>{monthLabels[i]}</span>
+                    {week.map((day) => {
+                      const amount = uniqueHabits.filter((habit) => logsByHabit.get(habit.id)?.has(iso(day))).length;
+                      const level = Math.ceil(3 * amount / (uniqueHabits.length || 1));
+                      const future = day > now;
+                      const label = iso(day) + (future ? " · Upcoming" : " · " + amount + " of " + uniqueHabits.length + " habits logged");
+                      return <span key={iso(day)} role="img" aria-label={label} title={label}
+                        className={future ? "rounded border border-dashed border-[var(--heat-outline)]" : "rounded border border-[color-mix(in_srgb,var(--heat-outline)_65%,transparent)]"}
+                        style={{ backgroundColor: future ? undefined : HEATMAP_COLORS[level] }} />;
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="overflow-x-auto pb-1">
-            <div className="grid w-max grid-flow-col grid-cols-[1.75rem_repeat(12,1rem)] grid-rows-[1rem_repeat(7,1rem)] gap-1 text-[10px] font-medium uppercase text-[var(--text-3)] sm:grid-cols-[1.5rem_repeat(12,1.125rem)] sm:grid-rows-[1rem_repeat(7,1.125rem)]" aria-label="Habit consistency over the last 12 weeks">
-              <span />
-              {DAY_NAMES.map((day) => <span key={day} className="self-center">{["Mon", "Wed", "Fri"].includes(day) ? day : ""}</span>)}
-              {heatmapWeeks.map((week, i) => (
-                <div key={iso(week[0])} className="contents">
-                  <span>{monthLabels[i]}</span>
-                  {week.map((day) => {
-                    const amount = uniqueHabits.filter((habit) => logsByHabit.get(habit.id)?.has(iso(day))).length;
-                    const level = Math.ceil(3 * amount / (uniqueHabits.length || 1));
-                    const future = day > now;
-                    const label = iso(day) + (future ? " · Upcoming" : " · " + amount + " of " + uniqueHabits.length + " habits logged");
-                    return <span key={iso(day)} role="img" aria-label={label} title={label}
-                      className={future ? "rounded border border-dashed border-[var(--heat-outline)]" : "rounded border border-[color-mix(in_srgb,var(--heat-outline)_65%,transparent)]"}
-                      style={{ backgroundColor: future ? undefined : HEATMAP_COLORS[level] }} />;
-                  })}
-                </div>
-              ))}
-            </div>
+          <div className="flex gap-6 pt-4 md:mt-5 md:mb-3 md:flex-col md:justify-between md:py-1 md:pl-5">
+            <div><p className="text-[9px] font-medium uppercase tracking-wide text-[var(--text-muted-2)] sm:text-[10px]">This Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[var(--accent-label,var(--accent))] sm:text-3xl">{monthlyConsistency}%</p><p className="mt-1 text-[8px] uppercase text-[var(--text-muted-3)] sm:text-[9px]">Consistency</p></div>
+            <div><p className="text-[9px] font-medium uppercase tracking-wide text-[var(--text-muted-2)] sm:text-[10px]">Best Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[var(--text-soft)] sm:text-3xl">{bestMonthRate}%</p><p className="mt-1 text-[8px] uppercase text-[var(--text-muted-3)] sm:text-[9px]">Consistency</p></div>
           </div>
         </div>
-        <div className="flex gap-6 border-t border-[var(--border)] pt-4 md:mt-5 md:mb-3 md:flex-col md:justify-between md:border-t-0 md:border-l md:py-1 md:pl-5">
-          <div><p className="text-[9px] font-medium uppercase tracking-wide text-[var(--text-muted-2)] sm:text-[10px]">This Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[var(--accent-label,var(--accent))] sm:text-3xl">{monthlyConsistency}%</p><p className="mt-1 text-[8px] uppercase text-[var(--text-muted-3)] sm:text-[9px]">Consistency</p></div>
-          <div><p className="text-[9px] font-medium uppercase tracking-wide text-[var(--text-muted-2)] sm:text-[10px]">Best Month</p><p className="mt-1 text-2xl font-extrabold leading-none text-[var(--text-soft)] sm:text-3xl">{bestMonthRate}%</p><p className="mt-1 text-[8px] uppercase text-[var(--text-muted-3)] sm:text-[9px]">Consistency</p></div>
-        </div>
-      </div>
-    </section>
+      </RevealSection>
 
-    <section className="grid gap-4">
-      <div className={`${panel("p-4 sm:p-5")}`}>
+      <RevealSection repeat className={panel("dash-streaks p-4 sm:p-5")}>
         <div className="mb-4 flex items-center justify-between"><div><p className="dash-kicker">Streaks</p><p className="mt-1 text-xs text-[var(--text-muted-2)]">Current runs by habit</p></div><Flame className="h-5 w-5 text-[var(--accent-label,var(--accent))]" /></div>
-        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,var(--line)_6%,transparent)] pb-2 last:border-0"><span className="flex min-w-0 items-center gap-2 text-sm text-[var(--text-soft)]"><Flame className="h-4 w-4 shrink-0 text-[var(--accent-label,var(--accent))]" /><span className="truncate">{habit.name}</span></span>{streakOf(habit.id) === 0 && <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] font-medium text-[var(--text-muted-2)]">{lastLoggedNote(habit.id)}</span>}<span className="shrink-0 text-xs font-bold text-[var(--accent-label,var(--accent))]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[var(--text-muted-2)]">No streaks yet. Log a habit to start one.</li>}</ul>
-      </div>
-    </section>
+        <ul className="space-y-3">{[...uniqueHabits].sort((a, b) => streakOf(b.id) - streakOf(a.id)).map((habit) => <li key={habit.id} className="flex items-center justify-between gap-3 pb-2"><span className="flex min-w-0 items-center gap-2 text-sm text-[var(--text-soft)]"><Flame className="h-4 w-4 shrink-0 text-[var(--accent-label,var(--accent))]" /><span className="truncate">{habit.name}</span></span>{streakOf(habit.id) === 0 && <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] font-medium text-[var(--text-muted-2)]">{lastLoggedNote(habit.id)}</span>}<span className="shrink-0 text-xs font-bold text-[var(--accent-label,var(--accent))]">{streakOf(habit.id)} days</span></li>)}{!uniqueHabits.length && <li className="py-4 text-center text-sm text-[var(--text-muted-2)]">No streaks yet. Log a habit to start one.</li>}</ul>
+      </RevealSection>
+    </div>
 
     <footer className={`${panel("flex flex-col items-center gap-2 px-5 py-4 text-center sm:flex-row sm:justify-between")}`}><p className="text-[10px] font-semibold uppercase tracking-[.28em] text-[var(--text-4)]">Discipline is choosing what you want most</p><p className="text-xs italic text-[var(--text-3)]">“Small steps every day add up to big change.”</p></footer>
   </div>;

@@ -3,7 +3,6 @@
 import { Menu, Bell } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useEffect, useState } from "react";
 
 interface TopBarProps {
@@ -36,7 +35,6 @@ export function TopBar({ onMenuClick, notificationCount = 0, user, overHero = fa
       </div>
 
       <div data-compact={overHero && !atTop} className="topbar-actions flex items-center gap-3">
-        <ThemeToggle />
         <Link
           href="/notifications"
           aria-label="Notifications"

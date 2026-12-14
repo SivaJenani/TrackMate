@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/components/theme/ThemeProvider";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -44,7 +43,6 @@ export function DashboardLayout({ children, user, adminPath }: DashboardLayoutPr
   };
   const router = useRouter();
   const { signOut } = useAuth();
-  const { theme } = useTheme();
 
   const title = useMemo(() => pageTitles[pathname] || "Dashboard", [pathname]);
 
@@ -54,7 +52,7 @@ export function DashboardLayout({ children, user, adminPath }: DashboardLayoutPr
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="workspace min-h-screen bg-[var(--bg)]">
       <Sidebar
         user={user}
         adminPath={adminPath}
