@@ -98,8 +98,7 @@ function SummitLights() {
 }
 
 export default function HomePage() {
-  const demo = process.env.NEXT_PUBLIC_DISABLE_AUTH === "true";
-  const startHref = demo ? "/dashboard" : "/auth/signup";
+  const startHref = "/auth/signup";
 
   return (
     <div className={styles.home} id="home">
@@ -115,8 +114,8 @@ export default function HomePage() {
             <a href="#today">View plan</a>
           </div>
           <div className={styles.actions}>
-            <Link href={demo ? "/dashboard" : "/auth/login"}>
-              {demo ? "Dashboard" : "Sign in"} <ArrowUpRight size={16} />
+            <Link href="/auth/login">
+              Sign in <ArrowUpRight size={16} />
             </Link>
           </div>
         </nav>
@@ -139,7 +138,7 @@ export default function HomePage() {
             <p>Plan your tasks, build habits and track your goals in one place</p>
             <div className={styles.buttons}>
               <Link className={styles.primary} href={startHref}>
-                {demo ? "Open dashboard" : "Get started"} <ArrowRight size={17} />
+                Get started <ArrowRight size={17} />
               </Link>
               <a href="#today" className={styles.secondary}>View plan <ArrowDown size={15} /></a>
             </div>
@@ -156,7 +155,7 @@ export default function HomePage() {
           ))}
         </RevealSection>
 
-        <PlanSample demo={demo} startHref={startHref} />
+        <PlanSample startHref={startHref} />
       </main>
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} TrackMate</span>

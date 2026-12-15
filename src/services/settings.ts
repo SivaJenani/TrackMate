@@ -1,11 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isAuthFrozen, getDemoStore } from "@/lib/demo-store";
 
 export async function getUserSettings() {
-  if (isAuthFrozen()) {
-    return { data: getDemoStore().settings, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -14,12 +9,6 @@ export async function getUserSettings() {
 }
 
 export async function updateUserSettings(data: Record<string, unknown>) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    store.settings = { ...store.settings, ...data, updated_at: new Date().toISOString() };
-    return { data: store.settings, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -28,10 +17,6 @@ export async function updateUserSettings(data: Record<string, unknown>) {
 }
 
 export async function getUserProfile() {
-  if (isAuthFrozen()) {
-    return { data: getDemoStore().user, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -40,12 +25,6 @@ export async function getUserProfile() {
 }
 
 export async function updateUserProfile(data: { full_name?: string; avatar_url?: string }) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    store.user = { ...store.user, ...data, updated_at: new Date().toISOString() };
-    return { data: store.user, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");

@@ -1,6 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { isAuthFrozen, getDemoStore } from "@/lib/demo-store";
-import { v4 as uuidv4 } from "uuid";
 
 export type ReminderMode = "evening" | "morning";
 
@@ -51,37 +49,25 @@ export async function runReminders(mode: ReminderMode): Promise<ReminderResult> 
   const result: ReminderResult = { mode, today, users: 0, notified: 0, emailed: 0, skipped: 0, errors: [] };
   const since = new Date(Date.now() - DEDUPE_HOURS * 3600 * 1000).toISOString();
 
-  let tasks: PlanTask[] = [];
   const people = new Map<string, Person>();
-  let alreadySent: (userId: string, title: string) => Promise<boolean>;
-  let addInbox: (userId: string, title: string, message: string) => Promise<void>;
-
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    tasks = store.tasks as unknown as PlanTask[];
-    people.set(store.user.id, { id: store.user.id, email: store.user.email, name: store.user.full_name });
-    alreadySent = async (u, t) => store.notifications.some((n) => n.user_id === u && n.title === t && n.created_at >= since);
-    addInbox = async (u, title, message) => { store.notifications.unshift({ id: uuidv4(), user_id: u, title, message, type: "task", is_read: false, created_at: new Date().toISOString() }); };
-  } else {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
-    const admin = createClient(url, key, { auth: { persistSession: false } });
-    const q = admin.from("tasks").select("id,user_id,title,planned_for,status").neq("status", "completed").not("planned_for", "is", null);
-    const { data, error } = mode === "evening" ? await q.eq("planned_for", today) : await q.lt("planned_for", today);
-    if (error) throw new Error(error.message);
-    tasks = (data || []) as PlanTask[];
-    const ids = [...new Set(tasks.map((t) => t.user_id))];
-    if (ids.length) {
-      const { data: us } = await admin.from("users").select("id,email,full_name").in("id", ids);
-      (us || []).forEach((u) => people.set(u.id, { id: u.id, email: u.email, name: u.full_name || u.email.split("@")[0] }));
-    }
-    alreadySent = async (u, t) => {
-      const { data: rows } = await admin.from("notifications").select("id").eq("user_id", u).eq("title", t).gte("created_at", since).limit(1);
-      return !!rows && rows.length > 0;
-    };
-    addInbox = async (u, title, message) => { await admin.from("notifications").insert({ user_id: u, title, message, type: "task" }); };
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
+  const admin = createClient(url, key, { auth: { persistSession: false } });
+  const q = admin.from("tasks").select("id,user_id,title,planned_for,status").neq("status", "completed").not("planned_for", "is", null);
+  const { data, error } = mode === "evening" ? await q.eq("planned_for", today) : await q.lt("planned_for", today);
+  if (error) throw new Error(error.message);
+  const tasks = (data || []) as PlanTask[];
+  const ids = [...new Set(tasks.map((t) => t.user_id))];
+  if (ids.length) {
+    const { data: us } = await admin.from("users").select("id,email,full_name").in("id", ids);
+    (us || []).forEach((u) => people.set(u.id, { id: u.id, email: u.email, name: u.full_name || u.email.split("@")[0] }));
   }
+  const alreadySent = async (u: string, t: string) => {
+    const { data: rows } = await admin.from("notifications").select("id").eq("user_id", u).eq("title", t).gte("created_at", since).limit(1);
+    return !!rows && rows.length > 0;
+  };
+  const addInbox = async (u: string, title: string, message: string) => { await admin.from("notifications").insert({ user_id: u, title, message, type: "task" }); };
 
   const open = tasks.filter((t) => t.status !== "completed" && t.planned_for && (mode === "evening" ? t.planned_for === today : t.planned_for < today));
   const byUser = new Map<string, string[]>();

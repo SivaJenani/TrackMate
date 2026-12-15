@@ -17,6 +17,7 @@ export const config = {
     '/profile/:path*',
     '/settings/:path*',
     '/auth/:path*',
+    '/api/(dashboard|tasks|goals|milestones|habits|notifications|profile|settings)/:path*',
     '/privacy',
   ],
 };

@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp, BookOpen, Dumbbell, PiggyBank, Palette, Heart, Code2, Briefcase, GraduationCap, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { EditButton } from "@/components/ui/EditButton";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -292,7 +293,7 @@ export default function GoalsPage() {
         );
       })()}
 
-      <Tabs className="goal-tabs" tabs={tabs} defaultTab={filter} onChange={setFilter} />
+      <Tabs className="goal-tabs max-sm:justify-between max-sm:[&>button]:px-2 max-sm:[&>button]:text-xs" tabs={tabs} defaultTab={filter} onChange={setFilter} />
 
       {loading ? (
         <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-32 animate-pulse rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface-2)]" />)}</div>
@@ -349,8 +350,8 @@ export default function GoalsPage() {
                           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
                         </button>
                       </div>
-                      <div className="-mr-1.5 flex shrink-0 items-center sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
-                        <button onClick={() => openEditModal(goal)} aria-label="Edit goal" className="rounded-lg p-1.5 text-[var(--text-muted-2)] hover:text-[var(--accent)]"><SketchIcon name="pencil" className="h-[18px] w-[18px]" /></button>
+                      <div className="-mr-1.5 flex shrink-0 items-center gap-1">
+                        <EditButton kind="goal" name={goal.title} onClick={() => openEditModal(goal)} />
                         <button onClick={() => setDeleteGoal(goal)} aria-label="Delete goal" className="rounded-lg p-1.5 text-[var(--text-muted-2)] hover:text-red-400"><SketchIcon name="trash" className="h-[18px] w-[18px]" /></button>
                       </div>
                     </div>
@@ -455,7 +456,7 @@ export default function GoalsPage() {
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={handleSave} loading={saving}>{editingGoal ? "Update" : "Create"}</Button>
+            <Button variant="primary" onClick={handleSave} loading={saving}>{editingGoal ? "Save changes" : "Create"}</Button>
           </div>
         </div>
       </Modal>

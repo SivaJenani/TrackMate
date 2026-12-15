@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { supabaseConfig } from './config';
 
 const PROTECTED_PREFIXES = [
   '/dashboard',
@@ -32,21 +33,16 @@ async function handleSession(request: NextRequest) {
 
   if (pathname === '/') return supabaseResponse;
 
-  if (process.env.NEXT_PUBLIC_DISABLE_AUTH === 'true') {
-    if (pathname.startsWith('/auth') && !pathname.startsWith('/auth/callback')) {
-      return redirectTo('/dashboard');
-    }
+  const config = supabaseConfig();
+  const isApi = pathname.startsWith('/api/');
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  if (!config) {
+    if (isApi) return NextResponse.json({ error: "Authentication is unavailable" }, { status: 503 });
+    if (isProtected || pathname === '/auth/callback') return redirectTo('/auth/login');
     return supabaseResponse;
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey || supabaseUrl === 'your-supabase-project-url') {
-    return supabaseResponse;
-  }
-
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+  const supabase = createServerClient(config.url, config.key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -65,7 +61,7 @@ async function handleSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  if (!user && isApi) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if (!user && isProtected) {
     return redirectTo('/auth/login');

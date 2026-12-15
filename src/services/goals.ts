@@ -1,15 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isAuthFrozen, getDemoStore } from "@/lib/demo-store";
-import type { GoalStatus, Milestone } from "@/types";
-import { v4 as uuidv4 } from "uuid";
 
 export async function getGoals(status?: string) {
-  if (isAuthFrozen()) {
-    let goals = getDemoStore().goals;
-    if (status && status !== "all") goals = goals.filter((g) => g.status === status);
-    return { data: goals, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -20,11 +11,6 @@ export async function getGoals(status?: string) {
 }
 
 export async function getGoalById(goalId: string) {
-  if (isAuthFrozen()) {
-    const goal = getDemoStore().goals.find((g) => g.id === goalId) || null;
-    return { data: goal, error: goal ? null : { message: "Goal not found" } };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -35,25 +21,6 @@ export async function getGoalById(goalId: string) {
 export async function createGoal(data: {
   title: string; description?: string; target_date?: string; status?: string; progress?: number;
 }) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    const now = new Date().toISOString();
-    const newGoal = {
-      id: uuidv4(),
-      user_id: store.user.id,
-      title: data.title,
-      description: data.description || null,
-      target_date: data.target_date || null,
-      progress: data.progress ?? 0,
-      status: (data.status || "active") as GoalStatus,
-      created_at: now,
-      updated_at: now,
-      milestones: [],
-    };
-    store.goals.unshift(newGoal);
-    return { data: newGoal, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -62,14 +29,6 @@ export async function createGoal(data: {
 }
 
 export async function updateGoal(goalId: string, data: Record<string, unknown>) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    const idx = store.goals.findIndex((g) => g.id === goalId);
-    if (idx === -1) return { data: null, error: { message: "Goal not found" } };
-    store.goals[idx] = { ...store.goals[idx], ...data, updated_at: new Date().toISOString() };
-    return { data: store.goals[idx], error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -78,12 +37,6 @@ export async function updateGoal(goalId: string, data: Record<string, unknown>) 
 }
 
 export async function deleteGoal(goalId: string) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    store.goals = store.goals.filter((g) => g.id !== goalId);
-    return { error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -111,26 +64,6 @@ async function positionState(
 }
 
 export async function createMilestone(goalId: string, data: { title: string; position?: number }) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    const goal = store.goals.find((g) => g.id === goalId);
-    if (!goal) return { data: null, error: { message: "Goal not found" } };
-    const at = typeof data.position === "number" ? Math.max(0, Math.min(data.position, goal.milestones.length)) : goal.milestones.length;
-    const ms: Milestone = {
-      id: uuidv4(),
-      goal_id: goalId,
-      user_id: store.user.id,
-      title: data.title,
-      is_completed: false,
-      completed_at: null,
-      position: at,
-      created_at: new Date().toISOString(),
-    };
-    goal.milestones.splice(at, 0, ms);
-    goal.milestones.forEach((m, i) => { m.position = i; });
-    return { data: ms, error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -145,22 +78,6 @@ export async function createMilestone(goalId: string, data: { title: string; pos
 }
 
 export async function reorderMilestones(goalId: string, order: string[]) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    const goal = store.goals.find((g) => g.id === goalId);
-    if (!goal) return { error: { message: "Goal not found" } };
-    const byId = new Map(goal.milestones.map((m) => [m.id, m]));
-    const next: Milestone[] = [];
-    for (const id of order) {
-      const m = byId.get(id);
-      if (m) { next.push(m); byId.delete(id); }
-    }
-    for (const m of goal.milestones) if (byId.has(m.id)) next.push(m);
-    next.forEach((m, i) => { m.position = i; });
-    goal.milestones = next;
-    return { error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -178,18 +95,6 @@ export async function reorderMilestones(goalId: string, order: string[]) {
 }
 
 export async function updateMilestone(milestoneId: string, data: Record<string, unknown>) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    for (const goal of store.goals) {
-      const idx = goal.milestones.findIndex((m) => m.id === milestoneId);
-      if (idx !== -1) {
-        goal.milestones[idx] = { ...goal.milestones[idx], ...data };
-        return { data: goal.milestones[idx], error: null };
-      }
-    }
-    return { data: null, error: { message: "Milestone not found" } };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -198,14 +103,6 @@ export async function updateMilestone(milestoneId: string, data: Record<string, 
 }
 
 export async function deleteMilestone(milestoneId: string) {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    for (const goal of store.goals) {
-      goal.milestones = goal.milestones.filter((m) => m.id !== milestoneId);
-    }
-    return { error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -214,15 +111,6 @@ export async function deleteMilestone(milestoneId: string) {
 }
 
 export async function getGoalStats() {
-  if (isAuthFrozen()) {
-    const goals = getDemoStore().goals;
-    return {
-      total: goals.length,
-      active: goals.filter((g) => g.status === "active").length,
-      completed: goals.filter((g) => g.status === "completed").length,
-    };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");

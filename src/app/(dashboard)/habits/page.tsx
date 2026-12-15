@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Edit2, Trash2, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Trash2, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { HABIT_ICONS, getHabitIcon } from "@/lib/habit-icons";
 import { Button } from "@/components/ui/Button";
+import { EditButton } from "@/components/ui/EditButton";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -199,12 +200,6 @@ export default function HabitsPage() {
       <p className={`mt-1 flex items-center gap-1.5 text-xl font-bold ${color}`}>{value}</p>
     </div>
   );
-  const actions = (habit: Habit) => (
-    <div className="flex items-center justify-end opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
-      <button aria-label="Edit habit" onClick={() => openEditModal(habit)} className="rounded p-1.5 text-[var(--text-muted-3)] hover:text-[var(--accent)]"><Edit2 className="h-3.5 w-3.5" /></button>
-      <button aria-label="Delete habit" onClick={() => setDeleteHabit(habit)} className="rounded p-1.5 text-[var(--text-muted-3)] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
-    </div>
-  );
   const dot = (habit: Habit, d: Date, size: string) => {
     const logged = isLogged(habit.id, d);
     const future = isFuture(d);
@@ -274,13 +269,14 @@ export default function HabitsPage() {
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] bg-[var(--bg)] py-2.5 pr-2">
                         <div className="flex items-center gap-1.5"><span className="hidden sm:block w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /><span className="block min-w-0 break-words text-xs sm:text-sm font-medium text-[var(--text-soft)]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
+                        <EditButton kind="habit" name={habit.name} onClick={() => openEditModal(habit)} />
                       </td>
                       <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[color-mix(in_srgb,var(--accent)_90%,transparent)]">{goalPct(habit)}%</span></td>
                       {monthDays.map((d) => (
                         <td key={d.toISOString()} className={`border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 text-center ${isToday(d) ? "bg-[color-mix(in_srgb,var(--accent)_6%,transparent)]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[22px]")}</td>
                       ))}
                       <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-2 text-right"><span className="text-xs font-semibold text-[var(--accent)]">{habit.goal_days ? `${done}/${habit.goal_days}` : `${done}/${monthDays.length}`}</span><span className="ml-1 text-[10px] text-[var(--text-dim)]">days</span></td>
-                      <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-1">{actions(habit)}</td>
+                      <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-1"><button type="button" aria-label={`Delete habit ${habit.name}`} onClick={() => setDeleteHabit(habit)} className="rounded p-2 text-[var(--text-muted-3)] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button></td>
                     </tr>
                   );
                 })}
@@ -291,9 +287,9 @@ export default function HabitsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} />
+          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} onEdit={openEditModal} />
           <p className="text-xs text-[var(--text-dim)] sm:hidden">Tap a habit above to tick it for that day.</p>
-          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Edit or delete habits from the Monthly view.</p>
+          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Delete habits from the Monthly view.</p>
         </div>
       )}
 
@@ -322,7 +318,7 @@ export default function HabitsPage() {
           {iconPicker}
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={handleSave} loading={saving}>{editingHabit ? "Update" : "Create"}</Button>
+            <Button variant="primary" onClick={handleSave} loading={saving}>{editingHabit ? "Save changes" : "Create"}</Button>
           </div>
         </div>
       </Modal>

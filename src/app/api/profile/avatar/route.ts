@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isAuthFrozen } from "@/lib/demo-store";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const BUCKET = "avatars";
@@ -21,11 +20,6 @@ export async function POST(request: NextRequest) {
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
-
-    if (isAuthFrozen()) {
-      // Demo mode has no storage bucket: hand the cropped image back inline.
-      return NextResponse.json({ url: `data:${type};base64,${bytes.toString("base64")}` });
-    }
 
     const supabase = await createServerSupabaseClient();
     const { data: { user } } = await supabase.auth.getUser();

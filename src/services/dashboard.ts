@@ -1,31 +1,7 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isAuthFrozen, getDemoStore } from "@/lib/demo-store";
 import { format, subDays, startOfDay } from "date-fns";
 
 export async function getDashboardStats() {
-  if (isAuthFrozen()) {
-    const store = getDemoStore();
-    const now = new Date().toISOString();
-    const totalTasks = store.tasks.length;
-    const completedTasks = store.tasks.filter((t) => t.status === "completed").length;
-    const pendingTasks = store.tasks.filter((t) => t.status !== "completed").length;
-    const overdueTasks = store.tasks.filter((t) => t.status !== "completed" && t.deadline && t.deadline < now).length;
-    const activeGoals = store.goals.filter((g) => g.status === "active").length;
-    const currentStreak = store.habits.reduce((max, h) => Math.max(max, h.streak || 0), 0);
-    const productivityPercentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
-    return {
-      total_tasks: totalTasks,
-      completed_tasks: completedTasks,
-      pending_tasks: pendingTasks,
-      overdue_tasks: overdueTasks,
-      active_goals: activeGoals,
-      current_streak: currentStreak,
-      productivity_percentage: productivityPercentage,
-      weekly_activity: [2, 3, 1, 4, 2, 3, completedTasks],
-    };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -73,10 +49,6 @@ export async function getDashboardStats() {
 }
 
 export async function getRecentActivity(limit = 5) {
-  if (isAuthFrozen()) {
-    return { data: getDemoStore().tasks.slice(0, limit), error: null };
-  }
-
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");

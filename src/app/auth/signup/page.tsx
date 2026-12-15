@@ -16,6 +16,7 @@ export default function SignUpPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checkEmail, setCheckEmail] = useState(false);
   const { signUp } = useAuth();
   const router = useRouter();
 
@@ -30,14 +31,25 @@ export default function SignUpPage() {
 
     setLoading(true);
     try {
-      await signUp(email, password, fullName);
-      router.push("/dashboard");
+      const signedIn = await signUp(email, password, fullName);
+      if (signedIn) router.replace("/dashboard");
+      else setCheckEmail(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setLoading(false);
     }
   };
+
+  if (checkEmail) {
+    return (
+      <div role="status" className="space-y-4 text-center">
+        <h1 className="text-2xl font-bold">Check your email</h1>
+        <p>Follow the confirmation link in your email before signing in.</p>
+        <Link className="inline-block text-[var(--accent)]" href="/auth/login">Sign in</Link>
+      </div>
+    );
+  }
 
   return (
     <div>

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
+import { EditButton } from "@/components/ui/EditButton";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -316,7 +317,9 @@ export default function TasksPage() {
     if (link.trim() && !cleanLink) return toast.error("Enter a valid link (website like https://example.com, or an app link)");
     setSaving(true);
     try {
-      const body = { title, description: description || null, status, priority, color: color || null, category: category || null, deadline: deadline || null, link: cleanLink, planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null) };
+      // A title-only edit must preserve the original deadline time.
+      const savedDeadline = editingTask?.deadline?.split("T")[0] === deadline ? editingTask.deadline : deadline || null;
+      const body = { title, description: description || null, status, priority, color: color || null, category: category || null, deadline: savedDeadline, link: cleanLink, planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null) };
       const res = editingTask
         ? await fetch(`/api/tasks/${editingTask.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         : await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -374,7 +377,10 @@ export default function TasksPage() {
           const d = deadlineInfo(task);
           return (
             <li key={task.id} className="px-3 py-2.5">
-              <button onClick={() => openEditModal(task)} className="block w-full truncate text-left text-sm text-[var(--text-4)] hover:text-[var(--text-strong)]">{task.title}</button>
+              <div className="flex items-center justify-between gap-1">
+                <button onClick={() => openEditModal(task)} className="block min-w-0 flex-1 truncate text-left text-sm text-[var(--text-4)] hover:text-[var(--text-strong)]">{task.title}</button>
+                <EditButton kind="task" name={task.title} onClick={() => openEditModal(task)} />
+              </div>
               <div className="mt-1 flex items-center justify-between gap-2">
               <span className={`text-[11px] ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
               <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 rounded-full border border-[color-mix(in_srgb,var(--line)_15%,transparent)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted-2)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">+ Today</button>
@@ -525,7 +531,10 @@ export default function TasksPage() {
                       {done && <SketchIcon name="done" className="h-3 w-3" />}
                     </button>
                     <div className="min-w-0 flex-1">
-                      <button onClick={() => openEditModal(task)} className={`block w-full truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
+                      <div className="flex items-center justify-between gap-1">
+                        <button onClick={() => openEditModal(task)} className={`block min-w-0 flex-1 truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
+                        <EditButton kind="task" name={task.title} onClick={() => openEditModal(task)} />
+                      </div>
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
                         <span className={`font-medium ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
                         {!done && <><span className="text-[var(--text-faint)]">·</span><StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} /></>}
@@ -612,7 +621,10 @@ export default function TasksPage() {
                   const d = deadlineInfo(task);
                   return (
                     <li key={task.id} className="px-3.5 py-2">
-                      <button onClick={() => openEditModal(task)} className="block w-full truncate text-left text-[12.5px] leading-5 text-[var(--text-4)] hover:text-[var(--text-strong)]">{task.title}</button>
+                      <div className="flex items-center justify-between gap-1">
+                        <button onClick={() => openEditModal(task)} className="block min-w-0 flex-1 truncate text-left text-[12.5px] leading-5 text-[var(--text-4)] hover:text-[var(--text-strong)]">{task.title}</button>
+                        <EditButton kind="task" name={task.title} onClick={() => openEditModal(task)} />
+                      </div>
                       <div className="mt-0.5 flex items-center justify-between gap-2">
                         <span className={`text-[11px] leading-4 ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
                         <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 text-[11px] font-medium leading-4 text-[color-mix(in_srgb,var(--accent)_80%,transparent)] transition-colors hover:text-[var(--accent)]">+ Today</button>
@@ -664,7 +676,7 @@ export default function TasksPage() {
             ) : <span />}
             <div className="flex gap-3">
               <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
-              <Button variant="primary" onClick={handleSave} loading={saving}>{editingTask ? "Update" : "Create"}</Button>
+              <Button variant="primary" onClick={handleSave} loading={saving}>{editingTask ? "Save changes" : "Create"}</Button>
             </div>
           </div>
         </div>

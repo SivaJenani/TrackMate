@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import LogoMark from "@/components/layout/Logo";
 import Link from "next/link";
+import { supabaseConfig } from "@/lib/supabase/config";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,7 +13,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <span className="text-2xl font-bold text-[var(--text)]">TrackMate</span>
       </Link>
       <div className="auth-card w-full max-w-md bg-[var(--surface-2)] rounded-2xl shadow-xl shadow-black/30 border border-[color-mix(in_srgb,var(--line)_8%,transparent)] p-8">
-        {children}
+        {supabaseConfig() ? children : (
+          <p role="alert">Sign-in is temporarily unavailable. Please try again later.</p>
+        )}
       </div>
     </div>
   );

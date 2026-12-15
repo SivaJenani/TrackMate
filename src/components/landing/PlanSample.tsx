@@ -17,7 +17,7 @@ const route = heights.reduce((path, y, i) => {
   return path + ` C${mid} ${heights[i - 1]} ${mid} ${y} ${10 + i * 76} ${y}`;
 }, "");
 
-export default function PlanSample({ demo, startHref }: { demo: boolean; startHref: string }) {
+export default function PlanSample({ startHref }: { startHref: string }) {
   const done = stages.map((_, i) => i === 0);
   const distance = stages.reduce((sum, stage, i) => sum + (done[i] ? stage.km : 0), 0);
   const percent = distance / target * 100;
@@ -39,7 +39,7 @@ export default function PlanSample({ demo, startHref }: { demo: boolean; startHr
           ))}
         </ul>
         <Link href={startHref} className={styles.planLink}>
-          {demo ? "Open dashboard" : "Get started"} <ArrowRight size={16} />
+          Get started <ArrowRight size={16} />
         </Link>
       </RevealSection>
       <RevealSection className={styles.story} aria-labelledby="goal-title">
@@ -71,8 +71,8 @@ export default function PlanSample({ demo, startHref }: { demo: boolean; startHr
           ))}
           <path d="M390 18 V3 l10 4 -10 4" stroke="currentColor" fill="currentColor" />
         </svg>
-        <Link className={styles.planLink} href={demo ? "/goals" : startHref}>
-          {demo ? "Open goals" : "Create an account"} <ArrowRight size={16} />
+        <Link className={styles.planLink} href={startHref}>
+          Create an account <ArrowRight size={16} />
         </Link>
       </RevealSection>
     </div>

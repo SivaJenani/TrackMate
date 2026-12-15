@@ -81,6 +81,7 @@ CREATE TABLE IF NOT EXISTS public.habits (
   name TEXT NOT NULL,
   description TEXT,
   frequency habit_frequency DEFAULT 'daily',
+  icon TEXT,
   color VARCHAR(7) DEFAULT '#00B4F0',
   link TEXT,
   work_state TEXT,
