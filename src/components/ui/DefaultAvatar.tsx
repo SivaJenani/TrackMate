@@ -19,8 +19,8 @@ export function DefaultAvatar({ className, label = "Default profile picture" }: 
       </defs>
       <g clipPath={`url(#${clipId})`}>
         <rect width="40" height="40" fill="color-mix(in srgb, var(--accent) 14%, var(--surface-2))" />
-        <circle cx="20" cy="15.4" r="6.3" fill="var(--accent)" fillOpacity="0.9" />
-        <path d="M6.4 40c0-7.6 6.1-12.6 13.6-12.6S33.6 32.4 33.6 40Z" fill="var(--accent)" fillOpacity="0.9" />
+        <circle cx="20" cy="15" r="6.6" fill="var(--accent)" fillOpacity="0.9" />
+        <path d="M4 40c0-8.6 7.2-13.6 16-13.6s16 5 16 13.6Z" fill="var(--accent)" fillOpacity="0.9" />
       </g>
     </svg>
   );
