@@ -1,6 +1,8 @@
 "use client";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ReminderWatcher } from "@/components/reminders/ReminderWatcher";
+import { PushSetup } from "@/components/reminders/PushSetup";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -56,6 +58,8 @@ export default function DashboardGroupLayout({
         avatar_url: user.user_metadata?.avatar_url || "",
       }}
     >
+      <ReminderWatcher />
+      <PushSetup />
       {children}
     </DashboardLayout>
   );

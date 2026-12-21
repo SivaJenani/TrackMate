@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
+import { TimePicker } from "@/components/ui/TimePicker";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatDate, getDaysUntil, normalizeLink } from "@/lib/utils";
@@ -92,6 +93,8 @@ export default function TasksPage() {
   const [color, setColor] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [remindDate, setRemindDate] = useState("");
+  const [remindTime, setRemindTime] = useState("");
   const [plannedToday, setPlannedToday] = useState(false);
   const [quickDeadline, setQuickDeadline] = useState("");
   const [link, setLink] = useState("");
@@ -300,7 +303,7 @@ export default function TasksPage() {
 
   const openCreateModal = () => {
     setEditingTask(null);
-    setTitle(""); setDescription(""); setStatus("todo"); setPriority("medium"); setCategory(""); setDeadline(""); setPlannedToday(false); setLink(""); setColor(null);
+    setTitle(""); setDescription(""); setStatus("todo"); setPriority("medium"); setCategory(""); setDeadline(""); setRemindDate(""); setRemindTime(""); setPlannedToday(false); setLink(""); setColor(null);
     setModalOpen(true);
   };
 
@@ -308,6 +311,11 @@ export default function TasksPage() {
     setEditingTask(task);
     setTitle(task.title); setDescription(task.description || ""); setStatus(task.status); setPriority(task.priority);
     setCategory(task.category || ""); setDeadline(task.deadline ? task.deadline.split("T")[0] : ""); setPlannedToday(task.planned_for === todayStr); setLink(task.link || ""); setColor(task.color || null);
+    if (task.remind_at) {
+      const at = new Date(task.remind_at);
+      setRemindDate(format(at, "yyyy-MM-dd"));
+      setRemindTime(format(at, "HH:mm"));
+    } else { setRemindDate(""); setRemindTime(""); }
     setModalOpen(true);
   };
 
@@ -319,7 +327,14 @@ export default function TasksPage() {
     try {
       // A title-only edit must preserve the original deadline time.
       const savedDeadline = editingTask?.deadline?.split("T")[0] === deadline ? editingTask.deadline : deadline || null;
-      const body = { title, description: description || null, status, priority, color: color || null, category: category || null, deadline: savedDeadline, link: cleanLink, planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null) };
+      const remindAt = remindDate ? new Date(`${remindDate}T${remindTime || "09:00"}`).toISOString() : null;
+      const body: Record<string, unknown> = {
+        title, description: description || null, status, priority, color: color || null, category: category || null,
+        deadline: savedDeadline, link: cleanLink,
+        planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null),
+        remind_at: remindAt,
+      };
+      if ((editingTask?.remind_at ?? null) !== remindAt) body.reminder_sent_at = null;
       const res = editingTask
         ? await fetch(`/api/tasks/${editingTask.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         : await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -353,6 +368,26 @@ export default function TasksPage() {
   };
 
   const openCount = tasks.filter((t) => t.status !== "completed").length;
+  const reminderLabel = (t: Task) => {
+    if (!t.remind_at) return null;
+    const at = new Date(t.remind_at);
+    const sameDay = format(at, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd");
+    return sameDay ? format(at, "h:mm a") : format(at, "MMM d, h:mm a");
+  };
+  const ReminderChip = ({ task }: { task: Task }) => {
+    const label = reminderLabel(task);
+    if (!label) return null;
+    return (
+      <span className="inline-flex items-center gap-1 text-[var(--text-muted-3)]" title={`Reminder set for ${format(new Date(task.remind_at as string), "EEE, MMM d, h:mm a")}`}>
+        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+          <path d="M10.3 20a2 2 0 0 0 3.4 0" />
+        </svg>
+        {label}
+      </span>
+    );
+  };
+
   const overdueCount = tasks.filter((t) => t.deadline && t.status !== "completed" && getDaysUntil(t.deadline) < 0).length;
 
   const pct = planTotal ? Math.round((todayDone / planTotal) * 100) : 0;
@@ -537,6 +572,7 @@ export default function TasksPage() {
                       </div>
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
                         <span className={`font-medium ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+                        {task.remind_at && <><span className="text-[var(--text-faint)]">·</span><ReminderChip task={task} /></>}
                         {!done && <><span className="text-[var(--text-faint)]">·</span><StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} /></>}
                         {task.link && <><span className="text-[var(--text-faint)]">·</span><LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} /></>}
                       </div>
@@ -626,7 +662,10 @@ export default function TasksPage() {
                         <EditButton kind="task" name={task.title} onClick={() => openEditModal(task)} />
                       </div>
                       <div className="mt-0.5 flex items-center justify-between gap-2">
-                        <span className={`text-[11px] leading-4 ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className={`text-[11px] leading-4 ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+                          {task.remind_at && <ReminderChip task={task} />}
+                        </span>
                         <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 text-[11px] font-medium leading-4 text-[color-mix(in_srgb,var(--accent)_80%,transparent)] transition-colors hover:text-[var(--accent)]">+ Today</button>
                       </div>
                     </li>
@@ -652,6 +691,15 @@ export default function TasksPage() {
             <Input label="Category" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g., Work" />
             <DatePicker label="Deadline" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <DatePicker label="Remind me" value={remindDate} onChange={(e) => setRemindDate(e.target.value)} />
+            <TimePicker label="At" value={remindTime} onChange={(e) => setRemindTime(e.target.value)} disabled={!remindDate} />
+          </div>
+          {remindDate && (
+            <p className="-mt-1 text-[11px] leading-4 text-[var(--text-dim-2)]">
+              You will get a notification in your Inbox at {remindTime ? format(new Date(`${remindDate}T${remindTime}`), "h:mm a") : "9:00 AM"}.
+            </p>
+          )}
           <ColorSwatches value={color} onChange={setColor} />
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-[var(--text-muted-2)]">Quick:</span>
