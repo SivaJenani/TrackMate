@@ -39,7 +39,13 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 
 ### 3. Set Up the Database
 
-Open the SQL Editor in your Supabase Dashboard and run the contents of `src/lib/supabase/schema.sql`. This creates all tables (`users`, `tasks`, `goals`, `milestones`, `habits`, `habit_logs`, `notifications`, `user_settings`), enums, indexes, triggers, and Row Level Security policies.
+For a fresh Supabase project, use the SQL Editor to run these steps in order.
+
+1. Run [the base schema](src/lib/supabase/schema.sql).
+2. Apply each SQL file in [supabase/migrations](supabase/migrations) in ascending filename order. The [private user data migration](supabase/migrations/20261215000100_private_user_data.sql) enforces parent ownership for milestones and habit logs.
+3. Run the [read-only policy check](supabase/verify_private_user_data.sql). Expect eight rows with RLS enabled, anonymous access false, and populated owner policies. Check that the milestone and habit log write rules also check the parent record.
+
+For an existing project, apply outstanding migrations through its normal migration process and run the same read-only check.
 
 ### 4. Run the Development Server
 

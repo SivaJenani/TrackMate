@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { Plus, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { HABIT_ICONS, getHabitIcon } from "@/lib/habit-icons";
 import { Button } from "@/components/ui/Button";
-import { EditButton } from "@/components/ui/EditButton";
+import { HabitActionTrigger } from "@/components/habits/HabitActionTrigger";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -13,9 +13,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { StatCardSkeleton } from "@/components/ui/Skeleton";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { StatusChip } from "@/components/ui/StatusChip";
 import { WeekDayCards } from "@/components/habits/WeekDayCards";
-import { activityPatch, nextPatch, effectiveState } from "@/lib/work-state";
+import { activityPatch } from "@/lib/work-state";
 import { normalizeLink, getLocalStreakCount } from "@/lib/utils";
 import type { Habit, HabitLog } from "@/types";
 import { format, startOfWeek, addDays, isToday, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isAfter, isBefore, startOfDay, getISOWeek } from "date-fns";
@@ -34,7 +33,12 @@ export default function HabitsPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<HabitLog[]>([]);
   const [streakLogs, setStreakLogs] = useState<HabitLog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision(n => n + 1);
+  const [loadedRange, setLoadedRange] = useState("");
+  const [failedRequest, setFailedRequest] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const pendingTicks = useRef(new Set<string>());
   const [modalOpen, setModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [deleteHabit, setDeleteHabit] = useState<Habit | null>(null);
@@ -53,29 +57,40 @@ export default function HabitsPage() {
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const rangeStart = view === "month" ? startOfMonth(monthAnchor) : (isBefore(startOfMonth(new Date()), weekStart) ? startOfMonth(new Date()) : weekStart);
-      const rangeEnd = view === "month" ? endOfMonth(monthAnchor) : (isAfter(endOfMonth(new Date()), addDays(weekStart, 6)) ? endOfMonth(new Date()) : addDays(weekStart, 6));
-      const startDate = format(rangeStart, "yyyy-MM-dd");
-      const endDate = format(rangeEnd, "yyyy-MM-dd");
-      const streakStart = format(addDays(new Date(), -84), "yyyy-MM-dd");
-      const todayStr = format(new Date(), "yyyy-MM-dd");
-      const [habitsRes, logsRes, streakRes] = await Promise.all([
-        fetch("/api/habits"),
-        fetch(`/api/habits/logs?startDate=${startDate}&endDate=${endDate}`),
-        fetch(`/api/habits/logs?startDate=${streakStart}&endDate=${todayStr}`),
-      ]);
-      if (habitsRes.ok) setHabits(await habitsRes.json());
-      if (logsRes.ok) setLogs(await logsRes.json());
-      if (streakRes.ok) setStreakLogs(await streakRes.json());
-    } catch (err) { console.error(err); }
-    finally { setLoading(false); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, monthAnchor]);
+  const today = new Date();
+  const rangeStart = view === "month" ? monthAnchor : (isBefore(startOfMonth(today), weekStart) ? startOfMonth(today) : weekStart);
+  const rangeEnd = view === "month" ? endOfMonth(monthAnchor) : (isAfter(endOfMonth(today), weekDays[6]) ? endOfMonth(today) : weekDays[6]);
+  const range = `startDate=${format(rangeStart, "yyyy-MM-dd")}&endDate=${format(rangeEnd, "yyyy-MM-dd")}`;
+  const streakRange = `startDate=${format(addDays(today, -84), "yyyy-MM-dd")}&endDate=${format(today, "yyyy-MM-dd")}`;
+  const requestKey = `${range}:${revision}`;
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function read<T>(path: string): Promise<T> {
+      const response = await fetch(path, { signal: controller.signal });
+      if (!response.ok) throw new Error("Habit data unavailable");
+      return response.json();
+    }
+    async function load() {
+      try {
+        const [items, days, streak] = await Promise.all([
+          read<Habit[]>("/api/habits"),
+          read<HabitLog[]>(`/api/habits/logs?${range}`),
+          read<HabitLog[]>(`/api/habits/logs?${streakRange}`),
+        ]);
+        if (controller.signal.aborted) return;
+        setHabits(items);
+        setLogs(days);
+        setStreakLogs(streak);
+        setLoadedRange(range);
+        setFailedRequest("");
+      } catch {
+        if (!controller.signal.aborted) setFailedRequest(requestKey);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [range, streakRange, requestKey]);
 
   const isLogged = (habitId: string, date: Date) => {
     const dateStr = format(date, "yyyy-MM-dd");
@@ -86,26 +101,29 @@ export default function HabitsPage() {
     if (isAfter(startOfDay(date), startOfDay(new Date()))) return;
     const dateStr = format(date, "yyyy-MM-dd");
     const logged = isLogged(habitId, date);
-    const optimistic: HabitLog = { id: `optimistic-${habitId}-${dateStr}`, habit_id: habitId, user_id: "", completed_date: dateStr, created_at: new Date().toISOString() };
-    // Optimistic: show the tick instantly, sync after, roll back on failure.
-    setLogs((prev) => logged
-      ? prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr))
-      : [...prev, optimistic]);
-    setStreakLogs((prev) => logged
-      ? prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr))
-      : [...prev, optimistic]);
+    const key = `${habitId}:${dateStr}`;
+    if (pendingTicks.current.has(key)) return;
+    pendingTicks.current.add(key);
+    const entry = logs.find(l => l.habit_id === habitId && l.completed_date === dateStr)
+      ?? { id: key, habit_id: habitId, user_id: "", completed_date: dateStr, created_at: new Date().toISOString() };
+    function withTick(rows: HabitLog[], checked: boolean) {
+      const others = rows.filter(l => l.habit_id !== habitId || l.completed_date !== dateStr);
+      return checked ? [...others, entry] : others;
+    }
+    setLogs(rows => withTick(rows, !logged));
+    setStreakLogs(rows => withTick(rows, !logged));
     try {
       const res = await fetch(`/api/habits/${habitId}/log`, {
         method: logged ? "DELETE" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: dateStr }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      // Quietly refresh habits only (server-computed streaks); logs already match.
-      fetch("/api/habits").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h) setHabits(h); }).catch(() => {});
+      if (!res.ok) throw new Error("Save failed");
     } catch {
-      setLogs((prev) => logged
-        ? [...prev, optimistic]
-        : prev.filter((l) => !(l.habit_id === habitId && l.completed_date === dateStr)));
+      setLogs(rows => withTick(rows, logged));
+      setStreakLogs(rows => withTick(rows, logged));
       toast.error("Failed to update");
+    } finally {
+      pendingTicks.current.delete(key);
+      if (pendingTicks.current.size === 0) refresh();
     }
   };
 
@@ -136,27 +154,29 @@ export default function HabitsPage() {
       const res = editingHabit
         ? await fetch(`/api/habits/${editingHabit.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         : await fetch("/api/habits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (res.ok) { toast.success(editingHabit ? "Habit updated" : "Habit created"); setModalOpen(false); fetchData(); }
+      if (res.ok) { toast.success(editingHabit ? "Habit updated" : "Habit created"); setModalOpen(false); refresh(); }
       else { const err = await res.json().catch(() => null); toast.error(err?.error?.includes("goal_days") ? "Goal column missing in database. Run the goal_days migration." : "Failed to save"); }
     } catch { toast.error("Failed to save"); }
     finally { setSaving(false); }
   };
 
   const handleDelete = async () => {
-    if (!deleteHabit) return;
+    if (!deleteHabit || deleting) return;
+    setDeleting(true);
     try {
       const res = await fetch(`/api/habits/${deleteHabit.id}`, { method: "DELETE" });
-      if (res.ok) { toast.success("Habit deleted"); setDeleteHabit(null); fetchData(); }
-    } catch { toast.error("Failed to delete"); }
+      if (!res.ok) throw new Error("Delete failed");
+      toast.success("Habit deleted"); setDeleteHabit(null); refresh();
+    } catch { toast.error("Failed to delete habit. Please try again."); }
+    finally { setDeleting(false); }
   };
 
   const monthDays = eachDayOfInterval({ start: startOfMonth(monthAnchor), end: endOfMonth(monthAnchor) });
   const isFuture = (d: Date) => isAfter(startOfDay(d), startOfDay(new Date()));
   const monthCount = (habitId: string) => monthDays.filter((d) => isLogged(habitId, d)).length;
 
-  if (loading && habits.length === 0) {
-    return <div className="space-y-4">{Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)}</div>;
-  }
+  const loadFailed = failedRequest === requestKey;
+  const ready = !loadFailed && loadedRange === range;
 
   const iconPicker = (
     <div>
@@ -227,8 +247,8 @@ export default function HabitsPage() {
         {tabBtn("month", "Monthly")}{tabBtn("week", "Weekly")}
       </div>
 
-      {habits.length > 0 && (
-        <div className="habit-stats flex flex-wrap gap-x-10 gap-y-4">
+      {ready && habits.length > 0 && (
+        <div className="habit-stats grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 sm:gap-x-10">
           {statBlock(`${format(monthAnchor, "MMMM")} completion`, `${monthPct}%`, "text-[var(--accent)]")}
           {statBlock("Day streak", <><Flame className="h-4 w-4 text-[var(--orange)]" />{bestStreak}</>)}
           {statBlock("Checks this month", monthTotal)}
@@ -236,18 +256,26 @@ export default function HabitsPage() {
         </div>
       )}
 
-      {habits.length === 0 ? (
-        <EmptyState icon={Flame} title="No habits yet" description="Start building consistent habits!" actionLabel="Add Habit" onAction={openCreateModal} />
-      ) : view === "month" ? (
-        <div className="habit-matrix">
-          <div className="mb-4 flex items-center justify-center gap-4">
+      {view === "month" && habits.length > 0 && (
+        <div className="mb-4 flex items-center justify-center gap-4">
             <button aria-label="Previous month" onClick={() => setMonthAnchor(addMonths(monthAnchor, -1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronLeft className="h-4 w-4" /></button>
             <p className="min-w-[130px] text-center text-sm font-semibold text-[var(--text)]">{format(monthAnchor, "MMMM yyyy")}</p>
             <button aria-label="Next month" onClick={() => setMonthAnchor(addMonths(monthAnchor, 1))} className="rounded-full p-1.5 text-[var(--text-4)] hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--text-white)]"><ChevronRight className="h-4 w-4" /></button>
           </div>
+      )}
+
+      {loadFailed ? (
+        <div className="space-y-3"><p role="alert">Could not load your habits. Please try again.</p>
+          <Button variant="secondary" onClick={refresh}>Retry</Button></div>
+      ) : !ready ? (
+        <div className="space-y-4">{Array.from({ length: 4 }, (_, i) => <StatCardSkeleton key={i} />)}</div>
+      ) : habits.length === 0 ? (
+        <EmptyState icon={Flame} title="No habits yet" description="Start building consistent habits!" actionLabel="Add Habit" onAction={openCreateModal} />
+      ) : view === "month" ? (
+        <div className="habit-matrix">
           <div className="max-w-full min-w-0 overflow-x-auto">
             <table className="w-full min-w-[1050px] table-fixed border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
-              <colgroup><col className="w-[120px] sm:w-[196px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /><col className="w-[48px] sm:w-[56px]" /></colgroup>
+              <colgroup><col className="w-[140px] sm:w-[196px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /></colgroup>
               <thead>
                 <tr>
                   <th className="sticky left-0 z-20 bg-[var(--bg)] pb-2 pr-2" />
@@ -258,7 +286,7 @@ export default function HabitsPage() {
                       <div className={`mt-0.5 text-[10px] ${isToday(d) ? "font-bold" : ""}`}>{format(d, "dd")}</div>
                     </th>
                   ))}
-                  <th /><th />
+                  <th />
                 </tr>
               </thead>
               <tbody>
@@ -268,28 +296,35 @@ export default function HabitsPage() {
                   return (
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] bg-[var(--bg)] py-2.5 pr-2">
-                        <div className="flex items-center gap-1.5"><span className="hidden sm:block w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /><span className="block min-w-0 break-words text-xs sm:text-sm font-medium text-[var(--text-soft)]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
-                        <EditButton kind="habit" name={habit.name} onClick={() => openEditModal(habit)} />
+                        <div className="flex items-center gap-1.5">
+                          <HabitActionTrigger habit={habit} onEdit={openEditModal} onDelete={setDeleteHabit} className="flex min-w-0 items-center gap-1.5 text-left">
+                            <span className="hidden sm:block w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span>
+                            <Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} />
+                            <span className="block min-w-0 break-words text-xs sm:text-sm font-medium text-[var(--text-soft)]">{habit.name}</span>
+                          </HabitActionTrigger>
+                          <span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                            <LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} />
+                          </span>
+                        </div>
                       </td>
                       <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[color-mix(in_srgb,var(--accent)_90%,transparent)]">{goalPct(habit)}%</span></td>
                       {monthDays.map((d) => (
                         <td key={d.toISOString()} className={`border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 text-center ${isToday(d) ? "bg-[color-mix(in_srgb,var(--accent)_6%,transparent)]" : ""}`}>{dot(habit, d, "aspect-square w-[78%] max-w-[22px]")}</td>
                       ))}
                       <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-2 text-right"><span className="text-xs font-semibold text-[var(--accent)]">{habit.goal_days ? `${done}/${habit.goal_days}` : `${done}/${monthDays.length}`}</span><span className="ml-1 text-[10px] text-[var(--text-dim)]">days</span></td>
-                      <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pl-1"><button type="button" aria-label={`Delete habit ${habit.name}`} onClick={() => setDeleteHabit(habit)} className="rounded p-2 text-[var(--text-muted-3)] hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button></td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[10px] text-[var(--text-dim)] xl:hidden">Swipe the grid sideways to see the rest of the month.</p>
+          <p className="mt-2 text-[10px] text-[var(--text-dim)] xl:hidden">Swipe to see more days. Hold a habit name for actions.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} onEdit={openEditModal} />
-          <p className="text-xs text-[var(--text-dim)] sm:hidden">Tap a habit above to tick it for that day.</p>
-          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Delete habits from the Monthly view.</p>
+          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} onEdit={openEditModal} onDelete={setDeleteHabit} />
+          <p className="text-xs text-[var(--text-dim)] sm:hidden">Tap a habit to tick it. Hold for actions.</p>
+          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Hold a habit name for actions.</p>
         </div>
       )}
 
@@ -323,7 +358,7 @@ export default function HabitsPage() {
         </div>
       </Modal>
 
-      <ConfirmDialog isOpen={!!deleteHabit} onClose={() => setDeleteHabit(null)} onConfirm={handleDelete}
+      <ConfirmDialog isOpen={!!deleteHabit} loading={deleting} onClose={() => { if (!deleting) setDeleteHabit(null); }} onConfirm={handleDelete}
         title="Delete habit" itemName={deleteHabit?.name} note="This can't be undone. Its tracking history goes with it." confirmText="Delete" variant="danger" />
     </div>
   );

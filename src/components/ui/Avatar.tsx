@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { DefaultAvatar } from "./DefaultAvatar";
 
 interface AvatarProps {
   src?: string | null;
@@ -17,12 +18,6 @@ const sizeClasses = {
 };
 
 export function Avatar({ src, name = "", size = "md", className }: AvatarProps) {
-  const initials = name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
 
   if (src) {
     return (
@@ -34,15 +29,5 @@ export function Avatar({ src, name = "", size = "md", className }: AvatarProps) 
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "rounded-full bg-[var(--accent-fill,var(--accent-hover))] text-[var(--on-accent)] flex items-center justify-center font-semibold",
-        sizeClasses[size],
-        className
-      )}
-    >
-      {initials || "U"}
-    </div>
-  );
+  return <DefaultAvatar className={cn(sizeClasses[size], className)} label={name ? `${name} profile picture` : "Default profile picture"} />;
 }

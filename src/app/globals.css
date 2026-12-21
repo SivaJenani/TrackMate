@@ -677,3 +677,102 @@ input::placeholder, textarea::placeholder {
   .ms-row:hover .ms-ctl,
   .ms-row:focus-within .ms-ctl { opacity: 1; }
 }
+
+/* Habit names support press-and-hold while the grid remains scrollable. */
+.habit-action-trigger { user-select: none; -webkit-touch-callout: none; cursor: context-menu; }
+.habit-action-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+tr:has(.habit-action-trigger[aria-expanded="true"]) > td,
+li:has(> .habit-action-trigger[aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+}
+tr:has(.habit-action-trigger[aria-expanded="true"]) > td:first-child,
+li:has(> .habit-action-trigger[aria-expanded="true"]) {
+  box-shadow: inset 3px 0 var(--accent);
+  padding-left: 9px;
+}
+.habit-popup {
+  position: fixed;
+  inset: auto;
+  left: clamp(8px, var(--popup-x), calc(100vw - 212px));
+  top: clamp(8px, var(--popup-y), calc(100dvh - 60px));
+  margin: 0;
+  padding: 5px;
+  width: 204px;
+  overflow: visible;
+  max-width: calc(100vw - 16px);
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 17px;
+  box-shadow: 0 8px 24px #0005;
+}
+.habit-popup::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--surface-3);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+.habit-popup[data-placement="below"]::after { top: -5px; bottom: auto; transform: rotate(225deg); }
+.habit-popup::backdrop { background: transparent; }
+.habit-popup-panel { display: flex; align-items: center; gap: 4px; }
+.habit-popup-panel button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.habit-popup-panel button:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--surface-3)); }
+.habit-popup-panel button:first-child svg { color: var(--accent); }
+.habit-popup-panel .habit-delete { color: light-dark(#b32238, #ff8992); }
+.habit-popup-panel button:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px currentColor; }
+
+.habit-popup-heading { display: none; }
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .habit-popup {
+    left: clamp(8px, calc(var(--name-end) + 18px), calc(100vw - 232px));
+    top: clamp(8px, calc(var(--name-middle) - 27px), calc(100dvh - 174px));
+    width: 224px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    box-shadow: 0 16px 40px #0005, 0 2px 8px #0003;
+  }
+  .habit-popup::after { display: none; }
+  .habit-popup-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .habit-popup-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 10px;
+    color: var(--habit-color);
+    background: color-mix(in srgb, var(--habit-color) 12%, var(--surface-2));
+  }
+  .habit-popup-heading div { min-width: 0; }
+  .habit-popup-heading strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .habit-popup-heading div span { display: block; font-size: 11px; color: var(--text-muted); text-transform: capitalize; }
+  .habit-popup-panel { flex-direction: column; align-items: stretch; gap: 2px; }
+  .habit-popup-panel button { min-height: 36px; padding: 0 10px; justify-content: flex-start; gap: 12px; border-radius: 7px; font-size: 13px; }
+  .habit-popup-panel button:first-child { background: transparent; }
+  .habit-popup-panel button:is(:hover,:focus-visible) { background: var(--wash-2); }
+}

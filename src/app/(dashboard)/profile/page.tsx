@@ -6,6 +6,7 @@ import { SplitLayout } from "@/components/ui/SplitLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
+import { DefaultAvatar } from "@/components/ui/DefaultAvatar";
 import { formatDate } from "@/lib/utils";
 import type { DashboardStats } from "@/types";
 import toast from "react-hot-toast";
@@ -62,12 +63,41 @@ export default function ProfilePage() {
     finally { setSaving(false); }
   };
 
+  const handleRemovePhoto = async () => {
+    setSaving(true);
+    const previous = avatarUrl;
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: fullName, avatar_url: null }),
+      });
+      if (!res.ok) throw new Error("remove failed");
+      if (previous) {
+        // Best effort: drop the uploaded file too. The photo is already cleared.
+        void fetch("/api/profile/avatar", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: previous }),
+        }).catch(() => {});
+      }
+      setAvatarUrl("");
+      setSaved({ name: fullName, avatar: "" });
+      toast.success("Photo removed");
+      window.dispatchEvent(new Event("trackmate:profile-updated"));
+      router.refresh();
+    } catch {
+      toast.error("Could not remove the photo");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--accent)] border-t-transparent" /></div>;
   }
 
   const display = fullName || user?.email?.split("@")[0] || "User";
-  const initials = display.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const statItems = [
     { label: "Tasks done", value: stats?.completed_tasks ?? 0, icon: CheckSquare },
     { label: "Active goals", value: stats?.active_goals ?? 0, icon: Target },
@@ -93,7 +123,7 @@ export default function ProfilePage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatarUrl} alt={display} className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-[color-mix(in_srgb,var(--accent)_40%,transparent)] sm:h-20 sm:w-20" />
           ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-xl font-semibold text-[var(--accent)] ring-2 ring-[color-mix(in_srgb,var(--accent)_30%,transparent)] sm:h-20 sm:w-20 sm:text-2xl">{initials}</div>
+            <DefaultAvatar className="h-16 w-16 ring-2 ring-[color-mix(in_srgb,var(--accent)_30%,transparent)] sm:h-20 sm:w-20" label={display ? `${display} profile picture` : "Default profile picture"} />
           )}
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold text-[var(--text)] sm:text-xl">{display}</p>
@@ -125,7 +155,7 @@ export default function ProfilePage() {
             <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Email</span>
             <input className={field} value={user?.email || ""} disabled />
           </label>
-          <AvatarPicker value={avatarUrl} name={display} onChange={setAvatarUrl} />
+          <AvatarPicker value={avatarUrl} name={display} onChange={setAvatarUrl} onRemove={handleRemovePhoto} />
         </div>
         <div className="mt-6 flex justify-end">
           <button
