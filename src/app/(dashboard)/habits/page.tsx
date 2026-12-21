@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { HABIT_ICONS, getHabitIcon } from "@/lib/habit-icons";
 import { Button } from "@/components/ui/Button";
-import { EditButton } from "@/components/ui/EditButton";
+import { HabitActionTrigger } from "@/components/habits/HabitActionTrigger";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -48,7 +48,6 @@ export default function HabitsPage() {
   const [goalDays, setGoalDays] = useState("");
   const [link, setLink] = useState("");
   const [view, setView] = useState<"month" | "week">("month");
-  const [openActions, setOpenActions] = useState<string | null>(null);
   const [monthAnchor, setMonthAnchor] = useState(() => startOfMonth(new Date()));
 
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
@@ -248,7 +247,7 @@ export default function HabitsPage() {
           </div>
           <div className="max-w-full min-w-0 overflow-x-auto">
             <table className="w-full min-w-[1050px] table-fixed border-separate border-spacing-0 text-[var(--text-soft)]" aria-label="Habit matrix for the month">
-              <colgroup><col className="w-[120px] sm:w-[196px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /></colgroup>
+              <colgroup><col className="w-[140px] sm:w-[196px]" /><col className="w-[40px] sm:w-[46px]" />{monthDays.map((d) => <col key={d.toISOString()} />)}<col className="w-[64px] sm:w-[76px]" /></colgroup>
               <thead>
                 <tr>
                   <th className="sticky left-0 z-20 bg-[var(--bg)] pb-2 pr-2" />
@@ -267,12 +266,17 @@ export default function HabitsPage() {
                   const Ic = getHabitIcon(habit);
                   const done = monthCount(habit.id);
                   return (
-                    <tr key={habit.id} className="habit-row group" data-actions={openActions === habit.id ? "open" : undefined}>
-                      <td className="sticky left-0 z-10 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] bg-[var(--bg)] py-2.5 pr-2" onClick={(e) => { if (!window.matchMedia("(hover: none)").matches) return; if ((e.target as HTMLElement).closest("a,button")) return; setOpenActions((prev) => (prev === habit.id ? null : habit.id)); }}>
-                        <div className="flex items-center gap-1.5"><span className="hidden sm:block w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span><Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /><span className="block min-w-0 break-words text-xs sm:text-sm font-medium text-[var(--text-soft)]">{habit.name}</span><span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"><LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} /></span></div>
-                        <div className="habit-actions">
-                          <EditButton kind="habit" name={habit.name} hideLabelOnMobile onClick={() => openEditModal(habit)} />
-                          <button type="button" aria-label={`Delete habit ${habit.name}`} onClick={() => setDeleteHabit(habit)} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[var(--text-muted-3)] hover:bg-[var(--surface-4)] hover:text-red-400 focus-visible:outline-2 focus-visible:outline-red-400"><Trash2 className="size-3.5" aria-hidden="true" /><span className="hidden sm:inline">Delete</span></button>
+                    <tr key={habit.id} className="group">
+                      <td className="sticky left-0 z-10 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] bg-[var(--bg)] py-2.5 pr-2">
+                        <div className="flex items-center gap-1.5">
+                          <HabitActionTrigger habit={habit} onEdit={openEditModal} onDelete={setDeleteHabit} className="flex min-w-0 items-center gap-1.5 text-left">
+                            <span className="hidden sm:block w-4 shrink-0 text-[10px] font-medium text-[var(--text-dim)]">{String(idx + 1).padStart(2, "0")}</span>
+                            <Ic className="h-4 w-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} />
+                            <span className="block min-w-0 break-words text-xs sm:text-sm font-medium text-[var(--text-soft)]">{habit.name}</span>
+                          </HabitActionTrigger>
+                          <span className="inline-flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                            <LinkButton compact href={habit.link} onOpen={() => patchHabit(habit, activityPatch())} />
+                          </span>
                         </div>
                       </td>
                       <td className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] py-2 pr-1 text-right"><span className="text-[11px] font-semibold text-[color-mix(in_srgb,var(--accent)_90%,transparent)]">{goalPct(habit)}%</span></td>
@@ -286,13 +290,13 @@ export default function HabitsPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[10px] text-[var(--text-dim)] xl:hidden">Swipe the grid sideways to see the rest of the month.</p>
+          <p className="mt-2 text-[10px] text-[var(--text-dim)] xl:hidden">Swipe to see more days. Hold a habit name for actions.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} onEdit={openEditModal} />
-          <p className="text-xs text-[var(--text-dim)] sm:hidden">Tap a habit above to tick it for that day.</p>
-          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Delete habits from the Monthly view.</p>
+          <WeekDayCards habits={habits} weekDays={weekDays} isLogged={isLogged} isFuture={isFuture} onToggle={toggleLog} onEdit={openEditModal} onDelete={setDeleteHabit} />
+          <p className="text-xs text-[var(--text-dim)] sm:hidden">Tap a habit to tick it. Hold for actions.</p>
+          <p className="hidden text-xs text-[var(--text-dim)] sm:block">Click a day card to open its full list. Hold a habit name for actions.</p>
         </div>
       )}
 

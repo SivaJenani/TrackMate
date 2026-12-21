@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TickBox } from "./TickBox";
-import { EditButton } from "@/components/ui/EditButton";
+import { HabitActionTrigger } from "./HabitActionTrigger";
 import { getHabitIcon } from "@/lib/habit-icons";
 import { format, isToday as dateIsToday } from "date-fns";
 import type { Habit } from "@/types";
@@ -13,6 +13,7 @@ interface Props {
   isLogged: (habitId: string, date: Date) => boolean;
   isFuture: (date: Date) => boolean;
   onToggle: (habitId: string, date: Date) => void;
+  onDelete: (habit: Habit) => void;
   onEdit: (habit: Habit) => void;
 }
 
@@ -22,7 +23,7 @@ interface Props {
  * Mobile: a seven-cell day switcher picks the day.
  * Both: the selected day's full tickable list sits underneath, today by default.
  */
-export function WeekDayCards({ habits, weekDays, isLogged, isFuture, onToggle, onEdit }: Props) {
+export function WeekDayCards({ habits, weekDays, isLogged, isFuture, onToggle, onEdit, onDelete }: Props) {
   const todayIndex = weekDays.findIndex((d) => dateIsToday(d));
   const [selected, setSelected] = useState(todayIndex >= 0 ? todayIndex : 0);
   const totalChecks = weekDays.reduce((sum, d) => sum + habits.filter((h) => isLogged(h.id, d)).length, 0);
@@ -116,17 +117,14 @@ export function WeekDayCards({ habits, weekDays, isLogged, isFuture, onToggle, o
             const logged = isLogged(h.id, day);
             return (
               <li key={h.id} className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={dayFuture}
-                  onClick={() => onToggle(h.id, day)}
+                <HabitActionTrigger habit={h} onEdit={onEdit} onDelete={onDelete}
+                  onTap={() => { if (!dayFuture) onToggle(h.id, day); }}
                   className={`flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left ${dayFuture ? "opacity-40" : ""}`}
                 >
                   <TickBox logged={logged} />
                   <Ic className="h-4 w-4 shrink-0" style={{ color: h.color || "#36d2ff" }} strokeWidth={1.75} />
                   <span className={`min-w-0 truncate text-sm ${logged ? "text-[var(--text-strong)]" : "text-[var(--text-4)]"}`}>{h.name}</span>
-                </button>
-                <EditButton kind="habit" name={h.name} onClick={() => onEdit(h)} />
+                </HabitActionTrigger>
               </li>
             );
           })}
