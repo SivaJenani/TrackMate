@@ -136,7 +136,11 @@ export function morningItems(tasks: TaskRow[], goals: GoalRow[], today: string, 
       kind: "goal_due_soon",
       type: "goal",
       title: "Goal deadline approaching",
-      message: dueSoon.map((g) => goalLine(g, daysBetween(today, (g.target_date as string).slice(0, 10)))).join(" "),
+      message:
+        dueSoon
+          .slice(0, 3)
+          .map((g) => goalLine(g, daysBetween(today, (g.target_date as string).slice(0, 10))))
+          .join(" ") + (dueSoon.length > 3 ? ` And ${dueSoon.length - 3} more.` : ""),
       names,
     });
   }
@@ -152,11 +156,12 @@ export function morningItems(tasks: TaskRow[], goals: GoalRow[], today: string, 
       type: "goal",
       title: "Goal needs attention",
       message: stale
+        .slice(0, 3)
         .map((g) => {
           const days = Math.floor((now - Date.parse(g.updated_at as string)) / 86400000);
           return `${g.title} hasn't moved in ${days} days (${Math.round(g.progress ?? 0)}% done).`;
         })
-        .join(" "),
+        .join(" ") + (stale.length > 3 ? ` And ${stale.length - 3} more.` : ""),
       names,
     });
   }
