@@ -63,6 +63,36 @@ export default function ProfilePage() {
     finally { setSaving(false); }
   };
 
+  const handleRemovePhoto = async () => {
+    setSaving(true);
+    const previous = avatarUrl;
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: fullName, avatar_url: null }),
+      });
+      if (!res.ok) throw new Error("remove failed");
+      if (previous) {
+        // Best effort: drop the uploaded file too. The photo is already cleared.
+        void fetch("/api/profile/avatar", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: previous }),
+        }).catch(() => {});
+      }
+      setAvatarUrl("");
+      setSaved({ name: fullName, avatar: "" });
+      toast.success("Photo removed");
+      window.dispatchEvent(new Event("trackmate:profile-updated"));
+      router.refresh();
+    } catch {
+      toast.error("Could not remove the photo");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center py-20"><div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--accent)] border-t-transparent" /></div>;
   }
@@ -125,7 +155,7 @@ export default function ProfilePage() {
             <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Email</span>
             <input className={field} value={user?.email || ""} disabled />
           </label>
-          <AvatarPicker value={avatarUrl} name={display} onChange={setAvatarUrl} />
+          <AvatarPicker value={avatarUrl} name={display} onChange={setAvatarUrl} onRemove={handleRemovePhoto} />
         </div>
         <div className="mt-6 flex justify-end">
           <button

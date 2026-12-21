@@ -11,11 +11,13 @@ interface Props {
   value: string;
   name: string;
   onChange: (url: string) => void;
+  /** Clears the stored photo and drops the avatar back to the default. */
+  onRemove?: () => void;
 }
 
 type Shot = { el: HTMLImageElement; w: number; h: number };
 
-export function AvatarPicker({ value, name, onChange }: Props) {
+export function AvatarPicker({ value, name, onChange, onRemove }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [shot, setShot] = useState<Shot | null>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -217,13 +219,24 @@ export function AvatarPicker({ value, name, onChange }: Props) {
           <DefaultAvatar className="h-14 w-14 shrink-0 ring-1 ring-[color-mix(in_srgb,var(--line)_10%,transparent)]" />
         )}
         <div className="min-w-0">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="rounded-lg border border-[color-mix(in_srgb,var(--line)_15%,transparent)] px-3 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--text-white)]"
-          >
-            {value ? "Change photo" : "Choose photo"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="rounded-lg border border-[color-mix(in_srgb,var(--line)_15%,transparent)] px-3 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,transparent)] hover:text-[var(--text-white)]"
+            >
+              {value ? "Change photo" : "Choose photo"}
+            </button>
+            {value && onRemove && (
+              <button
+                type="button"
+                onClick={onRemove}
+                className="rounded-lg border border-[color-mix(in_srgb,var(--line)_15%,transparent)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted-3)] transition-colors hover:border-[color-mix(in_srgb,var(--danger,#ef4444)_45%,transparent)] hover:text-[var(--danger,#ef4444)]"
+              >
+                Remove photo
+              </button>
+            )}
+          </div>
           <p className="mt-1.5 text-[11px] leading-4 text-[var(--text-dim-2)]">From your gallery. You can crop it before saving.</p>
         </div>
       </div>

@@ -52,3 +52,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
+
+/** Removes an uploaded avatar file. Called after the profile photo is cleared. */
+export async function DELETE(request: NextRequest) {
+  try {
+    const body = (await request.json().catch(() => null)) as { url?: unknown } | null;
+    const url = typeof body?.url === "string" ? body.url : "";
+    const marker = `/object/public/${BUCKET}/`;
+    const at = url.indexOf(marker);
+    if (!at) return NextResponse.json({ removed: false });
+
+    const path = decodeURIComponent(url.slice(at + marker.length).split("?")[0]);
+    const supabase = await createServerSupabaseClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!path.startsWith(`${user.id}/`)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    await supabase.storage.from(BUCKET).remove([path]);
+    return NextResponse.json({ removed: true });
+  } catch {
+    return NextResponse.json({ removed: false });
+  }
+}
