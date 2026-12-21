@@ -677,3 +677,35 @@ input::placeholder, textarea::placeholder {
   .ms-row:hover .ms-ctl,
   .ms-row:focus-within .ms-ctl { opacity: 1; }
 }
+
+/* Habit row actions (Edit + Delete under the habit name): quiet until you are on the row.
+   Desktop reveals on hover or keyboard focus; touch reveals when the habit name is tapped. */
+.habit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-top: 0.125rem;
+}
+
+.habit-row .habit-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.habit-row[data-actions="open"] .habit-actions,
+.habit-row:focus-within .habit-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .habit-row:hover .habit-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-row .habit-actions { transition: none; }
+}
