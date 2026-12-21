@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, RotateCw, X } from "lucide-react";
 import toast from "react-hot-toast";
+import { DefaultAvatar } from "@/components/ui/DefaultAvatar";
 
 const OUT = 512; // saved avatar size
 
@@ -28,7 +29,6 @@ export function AvatarPicker({ value, name, onChange }: Props) {
   const pinch = useRef<{ dist: number; zoom: number; mx: number; my: number; cx: number; cy: number } | null>(null);
   const drag = useRef<{ px: number; py: number; cx: number; cy: number } | null>(null);
 
-  const initials = name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "U";
   const base = shot ? Math.max(box / (rot % 180 ? shot.h : shot.w), box / (rot % 180 ? shot.w : shot.h)) : 1;
   const scale = base * zoom;
   const iw = shot ? shot.w * scale : 0;
@@ -214,7 +214,7 @@ export function AvatarPicker({ value, name, onChange }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt={name} className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-[color-mix(in_srgb,var(--line)_15%,transparent)]" />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-sm font-semibold text-[var(--accent)] ring-1 ring-[color-mix(in_srgb,var(--line)_10%,transparent)]">{initials}</div>
+          <DefaultAvatar className="h-14 w-14 shrink-0 ring-1 ring-[color-mix(in_srgb,var(--line)_10%,transparent)]" />
         )}
         <div className="min-w-0">
           <button
