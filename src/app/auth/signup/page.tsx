@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
+import { signupErrorMessage } from "@/lib/auth-errors";
 import { Button } from "@/components/ui/Button";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/Input";
@@ -35,7 +36,7 @@ export default function SignUpPage() {
       if (signedIn) router.replace("/dashboard");
       else setCheckEmail(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An unexpected error occurred");
+      setError(signupErrorMessage(err));
     } finally {
       setLoading(false);
     }
