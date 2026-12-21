@@ -118,7 +118,7 @@ export function WeekDayCards({ habits, weekDays, isLogged, isFuture, onToggle, o
             return (
               <li key={h.id} className="flex items-center gap-2">
                 <HabitActionTrigger habit={h} onEdit={onEdit} onDelete={onDelete}
-                  onTap={() => { if (!dayFuture) onToggle(h.id, day); }}
+                  checked={logged} disabled={dayFuture} onTap={() => onToggle(h.id, day)}
                   className={`flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left ${dayFuture ? "opacity-40" : ""}`}
                 >
                   <TickBox logged={logged} />

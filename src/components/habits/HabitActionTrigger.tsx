@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Pencil, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { getHabitIcon } from "@/lib/habit-icons";
 import type { Habit } from "@/types";
 
@@ -12,13 +12,15 @@ interface Props {
   onEdit: (habit: Habit) => void;
   onDelete: (habit: Habit) => void;
   onTap?: () => void;
+  checked?: boolean;
+  disabled?: boolean;
   className?: string;
 }
 
-export function HabitActionTrigger({ habit, children, onEdit, onDelete, onTap, className }: Props) {
+export function HabitActionTrigger({ habit, children, onEdit, onDelete, onTap, checked, disabled, className }: Props) {
   const [anchor, setAnchor] = useState<{ x: number; y: number; right: number; middle: number; above: boolean } | null>(null);
-  const HabitIcon = getHabitIcon(habit);
   const trigger = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const origin = useRef({ x: 0, y: 0 });
@@ -31,13 +33,16 @@ export function HabitActionTrigger({ habit, children, onEdit, onDelete, onTap, c
   }, [anchor]);
 
   function close() {
+    held.current = false;
     dialog.current?.close();
     setAnchor(null);
-    trigger.current?.focus({ preventScroll: true });
+    opener.current?.focus({ preventScroll: true });
   }
 
-  function openAtTrigger() {
-    const rect = trigger.current!.getBoundingClientRect();
+  function openAtTrigger(button = trigger.current) {
+    if (!button) return;
+    opener.current = button;
+    const rect = button.getBoundingClientRect();
     const above = rect.top >= 78;
     setAnchor({ x: rect.left, y: above ? rect.top - 68 : rect.bottom + 12,
       right: Math.min(rect.right, rect.left + 240), middle: rect.top + rect.height / 2, above });
@@ -45,7 +50,8 @@ export function HabitActionTrigger({ habit, children, onEdit, onDelete, onTap, c
 
   return <>
     <button ref={trigger} type="button" className={`habit-action-trigger ${className ?? ""}`}
-      aria-label={onTap ? `${habit.name}, toggle completion. Hold for actions` : `Actions for ${habit.name}`}
+      disabled={disabled} aria-pressed={checked}
+      aria-label={onTap ? `${habit.name}, toggle completion` : `Actions for ${habit.name}`}
       aria-expanded={Boolean(anchor)} aria-haspopup="dialog" title="Hold or right-click for habit actions"
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return;
@@ -76,6 +82,13 @@ export function HabitActionTrigger({ habit, children, onEdit, onDelete, onTap, c
         held.current = false;
       }}>{children}</button>
 
+    {onTap && <button type="button" aria-label={`Actions for ${habit.name}`}
+      aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
+      className="grid size-11 shrink-0 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--wash-2)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      onClick={e => openAtTrigger(e.currentTarget)}>
+      <Ellipsis size={18} aria-hidden="true" />
+    </button>}
+
     {anchor && createPortal(
       <dialog ref={dialog} className="habit-popup" data-placement={anchor.above ? "above" : "below"} aria-label={`Actions for ${habit.name}`}
         style={{ "--popup-x": `${anchor.x}px`, "--popup-y": `${anchor.y}px`,
@@ -84,7 +97,7 @@ export function HabitActionTrigger({ habit, children, onEdit, onDelete, onTap, c
         onCancel={e => { e.preventDefault(); close(); }}
         onPointerDown={e => { if (e.target === dialog.current) close(); }}>
         <div className="habit-popup-heading">
-          <span className="habit-popup-icon"><HabitIcon size={18} aria-hidden="true" /></span>
+          <span className="habit-popup-icon">{createElement(getHabitIcon(habit), { size: 18, "aria-hidden": true })}</span>
           <div><strong>{habit.name}</strong><span>{habit.frequency}</span></div>
         </div>
         <div className="habit-popup-panel">
