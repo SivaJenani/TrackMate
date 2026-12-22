@@ -140,6 +140,19 @@ export async function runDueTaskReminders(client: SupabaseClient, userId?: strin
 
   const titles: string[] = [];
   for (const task of (data || []) as DueTask[]) {
+    // Claim the reminder before sending it. The UPDATE only matches while
+    // reminder_sent_at is still null, so when two runners race (the page
+    // watcher and the 5-minute cron) exactly one of them wins and the other
+    // skips the task. Without this, both read the same due task and both
+    // insert an Inbox entry.
+    const { data: claimed, error: claimError } = await client
+      .from("tasks")
+      .update({ reminder_sent_at: new Date().toISOString() })
+      .eq("id", task.id)
+      .is("reminder_sent_at", null)
+      .select("id");
+    if (claimError || !claimed || !claimed.length) continue;
+
     const when = new Date(task.remind_at);
     const timeLabel = when
       .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: TZ })
@@ -151,8 +164,11 @@ export async function runDueTaskReminders(client: SupabaseClient, userId?: strin
       message: `It is ${timeLabel}. Time for "${title}".`,
       type: "task",
     });
-    if (insertError) continue;
-    await client.from("tasks").update({ reminder_sent_at: new Date().toISOString() }).eq("id", task.id);
+    if (insertError) {
+      // Put the reminder back so a later run tries again.
+      await client.from("tasks").update({ reminder_sent_at: null }).eq("id", task.id);
+      continue;
+    }
     // Same reminder as a system notification, for every device she enabled.
     await sendPushToUser(client, task.user_id, {
       title: `Reminder: ${title}`,
