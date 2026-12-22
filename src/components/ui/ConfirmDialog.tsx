@@ -18,6 +18,8 @@ interface ConfirmDialogProps {
   cancelText?: string;
   variant?: "danger" | "warning" | "info";
   loading?: boolean;
+  /** Button label while loading. Defaults to the delete wording. */
+  loadingText?: string;
 }
 
 export function ConfirmDialog({
@@ -30,7 +32,9 @@ export function ConfirmDialog({
   message,
   confirmText = "Delete",
   cancelText = "Cancel",
+  variant = "danger",
   loading = false,
+  loadingText = "Deleting...",
 }: ConfirmDialogProps) {
   const consequence = note ?? message ?? "This can't be undone.";
 
@@ -55,9 +59,13 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="rounded-lg bg-[var(--danger)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--danger-hover)] disabled:opacity-60"
+            className={
+              variant === "danger"
+                ? "rounded-lg bg-[var(--danger)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--danger-hover)] disabled:opacity-60"
+                : "rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            }
           >
-            {loading ? "Deleting..." : confirmText}
+            {loading ? loadingText : confirmText}
           </button>
         </div>
       </div>

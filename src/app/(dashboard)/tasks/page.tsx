@@ -452,17 +452,21 @@ export default function TasksPage() {
             <input
               value={quickTitle}
               onChange={(e) => { setQuickTitle(e.target.value); if (quickError) setQuickError(null); }}
-              placeholder="Add a task for today..."
-              className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-[13.5px] leading-5 text-[var(--text-strong)] placeholder-[var(--text-dim)] focus:outline-none"
+              placeholder="Type a task name, then press Enter"
+              aria-label="Task name"
+              className="min-w-0 flex-1 rounded-lg border border-[color-mix(in_srgb,var(--line)_14%,transparent)] bg-[var(--bg)] px-3 py-2 text-[13.5px] leading-5 text-[var(--text-strong)] placeholder-[var(--text-muted)] transition-colors focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none"
             />
             <div className="flex shrink-0 items-center gap-1.5">
-              <input
-                type="date"
-                value={quickDeadline}
-                onChange={(e) => setQuickDeadline(e.target.value)}
-                aria-label="Deadline"
-                className="w-[126px] shrink-0 rounded-lg border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--bg)] px-2 py-1.5 text-[11.5px] leading-4 text-[var(--text-4)] focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none"
-              />
+              <label className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_14%,transparent)] bg-[var(--bg)] px-2 py-1.5">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-dim)]">Due</span>
+                <input
+                  type="date"
+                  value={quickDeadline}
+                  onChange={(e) => setQuickDeadline(e.target.value)}
+                  aria-label="Due date"
+                  className="w-[118px] shrink-0 border-0 bg-transparent p-0 text-[12px] leading-4 text-[var(--text-strong)] focus:outline-none"
+                />
+              </label>
               <Button variant="primary" type="submit" loading={quickAdding}>Add</Button>
               <button
                 type="button"

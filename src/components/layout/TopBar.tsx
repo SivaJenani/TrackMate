@@ -15,6 +15,24 @@ interface TopBarProps {
 
 export function TopBar({ onMenuClick, notificationCount = 0, user, overHero = false }: TopBarProps) {
   const [atTop, setAtTop] = useState(true);
+  // The saved photo lives on the profile row. Keep a local copy so a new photo
+  // shows here the moment it is saved, without waiting for a reload.
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || "");
+  useEffect(() => { setAvatarUrl(user?.avatar_url || ""); }, [user?.avatar_url]);
+  useEffect(() => {
+    const onProfile = async () => {
+      try {
+        const res = await fetch("/api/profile");
+        if (!res.ok) return;
+        const data = (await res.json()) as { avatar_url?: string | null };
+        setAvatarUrl(data.avatar_url || "");
+      } catch {
+        /* keep the current photo */
+      }
+    };
+    window.addEventListener("trackmate:profile-updated", onProfile);
+    return () => window.removeEventListener("trackmate:profile-updated", onProfile);
+  }, []);
   useEffect(() => {
     if (!overHero) return;
     const sync = () => setAtTop(window.scrollY <= 4);
@@ -48,7 +66,7 @@ export function TopBar({ onMenuClick, notificationCount = 0, user, overHero = fa
           )}
         </Link>
         <Link href="/profile" aria-label="Profile" className="hover:opacity-80 transition-opacity">
-          <Avatar src={user?.avatar_url} name={user?.name} size="sm" className="topbar-avatar" />
+          <Avatar src={avatarUrl} name={user?.name} size="sm" className="topbar-avatar" />
         </Link>
       </div>
     </header>

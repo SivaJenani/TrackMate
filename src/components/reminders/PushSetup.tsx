@@ -24,6 +24,7 @@ export function PushSetup() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(false);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -73,8 +74,9 @@ export function PushSetup() {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        toast.error("Notifications are blocked for this site in your browser settings");
-        setVisible(false);
+        // Not a failure: the browser is blocking us and only the user can
+        // undo that. Keep the card up and explain the steps instead.
+        setBlocked(true);
         return;
       }
       const registration = await navigator.serviceWorker.register("/sw.js");
@@ -114,20 +116,36 @@ export function PushSetup() {
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-[var(--text)]">Task reminders</p>
           <p className="mt-0.5 text-[11.5px] leading-4 text-[var(--text-muted-3)]">
-            {enabled ? "On for this device. You will get a notification when a reminder is due." : "Get a notification on this device when a reminder is due."}
+            {blocked
+              ? "Your browser is blocking notifications for this site. To fix it: open the site settings from the address bar, set Notifications to Allow, reload this page, then tap Enable again."
+              : enabled
+                ? "On for this device. You will get a notification when a reminder is due."
+                : "Get a notification on this device when a reminder is due."}
           </p>
           <div className="mt-2.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={enable}
-              disabled={busy || enabled}
-              className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {enabled ? "Enabled" : busy ? "Turning on..." : "Enable"}
-            </button>
-            <button type="button" onClick={dismiss} className="rounded-lg px-2 py-1.5 text-[12px] font-medium text-[var(--text-muted-3)] hover:text-[var(--text)]">
-              Not now
-            </button>
+            {blocked ? (
+              <button
+                type="button"
+                onClick={dismiss}
+                className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90"
+              >
+                Got it
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={enable}
+                disabled={busy || enabled}
+                className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {enabled ? "Enabled" : busy ? "Turning on..." : "Enable"}
+              </button>
+            )}
+            {!blocked && (
+              <button type="button" onClick={dismiss} className="rounded-lg px-2 py-1.5 text-[12px] font-medium text-[var(--text-muted-3)] hover:text-[var(--text)]">
+                Not now
+              </button>
+            )}
           </div>
         </div>
         <button type="button" onClick={dismiss} aria-label="Close" className="rounded p-1 text-[var(--text-faint)] hover:text-[var(--text)]">
