@@ -363,7 +363,12 @@ export default function TasksPage() {
     const newStatus = task.status === "completed" ? "todo" : "completed";
     try {
       const res = await fetch(`/api/tasks/${task.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: newStatus }) });
-      if (res.ok) fetchTasks();
+      if (res.ok) {
+        fetchTasks();
+        // A finished row can drop out of Later or the overdue list, which reads
+        // like it vanished. Say it was completed and offer the way back.
+        if (newStatus === "completed") undoToast("Task completed", () => { void toggleStatus({ ...task, status: "completed" }); });
+      }
     } catch { toast.error("Failed to update"); }
   };
 
