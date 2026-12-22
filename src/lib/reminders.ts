@@ -1,6 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { deliverItems, defaultSettings, type NotificationSettings } from "@/lib/notifications/deliver";
 import { dateInTz, eveningItems, morningItems, reengageItem, type GoalRow, type TaskRow } from "@/lib/notifications/rules";
+import { sendPushToUser } from "@/lib/push";
 
 // Called by the free scheduler (cron-job.org):
 //   8 AM  -> /api/cron/reminders?mode=morning   tasks + goals digest
@@ -108,4 +109,67 @@ export async function runReminders(mode: ReminderMode): Promise<ReminderResult> 
   }
 
   return result;
+}
+
+export interface DueReminderResult { fired: number; titles: string[] }
+
+interface DueTask { id: string; user_id: string; title: string; remind_at: string }
+
+/**
+ * Turns task reminders whose time has come into Inbox notifications, then
+ * marks them sent so each reminder fires once.
+ */
+export async function runDueTaskReminders(client: SupabaseClient, userId?: string): Promise<DueReminderResult> {
+  const now = new Date().toISOString();
+  let query = client
+    .from("tasks")
+    .select("id,user_id,title,remind_at")
+    .not("remind_at", "is", null)
+    .lte("remind_at", now)
+    .is("reminder_sent_at", null)
+    .neq("status", "completed")
+    .limit(50);
+  if (userId) query = query.eq("user_id", userId);
+
+  const { data, error } = await query;
+  if (error) {
+    // The reminder columns have not been created yet: nothing to fire.
+    if (/remind/i.test(error.message || "")) return { fired: 0, titles: [] };
+    throw new Error(error.message);
+  }
+
+  const titles: string[] = [];
+  for (const task of (data || []) as DueTask[]) {
+    const when = new Date(task.remind_at);
+    const timeLabel = when
+      .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: TZ })
+      .replace(/\b(am|pm)\b/i, (m) => m.toUpperCase());
+    const title = task.title.length > 80 ? `${task.title.slice(0, 77)}...` : task.title;
+    const { error: insertError } = await client.from("notifications").insert({
+      user_id: task.user_id,
+      title: `Reminder: ${title}`,
+      message: `It is ${timeLabel}. Time for "${title}".`,
+      type: "task",
+    });
+    if (insertError) continue;
+    await client.from("tasks").update({ reminder_sent_at: new Date().toISOString() }).eq("id", task.id);
+    // Same reminder as a system notification, for every device she enabled.
+    await sendPushToUser(client, task.user_id, {
+      title: `Reminder: ${title}`,
+      body: `It is ${timeLabel}. Time for "${title}".`,
+      url: "/tasks",
+      tag: `task-${task.id}`,
+    }).catch(() => {});
+    titles.push(task.title);
+  }
+  return { fired: titles.length, titles };
+}
+
+/** Same job for every user, used by the scheduled cron route. */
+export async function runDueTaskRemindersForAll(): Promise<DueReminderResult> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
+  const admin = createClient(url, key, { auth: { persistSession: false } });
+  return runDueTaskReminders(admin);
 }
