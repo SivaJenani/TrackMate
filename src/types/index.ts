@@ -75,6 +75,8 @@ export interface Habit {
   activity_at?: string | null;
   state_manual?: boolean | null;
   planned_for?: string | null;
+  planned_start?: string | null;
+  planned_end?: string | null;
   streak: number;
   created_at: string;
   updated_at: string;

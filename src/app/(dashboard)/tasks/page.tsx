@@ -78,15 +78,14 @@ const statusLabel: Record<string, string> = { todo: "To Do", in_progress: "In Pr
 const timeValue = (v?: string | null) => (v ? v.slice(0, 5) : "");
 const timeLabel = (v: string) => format(new Date(`2000-01-01T${timeValue(v)}`), "h:mm a");
 // Compact slot for a narrow row: one AM/PM suffix when both ends share it.
-const compactSlot = (t: Task) => {
-  const start = timeValue(t.start_time);
+const compactRange = (start: string, end: string) => {
   if (!start) return "";
-  const end = timeValue(t.end_time);
   if (!end) return timeLabel(start);
   const a = timeLabel(start);
   const b = timeLabel(end);
   return a.endsWith("AM") === b.endsWith("AM") ? `${a.replace(/\s?(AM|PM)$/, "")}–${b}` : `${a}–${b}`;
 };
+const compactSlot = (t: Task) => compactRange(timeValue(t.start_time), timeValue(t.end_time));
 const byTime = (a: Task, b: Task) => {
   const as = timeValue(a.start_time);
   const bs = timeValue(b.start_time);
@@ -166,15 +165,11 @@ export default function TasksPage() {
   // (no time set) sits in the Anytime group below them.
   const timedToday = planTasks.filter((t) => timeValue(t.start_time)).sort(byTime);
   const anytimeToday = planTasks.filter((t) => !timeValue(t.start_time));
-  // Hour buckets for the time rail: one mark per hour that holds a task.
-  const hours: [string, Task[]][] = [];
-  for (const t of timedToday) {
-    const hour = `${timeValue(t.start_time).slice(0, 2)}:00`;
-    const bucket = hours.find(([h]) => h === hour);
-    if (bucket) bucket[1].push(t);
-    else hours.push([hour, [t]]);
-  }
-  hours.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  // The rail holds timed tasks and timed habits together, earliest first.
+  type RailEntry = { start: string; end: string } & ({ kind: "task"; task: Task } | { kind: "habit"; habit: Habit });
+  const rail: RailEntry[] = [];
+  // Hour buckets for the time rail: one mark per hour that holds a row.
+  const hours: [string, RailEntry[]][] = [];
   // habits.planned_for wins when the column exists; the per-day browser store is the fallback
   const dbHasPlan = habits.some((h) => Object.prototype.hasOwnProperty.call(h, "planned_for"));
   const plannedHabitIds = useMemo(() => {
@@ -189,6 +184,23 @@ export default function TasksPage() {
   const planHabits = habits
     .filter((h) => plannedHabitIds.includes(h.id))
     .sort((a, b) => Number(habitDoneIds.includes(a.id)) - Number(habitDoneIds.includes(b.id)));
+  const timedHabits = planHabits.filter((h) => timeValue(h.planned_start));
+  const anytimeHabits = planHabits.filter((h) => !timeValue(h.planned_start));
+  for (const t of timedToday) rail.push({ start: timeValue(t.start_time), end: timeValue(t.end_time), kind: "task", task: t });
+  for (const h of timedHabits) rail.push({ start: timeValue(h.planned_start), end: timeValue(h.planned_end), kind: "habit", habit: h });
+  rail.sort((a, b) => {
+    if (a.start !== b.start) return a.start < b.start ? -1 : 1;
+    const ae = a.end || a.start;
+    const be = b.end || b.start;
+    if (ae !== be) return ae < be ? -1 : 1;
+    return 0;
+  });
+  for (const entry of rail) {
+    const hour = `${entry.start.slice(0, 2)}:00`;
+    const bucket = hours.find(([h]) => h === hour);
+    if (bucket) bucket[1].push(entry);
+    else hours.push([hour, [entry]]);
+  }
   const carriedOver = tasks.filter((t) => t.status !== "completed" && t.planned_for && t.planned_for < todayStr);
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setClock(new Date()), 30000); return () => clearInterval(id); }, []);
@@ -467,6 +479,90 @@ export default function TasksPage() {
     return { label: format(new Date(t.deadline), "EEE, MMM d"), cls: "text-[var(--task-date,#7d8e94)]" };
   };
 
+  // A habit's day-plan slot is optional, exactly like a task's.
+  const saveHabitSlot = async (habit: Habit, start: string, end: string) => {
+    const patch = { planned_start: start || null, planned_end: start ? end || null : null };
+    setHabits((prev) => prev.map((h) => (h.id === habit.id ? ({ ...h, ...patch } as Habit) : h)));
+    try {
+      const res = await fetch(`/api/habits/${habit.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
+      if (res.ok) {
+        const saved = await res.json().catch(() => null);
+        if (start && saved && !saved.planned_start) toast.error("Habit saved, but the time needs a one-time database update");
+      }
+    } catch {
+      // the value stays on screen for this session
+    }
+    fetchHabits();
+  };
+
+  const railTaskRow = (task: Task) => {
+    const done = task.status === "completed";
+    const d = deadlineInfo(task);
+    return (
+      <div key={task.id} className="group flex items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
+        <button
+          onClick={() => toggleStatus(task)}
+          aria-label={done ? "Mark as not completed" : "Mark as completed"}
+          className={`mt-0.5 flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
+        >
+          {done && <SketchIcon name="done" className="h-3 w-3" />}
+        </button>
+        <ClipboardList className="mt-[3px] h-4 w-4 shrink-0 text-[var(--text-4)]" strokeWidth={1.7} aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-1">
+            <button onClick={() => openEditModal(task)} className={`block min-w-0 flex-1 truncate text-left text-[13px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
+            <button onClick={() => openEditModal(task)} aria-label={`Edit task ${task.title}`} className="hidden shrink-0 rounded-md p-1 text-[var(--text-faint)] opacity-0 transition-opacity hover:text-[var(--accent)] focus-visible:opacity-100 group-hover:opacity-100 lg:inline-flex">
+              <Pencil className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
+          <div className={META_CLS}>
+            <span className="font-semibold tabular-nums text-[var(--accent)]">{compactSlot(task)}</span>
+            {d && <span className={d.cls}>{d.label}</span>}
+            {task.remind_at && <ReminderChip task={task} />}
+            {!done && <StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} />}
+            {task.link && <LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} />}
+          </div>
+        </div>
+        {task.planned_for === planStr && (
+          <button onClick={() => setPlanned(task, false)} aria-label="Remove from this day" className="mt-0.5 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
+            <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const railHabitRow = (habit: Habit) => {
+    const done = habitDoneIds.includes(habit.id);
+    const future = planStr > todayStr;
+    const Ic = getHabitIcon(habit);
+    const c = habit.color || "#36d2ff";
+    return (
+      <div key={habit.id} className="group flex items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
+        <button
+          onClick={() => toggleHabitDone(habit)}
+          disabled={future}
+          title={future ? "You can tick this on the day" : undefined}
+          aria-label={done ? `Mark ${habit.name} as not done` : `Complete ${habit.name}`}
+          className={`mt-0.5 flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${future ? "cursor-not-allowed opacity-50" : ""} ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
+        >
+          {done && <SketchIcon name="done" className="h-3 w-3" />}
+        </button>
+        <Ic className="mt-[3px] h-4 w-4 shrink-0" style={{ color: c }} strokeWidth={2} aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <span className={`block w-full truncate text-[13px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)]"}`}>{habit.name}</span>
+          <div className={META_CLS}>
+            <span className="font-semibold tabular-nums text-[var(--accent)]">{compactRange(timeValue(habit.planned_start), timeValue(habit.planned_end))}</span>
+            <span className="text-[var(--text-muted-3)]">{isToday ? "Due today" : "Planned"}</span>
+          </div>
+        </div>
+        <button onClick={() => dropHabit(habit)} aria-label="Remove from this day" className="mt-0.5 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
+          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    );
+  };
+
   return (
     <div className="task-workspace mx-auto flex w-full max-w-3xl flex-col gap-3">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
@@ -584,13 +680,36 @@ export default function TasksPage() {
                       return (
                         <li key={habit.id}>
                           {on ? (
-                            <div className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left" aria-label={`${habit.name} is in ${planDayLabel}'s plan`}>
-                              <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
-                              <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[var(--text-muted-3)]">{habit.name}</span>
-                              <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium leading-4 text-[var(--accent)]">
-                                <SketchIcon name="done" className="h-3 w-3" />
-                                {isToday ? "In today" : "In plan"}
-                              </span>
+                            <div className="flex w-full flex-col gap-1 rounded-lg px-2 py-1.5 text-left sm:flex-row sm:items-center sm:gap-2" aria-label={`${habit.name} is in ${planDayLabel}'s plan`}>
+                              <div className="flex min-w-0 items-center gap-2">
+                                <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
+                                <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[var(--text-muted-3)]">{habit.name}</span>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2 pl-5 sm:pl-0">
+                                <label className="flex shrink-0 items-center gap-1 rounded-md border border-[color-mix(in_srgb,var(--line)_12%,transparent)] bg-[var(--bg)] px-1.5 py-0.5">
+                                  <span className="hidden text-[9.5px] font-medium uppercase tracking-wide text-[var(--text-dim)] sm:inline">Time</span>
+                                  <input
+                                    type="time"
+                                    value={timeValue(habit.planned_start)}
+                                    onChange={(e) => void saveHabitSlot(habit, e.target.value, timeValue(habit.planned_end))}
+                                    aria-label={`${habit.name} start time`}
+                                    className="w-[92px] border-0 bg-transparent p-0 text-[11px] leading-4 text-[var(--text-strong)] focus:outline-none"
+                                  />
+                                  <span className="text-[var(--text-faint)]">–</span>
+                                  <input
+                                    type="time"
+                                    value={timeValue(habit.planned_end)}
+                                    onChange={(e) => void saveHabitSlot(habit, timeValue(habit.planned_start), e.target.value)}
+                                    aria-label={`${habit.name} end time`}
+                                    disabled={!timeValue(habit.planned_start)}
+                                    className="w-[92px] border-0 bg-transparent p-0 text-[11px] leading-4 text-[var(--text-strong)] focus:outline-none disabled:opacity-40"
+                                  />
+                                </label>
+                                <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium leading-4 text-[var(--accent)]">
+                                  <SketchIcon name="done" className="h-3 w-3" />
+                                  {isToday ? "In today" : "In plan"}
+                                </span>
+                              </div>
                             </div>
                           ) : (
                             <button
@@ -617,56 +736,21 @@ export default function TasksPage() {
           )}
         </AnimatePresence>
 
-        {planTasks.length === 0 && planHabits.length === 0 ? (
+        {rail.length === 0 && anytimeToday.length + anytimeHabits.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
             <p className="text-[13px] text-[var(--text-4)]">Nothing planned for {planDayLabel} yet.</p>
             <p className="mt-1 text-[11px] text-[var(--text-dim)]">Type above and press Add - it lands here straight away.</p>
           </div>
         ) : (
           <>
-            {timedToday.length > 0 && (
+            {rail.length > 0 && (
               <div className="px-3 py-2">
-                {hours.map(([hour, rows]) => (
+                {hours.map(([hour, entries]) => (
                   <div key={hour} className="flex gap-2.5">
                     <div className="w-11 shrink-0 pt-2.5 text-right text-[11px] leading-4 tabular-nums text-[var(--text-soft)]">{hour}</div>
                     <div className="relative min-w-0 flex-1 border-l border-[color-mix(in_srgb,var(--line)_16%,transparent)] py-1 pl-3">
                       <span className="absolute -left-[3px] top-[15px] h-1.5 w-1.5 rounded-full bg-[color-mix(in_srgb,var(--accent)_75%,transparent)]" aria-hidden="true" />
-                      {rows.map((task) => {
-                        const done = task.status === "completed";
-                        const d = deadlineInfo(task);
-                        return (
-                          <div key={task.id} className="group flex items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
-                            <button
-                              onClick={() => toggleStatus(task)}
-                              aria-label={done ? "Mark as not completed" : "Mark as completed"}
-                              className={`mt-0.5 flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
-                            >
-                              {done && <SketchIcon name="done" className="h-3 w-3" />}
-                            </button>
-                            <ClipboardList className="mt-[3px] h-4 w-4 shrink-0 text-[var(--text-4)]" strokeWidth={1.7} aria-hidden="true" />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <button onClick={() => openEditModal(task)} className={`block min-w-0 flex-1 truncate text-left text-[13px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
-                                <button onClick={() => openEditModal(task)} aria-label={`Edit task ${task.title}`} className="hidden shrink-0 rounded-md p-1 text-[var(--text-faint)] opacity-0 transition-opacity hover:text-[var(--accent)] focus-visible:opacity-100 group-hover:opacity-100 lg:inline-flex">
-                                  <Pencil className="h-3 w-3" aria-hidden="true" />
-                                </button>
-                              </div>
-                              <div className={META_CLS}>
-                                <span className="font-semibold tabular-nums text-[var(--accent)]">{compactSlot(task)}</span>
-                                {d && <span className={d.cls}>{d.label}</span>}
-                                {task.remind_at && <ReminderChip task={task} />}
-                                {!done && <StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} />}
-                                {task.link && <LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} />}
-                              </div>
-                            </div>
-                            {task.planned_for === planStr && (
-                              <button onClick={() => setPlanned(task, false)} aria-label="Remove from this day" className="mt-0.5 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
-                                <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
+                      {entries.map((entry) => (entry.kind === "task" ? railTaskRow(entry.task) : railHabitRow(entry.habit)))}
                     </div>
                   </div>
                 ))}
@@ -674,8 +758,8 @@ export default function TasksPage() {
             )}
 
             <div className="border-t border-[color-mix(in_srgb,var(--line)_6%,transparent)] px-3 py-2.5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Anytime · {anytimeToday.length + planHabits.length}</p>
-              {anytimeToday.length + planHabits.length === 0 ? (
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Anytime · {anytimeToday.length + anytimeHabits.length}</p>
+              {anytimeToday.length + anytimeHabits.length === 0 ? (
                 <p className="mt-1 text-[11px] leading-4 text-[var(--text-faint-2)]">Nothing without a time.</p>
               ) : (
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">
@@ -693,7 +777,7 @@ export default function TasksPage() {
                         </button>
                         <ClipboardList className="h-3.5 w-3.5 shrink-0 text-[var(--text-4)]" strokeWidth={1.7} aria-hidden="true" />
                         <button onClick={() => openEditModal(task)} className={`max-w-[150px] truncate text-[12px] leading-4 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-soft)]"}`}>{task.title}</button>
-                        <span className={`shrink-0 text-[10px] leading-4 ${d ? (d.cls.includes("err") || d.cls.includes("f0a0a0") ? "text-[var(--err-text)]" : d.cls.includes("accent") ? "text-[var(--accent)]" : "text-[var(--text-dim)]") : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
+                        <span className={`shrink-0 text-[10px] leading-4 ${d ? (d.cls.includes("f0a0a0") ? "text-[var(--err-text)]" : d.cls.includes("accent") ? "text-[var(--accent)]" : "text-[var(--text-dim)]") : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
                         {task.planned_for === planStr && (
                           <button onClick={() => setPlanned(task, false)} aria-label="Remove from this day" className="shrink-0 rounded-md p-0.5 text-[var(--text-faint)] transition-colors hover:text-[var(--err-text)]">
                             <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -702,7 +786,7 @@ export default function TasksPage() {
                       </li>
                     );
                   })}
-                  {planHabits.map((habit) => {
+                  {anytimeHabits.map((habit) => {
                     const done = habitDoneIds.includes(habit.id);
                     const Ic = getHabitIcon(habit);
                     const c = habit.color || "#36d2ff";
