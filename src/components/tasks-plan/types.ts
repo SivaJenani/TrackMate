@@ -10,6 +10,7 @@ export type PlanRow = {
   dueLabel: string | null;
   dueTone?: "accent" | "muted" | "danger";
   habitColor?: string;
+  icon?: string | null; // habit's chosen icon name; tasks ignore it
 };
 
 export type PlanData = {

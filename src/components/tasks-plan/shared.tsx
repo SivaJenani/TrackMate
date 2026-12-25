@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { ClipboardList } from "lucide-react";
+import { getHabitIcon } from "@/lib/habit-icons";
 import { compactRange, dueClass, type PlanData, type PlanHandlers, type PlanRow } from "./types";
 
 export function Check({ row, onToggle, small = false }: { row: PlanRow; onToggle: (r: PlanRow) => void; small?: boolean }) {
@@ -18,6 +20,16 @@ export function Check({ row, onToggle, small = false }: { row: PlanRow; onToggle
       )}
     </button>
   );
+}
+
+// A row's identity glyph: the habit's own chosen icon, or a plain task icon.
+export function RowIcon({ row, small = false }: { row: PlanRow; small?: boolean }) {
+  const size = small ? "h-3.5 w-3.5" : "h-4 w-4";
+  if (row.kind === "habit") {
+    const Ic = getHabitIcon({ name: row.title, icon: row.icon ?? null });
+    return <Ic className={`${size} shrink-0`} style={{ color: row.habitColor || "var(--accent)" }} strokeWidth={2} aria-hidden="true" />;
+  }
+  return <ClipboardList className={`${size} shrink-0 text-[var(--text-4)]`} strokeWidth={1.7} aria-hidden="true" />;
 }
 
 export function DateChips({ data, onPickDate }: { data: PlanData; onPickDate: (v: string) => void }) {
@@ -103,7 +115,7 @@ export function QuickAdd({ onAdd, dense = false }: { onAdd: PlanHandlers["onAdd"
   );
 }
 
-const META = "mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] leading-4 [&>*+*]:before:mr-1.5 [&>*+*]:before:text-[var(--text-faint)] [&>*+*]:before:content-['·']";
+const META = "mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[10.5px] leading-4 sm:text-[11px] [&>*+*]:before:mr-1 [&>*+*]:before:text-[var(--text-faint)] [&>*+*]:before:content-['·'] sm:[&>*+*]:before:mr-1.5";
 
 export function RowMeta({ row }: { row: PlanRow }) {
   return (

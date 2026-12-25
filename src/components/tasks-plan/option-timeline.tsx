@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, DateChips, QuickAdd, RemoveButton, RowMeta, Title } from "./shared";
+import { Check, DateChips, QuickAdd, RemoveButton, RowIcon, RowMeta, Title } from "./shared";
 import type { PlanData, PlanHandlers, PlanRow } from "./types";
 
 // Option 1 - Timeline: a time rail down the left, task blocks beside their hour,
@@ -52,6 +52,7 @@ export default function OptionTimeline({ data, h }: { data: PlanData; h: PlanHan
                   {rows.map((row) => (
                     <div key={row.id} className="flex items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[color-mix(in_srgb,var(--line)_3%,transparent)]">
                       <Check row={row} onToggle={h.onToggle} />
+                      <RowIcon row={row} />
                       <div className="min-w-0 flex-1">
                         <Title row={row} onEdit={h.onEdit} />
                         <RowMeta row={row} />
@@ -74,6 +75,7 @@ export default function OptionTimeline({ data, h }: { data: PlanData; h: PlanHan
               {data.anytime.map((row) => (
                 <li key={row.id} className="flex max-w-full items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_8%,transparent)] bg-[var(--surface)] px-2 py-1">
                   <Check row={row} onToggle={h.onToggle} small />
+                  <RowIcon row={row} small />
                   <button onClick={() => h.onEdit(row)} className={`max-w-[150px] truncate text-[12px] leading-4 ${row.done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-soft)]"}`}>
                     {row.title}
                   </button>
