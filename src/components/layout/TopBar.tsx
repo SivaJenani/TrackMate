@@ -15,10 +15,11 @@ interface TopBarProps {
 
 export function TopBar({ onMenuClick, notificationCount = 0, user, overHero = false }: TopBarProps) {
   const [atTop, setAtTop] = useState(true);
-  // The saved photo lives on the profile row. Keep a local copy so a new photo
-  // shows here the moment it is saved, without waiting for a reload.
-  const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || "");
-  useEffect(() => { setAvatarUrl(user?.avatar_url || ""); }, [user?.avatar_url]);
+  // The saved photo lives on the profile row, the same one the profile page
+  // shows. Read it from there on mount, and again whenever a new photo is
+  // saved, so the header never shows a stale value from the sign-in session
+  // (the provider's picture, or a photo replaced since the session started).
+  const [avatarUrl, setAvatarUrl] = useState("");
   useEffect(() => {
     const onProfile = async () => {
       try {
@@ -30,6 +31,7 @@ export function TopBar({ onMenuClick, notificationCount = 0, user, overHero = fa
         /* keep the current photo */
       }
     };
+    void onProfile();
     window.addEventListener("trackmate:profile-updated", onProfile);
     return () => window.removeEventListener("trackmate:profile-updated", onProfile);
   }, []);

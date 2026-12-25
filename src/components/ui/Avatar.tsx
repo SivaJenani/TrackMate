@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { DefaultAvatar } from "./DefaultAvatar";
 
@@ -18,12 +19,17 @@ const sizeClasses = {
 };
 
 export function Avatar({ src, name = "", size = "md", className }: AvatarProps) {
+  // A saved photo can stop loading (removed file, blocked host). Show the
+  // default avatar then, instead of the browser's broken image and alt text.
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
 
-  if (src) {
+  if (src && !failed) {
     return (
       <img
         src={src}
         alt={name}
+        onError={() => setFailed(true)}
         className={cn("rounded-full object-cover", sizeClasses[size], className)}
       />
     );
