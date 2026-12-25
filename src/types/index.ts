@@ -25,6 +25,8 @@ export interface Task {
   category: string | null;
   deadline: string | null;
   planned_for?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
   remind_at?: string | null;
   reminder_sent_at?: string | null;
   link?: string | null;

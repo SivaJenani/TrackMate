@@ -37,33 +37,37 @@ export async function createTask(data: {
   title: string; description?: string; status?: string;
   priority?: string; color?: string | null; category?: string; deadline?: string; planned_for?: string | null; link?: string | null;
   remind_at?: string | null; reminder_sent_at?: string | null;
+  start_time?: string | null; end_time?: string | null;
 }) {
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
 
-  const payload: Record<string, unknown> = { ...data, user_id: user.id };
-  const first = await supabase.from("tasks").insert(payload).select().single();
-  if (first.error && isMissingColorColumn(first.error)) {
-    const retry = await supabase.from("tasks").insert(withoutColor(payload)).select().single();
-    if (retry.error && isMissingReminderColumn(retry.error)) {
-      return supabase.from("tasks").insert(withoutReminder(withoutColor(payload))).select().single();
-    }
-    return retry;
+  let payload: Record<string, unknown> = { ...data, user_id: user.id };
+  let attempt = await supabase.from("tasks").insert(payload).select().single();
+  for (let i = 0; i < 3 && attempt.error; i++) {
+    const next = dropMissingColumn(payload, attempt.error);
+    if (!next) break;
+    payload = next;
+    attempt = await supabase.from("tasks").insert(payload).select().single();
   }
-  if (first.error && isMissingReminderColumn(first.error)) {
-    return supabase.from("tasks").insert(withoutReminder(payload)).select().single();
-  }
-  return first;
+  return attempt;
 }
 
-// The picked colour lives in a `color` column. Until that column exists the
-// app still saves the task, just without the colour.
-function isMissingColorColumn(error: unknown) {
-  if (!error || typeof error !== "object") return false;
+// Optional columns the app tolerates not having yet: `color`, the reminder pair
+// (`remind_at` / `reminder_sent_at`), and the day-planner times (`start_time` /
+// `end_time`). When one is missing, the write is retried without just that one,
+// so the task still saves and the other features keep working.
+function dropMissingColumn(data: Record<string, unknown>, error: unknown) {
+  if (!error || typeof error !== "object") return null;
   const e = error as { code?: string; message?: string };
   const msg = (e.message || "").toLowerCase();
-  return e.code === "PGRST204" || (msg.includes("color") && (msg.includes("column") || msg.includes("schema")));
+  const schemaError = e.code === "PGRST204" || msg.includes("column") || msg.includes("schema");
+  if (!schemaError) return null;
+  if (msg.includes("start_time") || msg.includes("end_time")) return withoutTimes(data);
+  if (msg.includes("remind")) return withoutReminder(data);
+  if (msg.includes("color")) return withoutColor(data);
+  return null;
 }
 
 function withoutColor(data: Record<string, unknown>) {
@@ -79,13 +83,11 @@ function withoutReminder(data: Record<string, unknown>) {
   return rest;
 }
 
-// Task reminders live in `remind_at` / `reminder_sent_at`. Until those columns
-// exist the app still saves the task, just without the reminder.
-function isMissingReminderColumn(error: unknown) {
-  if (!error || typeof error !== "object") return false;
-  const e = error as { code?: string; message?: string };
-  const msg = (e.message || "").toLowerCase();
-  return e.code === "PGRST204" || (msg.includes("remind") && (msg.includes("column") || msg.includes("schema")));
+function withoutTimes(data: Record<string, unknown>) {
+  const rest = { ...data };
+  delete rest.start_time;
+  delete rest.end_time;
+  return rest;
 }
 
 export async function updateTask(taskId: string, data: Record<string, unknown>) {
@@ -93,18 +95,15 @@ export async function updateTask(taskId: string, data: Record<string, unknown>) 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
 
-  const first = await supabase.from("tasks").update(data).eq("id", taskId).eq("user_id", user.id).select().single();
-  if (first.error && isMissingColorColumn(first.error)) {
-    const retry = await supabase.from("tasks").update(withoutColor(data)).eq("id", taskId).eq("user_id", user.id).select().single();
-    if (retry.error && isMissingReminderColumn(retry.error)) {
-      return supabase.from("tasks").update(withoutReminder(withoutColor(data))).eq("id", taskId).eq("user_id", user.id).select().single();
-    }
-    return retry;
+  let payload: Record<string, unknown> = data;
+  let attempt = await supabase.from("tasks").update(payload).eq("id", taskId).eq("user_id", user.id).select().single();
+  for (let i = 0; i < 3 && attempt.error; i++) {
+    const next = dropMissingColumn(payload, attempt.error);
+    if (!next) break;
+    payload = next;
+    attempt = await supabase.from("tasks").update(payload).eq("id", taskId).eq("user_id", user.id).select().single();
   }
-  if (first.error && isMissingReminderColumn(first.error)) {
-    return supabase.from("tasks").update(withoutReminder(data)).eq("id", taskId).eq("user_id", user.id).select().single();
-  }
-  return first;
+  return attempt;
 }
 
 export async function deleteTask(taskId: string) {

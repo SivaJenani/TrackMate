@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { EditButton } from "@/components/ui/EditButton";
@@ -74,6 +74,25 @@ function SketchIcon({ name, className = "h-4 w-4" }: { name: SketchName; classNa
 const priorityColor: Record<string, string> = { high: "#36d2ff", medium: "#7f9cff", low: "#64748b" };
 const statusLabel: Record<string, string> = { todo: "To Do", in_progress: "In Progress", completed: "Completed" };
 
+// Day-planner slots. The columns are `time`, so the database hands back "09:00:00".
+const timeValue = (v?: string | null) => (v ? v.slice(0, 5) : "");
+const timeLabel = (v: string) => format(new Date(`2000-01-01T${timeValue(v)}`), "h:mm a");
+const slotLabel = (t: Task) => {
+  const start = timeValue(t.start_time);
+  if (!start) return null;
+  const end = timeValue(t.end_time);
+  return end ? `${timeLabel(start)} – ${timeLabel(end)}` : timeLabel(start);
+};
+const byTime = (a: Task, b: Task) => {
+  const as = timeValue(a.start_time);
+  const bs = timeValue(b.start_time);
+  if (as !== bs) return as < bs ? -1 : 1;
+  const ae = timeValue(a.end_time) || as;
+  const be = timeValue(b.end_time) || bs;
+  if (ae !== be) return ae < be ? -1 : 1;
+  return a.title.localeCompare(b.title);
+};
+
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -93,16 +112,26 @@ export default function TasksPage() {
   const [color, setColor] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
   const [remindDate, setRemindDate] = useState("");
   const [remindTime, setRemindTime] = useState("");
   const [plannedToday, setPlannedToday] = useState(false);
   const [quickDeadline, setQuickDeadline] = useState("");
+  const [quickStart, setQuickStart] = useState("");
+  const [quickEnd, setQuickEnd] = useState("");
   const [link, setLink] = useState("");
 
   const debouncedSearch = useDebounce(search, 300);
 
   // Today blueprint
   const todayStr = format(new Date(), "yyyy-MM-dd");
+  const tomorrowStr = format(addDays(new Date(), 1), "yyyy-MM-dd");
+  // The plan is date-based: any day keeps its own list, times and habits.
+  const [planStr, setPlanStr] = useState(todayStr);
+  const isToday = planStr === todayStr;
+  const planDay = new Date(`${planStr}T00:00:00`);
+  const planDayLabel = isToday ? "today" : format(planDay, "EEEE, MMM d");
   const [quickTitle, setQuickTitle] = useState("");
   const [quickAdding, setQuickAdding] = useState(false);
   const [quickError, setQuickError] = useState<string | null>(null);
@@ -116,7 +145,9 @@ export default function TasksPage() {
   // Due today or already overdue is today's work: it shows in today's list even when
   // it was never pulled in by hand. Only tasks due after today sit in Later.
   const dueByToday = (t: Task) => !!t.deadline && getDaysUntil(t.deadline) <= 0;
-  const todayTasks = tasks.filter((t) => t.planned_for === todayStr || (t.status !== "completed" && dueByToday(t))).sort((a, b) => {
+  // A day's plan holds what was pulled into that date. Today also carries anything
+  // due today or already overdue, so nothing slips through.
+  const planTasks = tasks.filter((t) => t.planned_for === planStr || (isToday && t.status !== "completed" && dueByToday(t))).sort((a, b) => {
     const ad = a.status === "completed" ? 1 : 0;
     const bd = b.status === "completed" ? 1 : 0;
     if (ad !== bd) return ad - bd;
@@ -125,29 +156,32 @@ export default function TasksPage() {
     if (av !== bv) return av - bv;
     return a.title.localeCompare(b.title);
   });
+  // Day planner: rows with a slot come first, earliest first; everything else
+  // (no time set) sits in the Anytime group below them.
+  const timedToday = planTasks.filter((t) => timeValue(t.start_time)).sort(byTime);
+  const anytimeToday = planTasks.filter((t) => !timeValue(t.start_time));
   // habits.planned_for wins when the column exists; the per-day browser store is the fallback
   const dbHasPlan = habits.some((h) => Object.prototype.hasOwnProperty.call(h, "planned_for"));
   const plannedHabitIds = useMemo(() => {
-    const base = dbHasPlan ? habits.filter((h) => h.planned_for === todayStr).map((h) => h.id) : localPlannedIds;
+    const base = dbHasPlan ? habits.filter((h) => h.planned_for === planStr).map((h) => h.id) : localPlannedIds;
     const ids = new Set(base);
     for (const [id, on] of Object.entries(optimisticPlan)) {
       if (on) ids.add(id);
       else ids.delete(id);
     }
     return [...ids];
-  }, [dbHasPlan, habits, todayStr, localPlannedIds, optimisticPlan]);
-  const todayHabits = habits
+  }, [dbHasPlan, habits, planStr, localPlannedIds, optimisticPlan]);
+  const planHabits = habits
     .filter((h) => plannedHabitIds.includes(h.id))
     .sort((a, b) => Number(habitDoneIds.includes(a.id)) - Number(habitDoneIds.includes(b.id)));
   const carriedOver = tasks.filter((t) => t.status !== "completed" && t.planned_for && t.planned_for < todayStr);
-  const tomorrowStr = format(addDays(new Date(), 1), "yyyy-MM-dd");
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setClock(new Date()), 30000); return () => clearInterval(id); }, []);
   const eveningNow = clock.getHours() >= 20;
-  const todayLeft = todayTasks.filter((t) => t.status !== "completed");
+  const todayLeft = planTasks.filter((t) => t.status !== "completed");
   // Only hand-picked rows can be moved: a row that is here because it is due today
   // would come straight back, so it is left alone.
-  const movableToday = todayLeft.filter((t) => t.planned_for === todayStr);
+  const movableToday = todayLeft.filter((t) => t.planned_for === planStr);
   const undoToast = (label: string, onUndo: () => void) => {
     toast.custom(
       (t) => (
@@ -167,10 +201,10 @@ export default function TasksPage() {
 
   const setPlanned = async (task: Task, on: boolean) => {
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planned_for: on ? todayStr : null }) });
+      const res = await fetch(`/api/tasks/${task.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planned_for: on ? planStr : null }) });
       if (res.ok) {
         fetchTasks();
-        if (!on) undoToast(`"${task.title}" removed from today`, () => { void setPlanned(task, true); });
+        if (!on) undoToast(`"${task.title}" removed from ${planDayLabel}`, () => { void setPlanned(task, true); });
       } else toast.error("Failed to update plan");
     } catch { toast.error("Failed to update plan"); }
   };
@@ -179,28 +213,28 @@ export default function TasksPage() {
     setTasks((prev) => prev.map((t) => (t.id === task.id ? ({ ...t, ...patch } as Task) : t)));
     try { await fetch(`/api/tasks/${task.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }); } catch { toast.error("Failed to update status"); }
   };
-  const tasksDone = todayTasks.filter((t) => t.status === "completed").length;
-  const habitsDone = todayHabits.filter((h) => habitDoneIds.includes(h.id)).length;
+  const tasksDone = planTasks.filter((t) => t.status === "completed").length;
+  const habitsDone = planHabits.filter((h) => habitDoneIds.includes(h.id)).length;
   const todayDone = tasksDone + habitsDone;
-  const planTotal = todayTasks.length + todayHabits.length;
+  const planTotal = planTasks.length + planHabits.length;
 
   const fetchHabits = useCallback(async () => {
     try {
       const [h, l] = await Promise.all([
         fetch("/api/habits"),
-        fetch(`/api/habits/logs?startDate=${todayStr}&endDate=${todayStr}`),
+        fetch(`/api/habits/logs?startDate=${planStr}&endDate=${planStr}`),
       ]);
       if (h.ok) setHabits(await h.json());
       if (l.ok) setHabitDoneIds(((await l.json()) as HabitLog[]).map((x) => x.habit_id));
     } catch (err) {
       console.error(err);
     }
-  }, [todayStr]);
+  }, [planStr]);
 
   useEffect(() => {
-    setLocalPlannedIds(getTodayHabits(todayStr));
-    return onTodayPlanChange(() => setLocalPlannedIds(getTodayHabits(todayStr)));
-  }, [todayStr]);
+    setLocalPlannedIds(getTodayHabits(planStr));
+    return onTodayPlanChange(() => setLocalPlannedIds(getTodayHabits(planStr)));
+  }, [planStr]);
 
   useEffect(() => { fetchHabits(); }, [fetchHabits]);
 
@@ -233,7 +267,7 @@ export default function TasksPage() {
       await fetch(`/api/habits/${habit.id}/log`, {
         method: done ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date: todayStr }),
+        body: JSON.stringify({ date: planStr }),
       });
     } catch { toast.error("Failed to update habit"); }
     fetchHabits();
@@ -241,7 +275,7 @@ export default function TasksPage() {
 
   const pickHabit = async (habit: Habit, on: boolean) => {
     // the browser store is always written, so a missing column still behaves
-    setHabitToday(habit.id, todayStr, on);
+    setHabitToday(habit.id, planStr, on);
     setOptimisticPlan((prev) => ({ ...prev, [habit.id]: on }));
     if (!dbHasPlan) return;
     let stored = false;
@@ -249,7 +283,7 @@ export default function TasksPage() {
       const res = await fetch(`/api/habits/${habit.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planned_for: on ? todayStr : null }),
+        body: JSON.stringify({ planned_for: on ? planStr : null }),
       });
       stored = res.ok;
       if (!res.ok && on) setHabitError(`Couldn't add "${habit.name}" to your account. Try again in a moment.`);
@@ -264,17 +298,24 @@ export default function TasksPage() {
 
   const dropHabit = (habit: Habit) => {
     void pickHabit(habit, false);
-    undoToast(`"${habit.name}" removed from today`, () => { void pickHabit(habit, true); });
+    undoToast(`"${habit.name}" removed from ${planDayLabel}`, () => { void pickHabit(habit, true); });
   };
 
   const addToday = async () => {
     const t = quickTitle.trim();
     if (!t) { setQuickError("Enter the task"); return; }
+    if (quickEnd && !quickStart) { setQuickError("Add a start time too, or clear the end time"); return; }
+    if (quickStart && quickEnd && quickEnd < quickStart) { setQuickError("End time is before the start time"); return; }
     setQuickError(null);
     setQuickAdding(true);
     try {
-      const res = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: t, status: "todo", priority: "medium", planned_for: todayStr, deadline: quickDeadline || null }) });
-      if (res.ok) { setQuickTitle(""); setQuickDeadline(""); fetchTasks(); }
+      const res = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: t, status: "todo", priority: "medium", planned_for: planStr, deadline: quickDeadline || null, start_time: quickStart || null, end_time: quickStart ? quickEnd || null : null }) });
+      if (res.ok) {
+        const saved = await res.json().catch(() => null);
+        setQuickTitle(""); setQuickDeadline(""); setQuickStart(""); setQuickEnd("");
+        if (quickStart && saved && !saved.start_time) toast.error("Task added, but the time needs a one-time database update");
+        fetchTasks();
+      }
       else setQuickError("Couldn't add that task. Try again in a moment.");
     } catch { setQuickError("Couldn't reach the server. Check your connection and try again."); }
     finally { setQuickAdding(false); }
@@ -303,14 +344,14 @@ export default function TasksPage() {
 
   const openCreateModal = () => {
     setEditingTask(null);
-    setTitle(""); setDescription(""); setStatus("todo"); setPriority("medium"); setCategory(""); setDeadline(""); setRemindDate(""); setRemindTime(""); setPlannedToday(false); setLink(""); setColor(null);
+    setTitle(""); setDescription(""); setStatus("todo"); setPriority("medium"); setCategory(""); setDeadline(""); setStartTime(""); setEndTime(""); setRemindDate(""); setRemindTime(""); setPlannedToday(false); setLink(""); setColor(null);
     setModalOpen(true);
   };
 
   const openEditModal = (task: Task) => {
     setEditingTask(task);
     setTitle(task.title); setDescription(task.description || ""); setStatus(task.status); setPriority(task.priority);
-    setCategory(task.category || ""); setDeadline(task.deadline ? task.deadline.split("T")[0] : ""); setPlannedToday(task.planned_for === todayStr); setLink(task.link || ""); setColor(task.color || null);
+    setCategory(task.category || ""); setDeadline(task.deadline ? task.deadline.split("T")[0] : ""); setStartTime(timeValue(task.start_time)); setEndTime(timeValue(task.end_time)); setPlannedToday(task.planned_for === planStr); setLink(task.link || ""); setColor(task.color || null);
     if (task.remind_at) {
       const at = new Date(task.remind_at);
       setRemindDate(format(at, "yyyy-MM-dd"));
@@ -321,6 +362,8 @@ export default function TasksPage() {
 
   const handleSave = async () => {
     if (!title.trim()) return toast.error("Title is required");
+    if (endTime && !startTime) return toast.error("Add a start time too, or clear the end time");
+    if (startTime && endTime && endTime < startTime) return toast.error("End time is before the start time");
     const cleanLink = normalizeLink(link);
     if (link.trim() && !cleanLink) return toast.error("Enter a valid link (website like https://example.com, or an app link)");
     setSaving(true);
@@ -331,7 +374,8 @@ export default function TasksPage() {
       const body: Record<string, unknown> = {
         title, description: description || null, status, priority, color: color || null, category: category || null,
         deadline: savedDeadline, link: cleanLink,
-        planned_for: plannedToday ? todayStr : (editingTask?.planned_for === todayStr ? null : editingTask?.planned_for ?? null),
+        start_time: startTime || null, end_time: startTime ? endTime || null : null,
+        planned_for: plannedToday ? planStr : (editingTask?.planned_for === planStr ? null : editingTask?.planned_for ?? null),
         remind_at: remindAt,
       };
       if ((editingTask?.remind_at ?? null) !== remindAt) body.reminder_sent_at = null;
@@ -340,7 +384,9 @@ export default function TasksPage() {
         : await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
       if (res.ok) {
-        toast.success(editingTask ? "Task updated" : "Task created");
+        const saved = await res.json().catch(() => null);
+        if (startTime && saved && !saved.start_time) toast.error("Task saved, but the time needs a one-time database update");
+        else toast.success(editingTask ? "Task updated" : "Task created");
         setModalOpen(false);
         fetchTasks();
       } else {
@@ -396,7 +442,7 @@ export default function TasksPage() {
   const overdueCount = tasks.filter((t) => t.deadline && t.status !== "completed" && getDaysUntil(t.deadline) < 0).length;
 
   const pct = planTotal ? Math.round((todayDone / planTotal) * 100) : 0;
-  const laterTasks = tasks.filter((t) => t.planned_for !== todayStr && t.status !== "completed" && !dueByToday(t));
+  const laterTasks = tasks.filter((t) => t.planned_for !== planStr && t.status !== "completed" && !dueByToday(t));
   const deadlineInfo = (t: Task) => {
     if (!t.deadline) return null;
     const days = getDaysUntil(t.deadline);
@@ -404,6 +450,85 @@ export default function TasksPage() {
     if (days === 0) return { label: "Due today", cls: "text-[var(--accent)]" };
     if (days === 1) return { label: "Tomorrow", cls: "text-[var(--task-date,#9baab0)]" };
     return { label: format(new Date(t.deadline), "EEE, MMM d"), cls: "text-[var(--task-date,#7d8e94)]" };
+  };
+
+  // One row renderer each, so a row can sit in the timed list or in Anytime
+  // without the markup drifting apart.
+  const renderTaskRow = (task: Task) => {
+    const done = task.status === "completed";
+    const d = deadlineInfo(task);
+    const slot = slotLabel(task);
+    const meta: ReactNode[] = [];
+    if (slot) {
+      meta.push(
+        <span key="slot" className="inline-flex items-center gap-1 font-semibold tabular-nums text-[var(--accent)]">
+          <SketchIcon name="clock" className="h-3 w-3" />
+          {slot}
+        </span>
+      );
+    }
+    if (d) meta.push(<span key="due" className={`font-medium ${d.cls}`}>{d.label}</span>);
+    else if (!slot) meta.push(<span key="nodue" className="font-medium text-[var(--text-dim)]">No deadline</span>);
+    if (task.remind_at) meta.push(<ReminderChip key="remind" task={task} />);
+    if (!done) meta.push(<StatusChip key="status" item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} />);
+    if (task.link) meta.push(<LinkButton key="link" href={task.link} onOpen={() => patchTask(task, activityPatch())} />);
+    return (
+      <li key={task.id} className="relative flex items-center gap-3 px-3.5 py-3">
+        <button
+          onClick={() => toggleStatus(task)}
+          aria-label={done ? "Mark as not completed" : "Mark as completed"}
+          className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
+        >
+          {done && <SketchIcon name="done" className="h-3 w-3" />}
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-1">
+            <button onClick={() => openEditModal(task)} className={`block min-w-0 flex-1 truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
+            <EditButton kind="task" name={task.title} onClick={() => openEditModal(task)} />
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-4 [&>*+*]:before:mr-1.5 [&>*+*]:before:text-[var(--text-faint)] [&>*+*]:before:content-['·']">
+            {meta}
+          </div>
+        </div>
+        {task.planned_for === planStr && (
+          <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        )}
+      </li>
+    );
+  };
+
+  const renderHabitRow = (habit: Habit) => {
+    const done = habitDoneIds.includes(habit.id);
+    // A habit is ticked on its day: a future day cannot be marked done yet.
+    const future = planStr > todayStr;
+    const Ic = getHabitIcon(habit);
+    const c = habit.color || "#36d2ff";
+    return (
+      <li key={habit.id} className="flex items-center gap-3 px-3.5 py-3">
+        <button
+          onClick={() => toggleHabitDone(habit)}
+          disabled={future}
+          title={future ? "You can tick this on the day" : undefined}
+          aria-label={done ? `Mark ${habit.name} as not done` : `Complete ${habit.name}`}
+          className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${future ? "cursor-not-allowed opacity-50" : ""} ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
+        >
+          {done && <SketchIcon name="done" className="h-3 w-3" />}
+        </button>
+        <div className="min-w-0 flex-1">
+          <span className={`block w-full truncate text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)]"}`}>{habit.name}</span>
+          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
+            <span className="font-medium text-[var(--accent)]">{isToday ? "Due today" : "Planned"}</span>
+            <span className="text-[var(--text-faint)]">·</span>
+            <span className="inline-flex items-center gap-1 text-[var(--text-muted-3)]"><Ic className="h-3 w-3 shrink-0" style={{ color: c }} strokeWidth={2} />Habit</span>
+          </div>
+        </div>
+        <button onClick={() => dropHabit(habit)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </li>
+    );
   };
 
   const laterList = laterTasks.length > 0 ? (
@@ -438,7 +563,34 @@ export default function TasksPage() {
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
             <h1 className="text-[22px] font-bold leading-7 tracking-[-0.01em] text-[var(--text-strong)]">Tasks</h1>
-            <p className="mt-0.5 text-[11.5px] leading-4 text-[var(--text-muted-3)]">{format(new Date(), "EEEE, MMM d")}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11.5px] leading-4 text-[var(--text-muted-3)]">{format(planDay, "EEEE, MMM d")}</span>
+              <span className="text-[var(--text-faint)]">·</span>
+              {[{ l: "Today", v: todayStr }, { l: "Tomorrow", v: tomorrowStr }].map((c) => {
+                const on = planStr === c.v;
+                return (
+                  <button
+                    key={c.l}
+                    type="button"
+                    onClick={() => setPlanStr(c.v)}
+                    aria-pressed={on}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium leading-4 transition-colors ${on ? "border-[color-mix(in_srgb,var(--accent)_50%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]" : "border-[color-mix(in_srgb,var(--line)_10%,transparent)] text-[var(--text-muted-3)] hover:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] hover:text-[var(--accent)]"}`}
+                  >
+                    {c.l}
+                  </button>
+                );
+              })}
+              <label className="flex items-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--line)_10%,transparent)] px-2 py-0.5">
+                <SketchIcon name="calendar" className="h-3 w-3 shrink-0 text-[var(--text-dim)]" />
+                <input
+                  type="date"
+                  value={planStr}
+                  onChange={(e) => { if (e.target.value) setPlanStr(e.target.value); }}
+                  aria-label="Plan date"
+                  className="w-[106px] border-0 bg-transparent p-0 text-[11px] leading-4 text-[var(--text-soft)] focus:outline-none"
+                />
+              </label>
+            </div>
           </div>
           <p className="shrink-0 text-[11.5px] leading-4 text-[var(--text-muted-3)]">
             <span className="font-semibold text-[var(--accent)]">{pct}%</span>
@@ -453,7 +605,7 @@ export default function TasksPage() {
 
       <div className="grid min-w-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_268px] lg:items-stretch">
         <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface-2)]">
-          <form onSubmit={(e) => { e.preventDefault(); addToday(); }} className="flex shrink-0 flex-col gap-2 border-b border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-2.5 py-2 sm:flex-row sm:items-center">
+          <form onSubmit={(e) => { e.preventDefault(); addToday(); }} className="flex shrink-0 flex-col gap-2 border-b border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-2.5 py-2">
             <input
               value={quickTitle}
               onChange={(e) => { setQuickTitle(e.target.value); if (quickError) setQuickError(null); }}
@@ -461,15 +613,34 @@ export default function TasksPage() {
               aria-label="Task name"
               className="min-w-0 flex-1 rounded-lg border border-[color-mix(in_srgb,var(--line)_14%,transparent)] bg-[var(--bg)] px-3 py-2 text-[13.5px] leading-5 text-[var(--text-strong)] placeholder-[var(--text-muted)] transition-colors focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus:outline-none"
             />
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
               <label className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--line)_14%,transparent)] bg-[var(--bg)] px-2 py-1.5">
-                <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-dim)]">Due</span>
+                <span className="hidden text-[11px] font-medium uppercase tracking-wide text-[var(--text-dim)] sm:inline">Due</span>
                 <input
                   type="date"
                   value={quickDeadline}
                   onChange={(e) => setQuickDeadline(e.target.value)}
                   aria-label="Due date"
                   className="w-[118px] shrink-0 border-0 bg-transparent p-0 text-[12px] leading-4 text-[var(--text-strong)] focus:outline-none"
+                />
+              </label>
+              <label className="flex shrink-0 items-center gap-1 rounded-lg border border-[color-mix(in_srgb,var(--line)_14%,transparent)] bg-[var(--bg)] px-2 py-1.5">
+                <span className="hidden text-[11px] font-medium uppercase tracking-wide text-[var(--text-dim)] sm:inline">Time</span>
+                <input
+                  type="time"
+                  value={quickStart}
+                  onChange={(e) => { setQuickStart(e.target.value); if (!e.target.value) setQuickEnd(""); if (quickError) setQuickError(null); }}
+                  aria-label="Start time"
+                  className="w-[72px] shrink-0 border-0 bg-transparent p-0 text-[12px] leading-4 text-[var(--text-strong)] focus:outline-none"
+                />
+                <span className="text-[var(--text-faint)]">–</span>
+                <input
+                  type="time"
+                  value={quickEnd}
+                  onChange={(e) => { setQuickEnd(e.target.value); if (quickError) setQuickError(null); }}
+                  aria-label="End time"
+                  disabled={!quickStart}
+                  className="w-[72px] shrink-0 border-0 bg-transparent p-0 text-[12px] leading-4 text-[var(--text-strong)] focus:outline-none disabled:opacity-40"
                 />
               </label>
               <Button variant="primary" type="submit" loading={quickAdding}>Add</Button>
@@ -484,7 +655,7 @@ export default function TasksPage() {
                 {plannedHabitIds.length > 0 && (
                   <>
                     <span className={`h-[3px] w-[3px] rounded-full ${habitPickerOpen ? "bg-[color-mix(in_srgb,var(--accent)_70%,transparent)]" : "bg-[#4d5a60]"}`} />
-                    <span className="tabular-nums">{plannedHabitIds.length} in today</span>
+                    <span className="tabular-nums">{plannedHabitIds.length} planned</span>
                   </>
                 )}
               </button>
@@ -503,7 +674,7 @@ export default function TasksPage() {
                 className="overflow-hidden border-b border-[color-mix(in_srgb,var(--line)_5%,transparent)]"
               >
                 <div className="px-2.5 py-2">
-                  <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Pick habits for today</p>
+                  <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Pick habits for {planDayLabel}</p>
               {habits.length === 0 ? (
                 <p className="px-1 py-1.5 text-[11.5px] leading-4 text-[var(--text-dim)]">No habits yet - add them on the Habits page.</p>
               ) : (
@@ -519,13 +690,13 @@ export default function TasksPage() {
                           // only way out is the task row's own remove action.
                           <div
                             className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left"
-                            aria-label={`${habit.name} is in today`}
+                            aria-label={`${habit.name} is in ${planDayLabel}'s plan`}
                           >
                             <Ic className="h-3.5 w-3.5 shrink-0" style={{ color: c }} strokeWidth={2} />
                             <span className="min-w-0 flex-1 truncate text-[12.5px] leading-5 text-[var(--text-muted-3)]">{habit.name}</span>
                             <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium leading-4 text-[var(--accent)]">
                               <SketchIcon name="done" className="h-3 w-3" />
-                              In today
+                              {isToday ? "In today" : "In plan"}
                             </span>
                           </div>
                         ) : (
@@ -555,95 +726,51 @@ export default function TasksPage() {
             )}
           </AnimatePresence>
 
-          {todayTasks.length === 0 && todayHabits.length === 0 ? (
+          {planTasks.length === 0 && planHabits.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
-              <p className="text-[13px] text-[var(--text-4)]">Nothing planned for today yet.</p>
+              <p className="text-[13px] text-[var(--text-4)]">Nothing planned for {planDayLabel} yet.</p>
               <p className="mt-1 text-[11px] text-[var(--text-dim)]">Type above and press Add - it lands here straight away.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_5%,transparent)]">
-              {todayTasks.map((task) => {
-                const done = task.status === "completed";
-                const d = deadlineInfo(task);
-                return (
-                  <li key={task.id} className="relative flex items-center gap-3 px-3.5 py-3">
-                    <button
-                      onClick={() => toggleStatus(task)}
-                      aria-label={done ? "Mark as not completed" : "Mark as completed"}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
-                    >
-                      {done && <SketchIcon name="done" className="h-3 w-3" />}
-                    </button>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <button onClick={() => openEditModal(task)} className={`block min-w-0 flex-1 truncate text-left text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)] hover:text-[var(--text-white)]"}`}>{task.title}</button>
-                        <EditButton kind="task" name={task.title} onClick={() => openEditModal(task)} />
-                      </div>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
-                        <span className={`font-medium ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
-                        {task.remind_at && <><span className="text-[var(--text-faint)]">·</span><ReminderChip task={task} /></>}
-                        {!done && <><span className="text-[var(--text-faint)]">·</span><StatusChip item={task} onClick={() => patchTask(task, nextPatch(effectiveState(task)))} /></>}
-                        {task.link && <><span className="text-[var(--text-faint)]">·</span><LinkButton href={task.link} onOpen={() => patchTask(task, activityPatch())} /></>}
-                      </div>
-                    </div>
-                    {task.planned_for === todayStr && (
-                      <button onClick={() => setPlanned(task, false)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
-                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-              {todayHabits.map((habit) => {
-                const done = habitDoneIds.includes(habit.id);
-                const Ic = getHabitIcon(habit);
-                const c = habit.color || "#36d2ff";
-                return (
-                  <li key={habit.id} className="flex items-center gap-3 px-3.5 py-3">
-                    <button
-                      onClick={() => toggleHabitDone(habit)}
-                      aria-label={done ? `Mark ${habit.name} as not done` : `Complete ${habit.name}`}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${done ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--checked-ink,var(--text))]" : "border-[color-mix(in_srgb,var(--line)_20%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_70%,transparent)]"}`}
-                    >
-                      {done && <SketchIcon name="done" className="h-3 w-3" />}
-                    </button>
-                    <div className="min-w-0 flex-1">
-                      <span className={`block w-full truncate text-[13.5px] font-medium leading-5 ${done ? "text-[var(--text-dim)] line-through" : "text-[var(--text-bright)]"}`}>{habit.name}</span>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4">
-                        <span className="font-medium text-[var(--accent)]">Due today</span>
-                        <span className="text-[var(--text-faint)]">·</span>
-                        <span className="inline-flex items-center gap-1 text-[var(--text-muted-3)]"><Ic className="h-3 w-3 shrink-0" style={{ color: c }} strokeWidth={2} />Habit</span>
-                      </div>
-                    </div>
-                    <button onClick={() => dropHabit(habit)} aria-label="Remove from today" className="shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:bg-[color-mix(in_srgb,var(--line)_5%,transparent)] hover:text-[var(--err-text)]">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              {timedToday.length > 0 && (
+                <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_5%,transparent)]">
+                  {timedToday.map(renderTaskRow)}
+                </ul>
+              )}
+              {timedToday.length > 0 && anytimeToday.length + planHabits.length > 0 && (
+                <div className="flex items-baseline justify-between border-t border-[color-mix(in_srgb,var(--line)_6%,transparent)] px-3.5 pb-1 pt-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Anytime · {anytimeToday.length + planHabits.length}</p>
+                  <span className="text-[10px] text-[var(--text-faint-2)]">No time set</span>
+                </div>
+              )}
+              <ul className="divide-y divide-[color-mix(in_srgb,var(--line)_5%,transparent)]">
+                {anytimeToday.map(renderTaskRow)}
+                {planHabits.map(renderHabitRow)}
+              </ul>
+            </>
           )}
 
-          {eveningNow && movableToday.length > 0 && (
+          {isToday && eveningNow && movableToday.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] text-[var(--text-muted-3)]">
               <span>{todayLeft.length} not finished today.</span>
               <button onClick={() => movePlan(movableToday, tomorrowStr)} className="font-medium text-[color-mix(in_srgb,var(--accent)_80%,transparent)] hover:text-[var(--accent)]">Move to tomorrow</button>
             </div>
           )}
           <div className="border-t border-[color-mix(in_srgb,var(--line)_5%,transparent)] px-3.5 py-2 text-[11px] leading-4 text-[var(--text-faint-2)]">
-            {Math.max(planTotal - todayDone, 0)} left today
+            {Math.max(planTotal - todayDone, 0)} left {isToday ? "today" : `on ${format(planDay, "EEE, MMM d")}`}
           </div>
         </section>
 
         <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--line)_6%,transparent)] bg-[var(--surface)] lg:max-h-[calc(100vh-9rem)] lg:self-start">
           <div className="shrink-0 px-3.5 pb-3 pt-3.5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">Today at a glance</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-dim)]">{isToday ? "Today at a glance" : `${format(planDay, "EEE, MMM d")} at a glance`}</p>
             <dl className="mt-2 space-y-1.5">
               {[
                 { l: "Done", v: `${todayDone} of ${planTotal}`, c: "text-[var(--accent)]" },
                 { l: "Left", v: `${Math.max(planTotal - todayDone, 0)}`, c: "text-[var(--text-strong)]" },
                 { l: "Overdue", v: `${overdueCount}`, c: overdueCount ? "text-[var(--err-text)]" : "text-[var(--text-strong)]" },
-                { l: "Habits today", v: `${habitsDone} of ${todayHabits.length}`, c: "text-[var(--text-soft)]" },
+                { l: isToday ? "Habits today" : "Habits", v: `${habitsDone} of ${planHabits.length}`, c: "text-[var(--text-soft)]" },
               ].map((r) => (
                 <div key={r.l} className="flex items-baseline justify-between gap-3">
                   <dt className="text-[11.5px] leading-4 text-[var(--text-muted-3)]">{r.l}</dt>
@@ -675,7 +802,7 @@ export default function TasksPage() {
                           <span className={`text-[11px] leading-4 ${d ? d.cls : "text-[var(--text-dim)]"}`}>{d ? d.label : "No deadline"}</span>
                           {task.remind_at && <ReminderChip task={task} />}
                         </span>
-                        <button onClick={() => setPlanned(task, true)} aria-label="Add to today" className="shrink-0 text-[11px] font-medium leading-4 text-[color-mix(in_srgb,var(--accent)_80%,transparent)] transition-colors hover:text-[var(--accent)]">+ Today</button>
+                        <button onClick={() => setPlanned(task, true)} aria-label={`Add to ${planDayLabel}`} className="shrink-0 text-[11px] font-medium leading-4 text-[color-mix(in_srgb,var(--accent)_80%,transparent)] transition-colors hover:text-[var(--accent)]">+ {isToday ? "Today" : format(planDay, "MMM d")}</button>
                       </div>
                     </li>
                   );
@@ -701,6 +828,13 @@ export default function TasksPage() {
             <DatePicker label="Deadline" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-4">
+            <TimePicker label="Start time" value={startTime} onChange={(e) => { setStartTime(e.target.value); if (!e.target.value) setEndTime(""); }} />
+            <TimePicker label="End time" value={endTime} onChange={(e) => setEndTime(e.target.value)} disabled={!startTime} />
+          </div>
+          <p className="-mt-1 text-[11px] leading-4 text-[var(--text-dim-2)]">
+            Optional. A task with a time is listed first in the day&apos;s plan, earliest first.
+          </p>
+          <div className="grid grid-cols-2 gap-4">
             <DatePicker label="Remind me" value={remindDate} onChange={(e) => setRemindDate(e.target.value)} />
             <TimePicker label="At" value={remindTime} onChange={(e) => setRemindTime(e.target.value)} disabled={!remindDate} />
           </div>
@@ -719,7 +853,7 @@ export default function TasksPage() {
           </div>
           <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--text-dim)]">
             <input type="checkbox" checked={plannedToday} onChange={(e) => setPlannedToday(e.target.checked)} className="h-4 w-4 accent-[#36d2ff]" />
-            Add to Today&apos;s Plan
+            Add to this day&apos;s plan
           </label>
           <div className="flex items-center justify-between gap-3 pt-2">
             {editingTask ? (
